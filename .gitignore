@@ -1,0 +1,24 @@
+# dependencies and build output
+node_modules/
+dist/
+coverage/
+*.log
+
+# secrets and local data: never commit
+.env
+.env.*
+!.env.example
+data/
+exports/
+backups/
+*.sqlite
+*.db
+
+# OS and editor files
+.DS_Store
+.vscode/
+.idea/
+
+# local AI tool files
+.claude/settings.local.json
+.claude/worktrees/
