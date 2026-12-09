@@ -1,0 +1,65 @@
+<!doctype html>
+<!-- THROWAWAY SPIKE. Not part of the app. Never merge this branch into main. -->
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>iPhone 실험 (버리는 페이지)</title>
+<link rel="manifest" href="manifest.webmanifest">
+<style>
+  body { font: 16px/1.5 -apple-system, system-ui, sans-serif; margin: 0; padding: 16px; padding-bottom: 48px; color: #111; background: #fff; }
+  h1 { font-size: 20px; margin: 0 0 8px; }
+  h2 { font-size: 17px; margin: 24px 0 8px; padding-top: 12px; border-top: 1px solid #ddd; }
+  p, label { margin: 6px 0; display: block; }
+  button { font-size: 16px; padding: 10px 14px; margin: 4px 6px 4px 0; }
+  input[type=file] { font-size: 16px; margin: 4px 0 8px; max-width: 100%; }
+  pre { white-space: pre-wrap; word-break: break-all; background: #f4f4f4; padding: 8px; font-size: 13px; margin: 8px 0; }
+  video, img { max-width: 100%; display: block; margin: 8px 0; background: #eee; }
+  .warn { background: #fff4d6; padding: 8px; }
+  @media (prefers-color-scheme: dark) {
+    body { color: #eee; background: #111; }
+    pre { background: #222; }
+    h2 { border-top-color: #444; }
+    .warn { background: #4a3d12; }
+  }
+</style>
+</head>
+<body>
+<h1>iPhone 실험 페이지</h1>
+<p class="warn">버리는 실험 페이지입니다. 앱이 아닙니다. 사진은 서버로 가지 않고 이 화면에만 보입니다. 결과를 아래 "결과 복사"로 가져가세요.</p>
+
+<h2>환경</h2>
+<pre id="envOut">(불러오는 중)</pre>
+
+<h2>(a) 사진 선택창 방식</h2>
+<p>두 가지를 각각 해 보세요. 사진을 찍은 뒤 <b>사진 앱에 그 사진이 새로 생겼는지</b> 확인하세요.</p>
+<label>1) 메뉴가 뜨는 방식 <input type="file" id="fileMenu" accept="image/*"></label>
+<label>2) 카메라가 바로 뜨는 방식 <input type="file" id="fileCapture" accept="image/*" capture="environment"></label>
+<pre id="aOut">(아직 선택 안 함)</pre>
+<img id="aImg" alt="">
+
+<h2>(b) 앱 안 카메라 방식</h2>
+<p>"홈 화면에 추가"한 뒤 그 아이콘으로 열어서도 해 보세요. 카메라가 켜지는지, 멈추지 않는지, 찍은 사진이 사진 앱에 <b>생기지 않는지</b> 확인하세요.</p>
+<button id="bStart" type="button">카메라 켜기</button>
+<button id="bShot" type="button">찍기</button>
+<button id="bStop" type="button">끄기</button>
+<video id="v" playsinline muted autoplay></video>
+<canvas id="c" hidden></canvas>
+<pre id="bOut">(아직 안 찍음)</pre>
+<img id="bImg" alt="">
+
+<h2>(c) 저장 생존성</h2>
+<p>이 페이지를 열 때마다 기록이 하나씩 쌓입니다. <b>며칠 뒤 다시 열어서</b> 기록이 남아 있는지 보세요. Safari 탭과 홈 화면 앱은 따로 확인하세요.</p>
+<button id="cPersist" type="button">영구 저장 요청</button>
+<button id="cBlob" type="button">1MB 데이터 저장</button>
+<button id="cVerify" type="button">저장된 데이터 읽어서 확인</button>
+<button id="cRefresh" type="button">새로고침</button>
+<pre id="cOut">(불러오는 중)</pre>
+
+<h2>로그</h2>
+<button id="copy" type="button">결과 복사</button>
+<pre id="log"></pre>
+
+<script src="spike.js"></script>
+</body>
+</html>
