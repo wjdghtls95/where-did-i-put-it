@@ -51,6 +51,41 @@ echo "this has SecretWord inside" > d.md; git add d.md
 block "denylist word (case-insensitive)" env HOME="$T/home" git commit -q -m "docs: x"
 git reset -q; rm -f d.md
 
+echo "=== privacy-check edge cases (file names, size boundary, denylist) ==="
+prive() { env HOME="$T/home" bash scripts/privacy-check.sh --staged; }
+rm -f "$T/home/.config/where-did-i-put-it/denylist.txt"
+printf 'x' > IMG_0001.HEIC; git add IMG_0001.HEIC
+block "upper-case .HEIC outside allowed folders" prive
+git reset -q; rm -f IMG_0001.HEIC
+printf 'x' > IMG_0002.JPG; git add IMG_0002.JPG
+block "upper-case .JPG outside allowed folders" prive
+git reset -q; rm -f IMG_0002.JPG
+printf 'x' > shot.PNG; git add shot.PNG
+block "upper-case .PNG outside allowed folders" prive
+git reset -q; rm -f shot.PNG
+printf 'x' > "사진.png"; git add "사진.png"
+block "image with a Korean file name outside allowed folders" prive
+git reset -q; rm -f "사진.png"
+printf 'x' > "my photo.png"; git add "my photo.png"
+block "image with a space in its file name" prive
+git reset -q; rm -f "my photo.png"
+printf 'x' > "docs/screenshots/스크린샷.PNG"; git add "docs/screenshots/스크린샷.PNG"
+allow "upper-case Korean-named image inside docs/screenshots" prive
+git reset -q; rm -f "docs/screenshots/스크린샷.PNG"
+head -c 1048576 /dev/zero > exact.bin; git add exact.bin
+allow "file of exactly 1048576 bytes" prive
+git reset -q; rm -f exact.bin
+head -c 1048577 /dev/zero > over.bin; git add over.bin
+block "file of 1048577 bytes" prive
+git reset -q; rm -f over.bin
+echo hello > ok2.md; git add ok2.md
+printf '\n' > "$T/home/.config/where-did-i-put-it/denylist.txt"
+allow "denylist with only a blank line does not block a clean file" prive
+printf '\nsecretword\n' > "$T/home/.config/where-did-i-put-it/denylist.txt"
+echo "mentions secretword here" > leak.md; git add leak.md
+block "denylist with blank lines still blocks a real word" prive
+git reset -q; rm -f ok2.md leak.md "$T/home/.config/where-did-i-put-it/denylist.txt"
+
 echo "=== pre-push ==="
 git init -q --bare "$T/remote.git"
 git remote add origin "$T/remote.git"
