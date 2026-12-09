@@ -1,0 +1,29 @@
+#!/usr/bin/env bash
+# Runs before every commit: noreply email check, secrets scan, privacy checks.
+set -euo pipefail
+cd "$(git rev-parse --show-toplevel)"
+
+# 1) author email must be a GitHub noreply address (checks the identity this commit will really use)
+ident="$(git var GIT_AUTHOR_IDENT)"
+email="${ident#*<}"; email="${email%%>*}"
+case "$email" in
+  *@users.noreply.github.com) ;;
+  *)
+    echo "pre-commit: author email is not a GitHub noreply address. Commit blocked." >&2
+    echo "pre-commit: fix with: git config user.email <id>+<username>@users.noreply.github.com" >&2
+    exit 1
+    ;;
+esac
+
+# 2) secrets in staged changes
+if ! command -v gitleaks >/dev/null 2>&1; then
+  echo "pre-commit: gitleaks is not installed (brew install gitleaks). Commit blocked." >&2
+  exit 1
+fi
+if ! gitleaks git --staged --redact --no-banner -l warn; then
+  echo "pre-commit: gitleaks found a possible secret in staged changes. Commit blocked." >&2
+  exit 1
+fi
+
+# 3) privacy checks (images, large files, home paths, denylist)
+bash scripts/privacy-check.sh --staged

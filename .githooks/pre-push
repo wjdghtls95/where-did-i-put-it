@@ -1,0 +1,59 @@
+#!/usr/bin/env bash
+# Runs before every push: blocks direct updates to main, non-noreply emails in any pushed commit,
+# and secrets anywhere in the pushed commit range.
+# Creating main on an empty remote (the very first push) is allowed once.
+set -euo pipefail
+
+remote="$1"
+zero="0000000000000000000000000000000000000000"
+fail=0
+
+if ! command -v gitleaks >/dev/null 2>&1; then
+  echo "pre-push: gitleaks is not installed (brew install gitleaks). Push blocked." >&2
+  exit 1
+fi
+
+while read -r local_ref local_sha remote_ref remote_sha; do
+  # deleting a remote ref: nothing to scan
+  [ "$local_sha" = "$zero" ] && continue
+
+  # 1) no direct updates to an existing main
+  if [ "$remote_ref" = "refs/heads/main" ] && [ "$remote_sha" != "$zero" ]; then
+    echo "pre-push: direct push to main is blocked. Use a feature branch and a pull request." >&2
+    fail=1
+    continue
+  fi
+
+  # 2) commits being pushed
+  if [ "$remote_sha" = "$zero" ]; then
+    commits="$(git rev-list "$local_sha" --not --remotes="$remote")"
+    log_opts="$local_sha --not --remotes=$remote"
+  else
+    commits="$(git rev-list "$remote_sha..$local_sha")"
+    log_opts="$remote_sha..$local_sha"
+  fi
+  [ -z "$commits" ] && continue
+
+  # 3) every pushed commit must use a noreply author and committer email
+  while IFS= read -r c; do
+    [ -z "$c" ] && continue
+    emails="$(git log -n1 --format='%ae %ce' "$c")"
+    for e in $emails; do
+      case "$e" in
+        *@users.noreply.github.com|noreply@github.com) ;;
+        *)
+          echo "pre-push: commit $(git rev-parse --short "$c") uses a non-noreply email. Push blocked." >&2
+          fail=1
+          ;;
+      esac
+    done
+  done <<< "$commits"
+
+  # 4) secrets anywhere in the pushed range
+  if ! gitleaks git --redact --no-banner -l warn --log-opts="$log_opts"; then
+    echo "pre-push: gitleaks found a possible secret in the commits being pushed. Push blocked." >&2
+    fail=1
+  fi
+done
+
+exit "$fail"
