@@ -1,0 +1,24 @@
+{
+  "name": "where-did-i-put-it",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Remember where you stored things: photo + name for the item, photo + name for the place.",
+  "license": "MIT",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:hooks": "bash test/hooks/hooks.test.sh",
+    "lint": "biome check .",
+    "format": "biome format --write .",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.6.10",
+    "typescript": "7.0.2",
+    "vitest": "3.2.7"
+  }
+}
