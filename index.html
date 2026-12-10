@@ -7,58 +7,101 @@
 <title>iPhone 실험 (버리는 페이지)</title>
 <link rel="manifest" href="manifest.webmanifest">
 <style>
-  body { font: 16px/1.5 -apple-system, system-ui, sans-serif; margin: 0; padding: 16px; padding-bottom: 48px; color: #111; background: #fff; }
-  h1 { font-size: 20px; margin: 0 0 8px; }
-  h2 { font-size: 17px; margin: 24px 0 8px; padding-top: 12px; border-top: 1px solid #ddd; }
-  p, label { margin: 6px 0; display: block; }
-  button { font-size: 16px; padding: 10px 14px; margin: 4px 6px 4px 0; }
-  input[type=file] { font-size: 16px; margin: 4px 0 8px; max-width: 100%; }
-  pre { white-space: pre-wrap; word-break: break-all; background: #f4f4f4; padding: 8px; font-size: 13px; margin: 8px 0; }
-  video, img { max-width: 100%; display: block; margin: 8px 0; background: #eee; }
-  .warn { background: #fff4d6; padding: 8px; }
+  body { font: 17px/1.5 -apple-system, system-ui, sans-serif; margin: 0; padding: 16px; padding-bottom: 56px; color: #111; background: #fff; }
+  h1 { font-size: 22px; margin: 0 0 8px; }
+  h2 { font-size: 18px; margin: 0 0 8px; }
+  p { margin: 6px 0; }
+  .card { border: 1px solid #ccc; border-radius: 10px; padding: 12px; margin: 14px 0; }
+  .warn { background: #fff4d6; padding: 8px; border-radius: 8px; }
+  .banner { background: #e8f0ff; padding: 8px; border-radius: 8px; font-weight: 600; }
+  button { font-size: 17px; padding: 12px 16px; margin: 6px 8px 6px 0; border-radius: 8px; }
+  input[type=file] { font-size: 17px; margin: 8px 0; max-width: 100%; }
+  pre { white-space: pre-wrap; word-break: break-all; background: #f4f4f4; padding: 8px; font-size: 13px; margin: 8px 0; border-radius: 8px; }
+  video, img { max-width: 100%; display: block; margin: 8px 0; background: #eee; border-radius: 8px; }
+  .ask { background: #fffbe6; padding: 8px; border-radius: 8px; margin-top: 8px; }
+  .done { color: #0a7a2f; font-weight: 600; }
+  details { margin-top: 12px; }
   @media (prefers-color-scheme: dark) {
     body { color: #eee; background: #111; }
+    .card { border-color: #444; }
     pre { background: #222; }
-    h2 { border-top-color: #444; }
     .warn { background: #4a3d12; }
+    .banner { background: #1c2b4a; }
+    .ask { background: #3a3510; }
+    .done { color: #5fd38a; }
   }
 </style>
 </head>
 <body>
-<h1>iPhone 실험 페이지</h1>
-<p class="warn">버리는 실험 페이지입니다. 앱이 아닙니다. 사진은 서버로 가지 않고 이 화면에만 보입니다. 결과를 아래 "결과 복사"로 가져가세요.</p>
+<h1>iPhone 실험 (약 5분)</h1>
+<p class="warn">버리는 실험 페이지입니다. 사진은 이 화면에만 보이고 어디로도 보내지 않습니다.</p>
+<p><b>①②③④를 순서대로만 하면 끝입니다.</b> 질문이 나오면 버튼만 누르세요. 모르겠으면 "모르겠어요"를 누르면 됩니다.</p>
+<p class="banner" id="modeBanner">(확인 중)</p>
 
-<h2>환경</h2>
-<pre id="envOut">(불러오는 중)</pre>
+<div class="card">
+  <h2>① 사진 한 장 찍기 (방법 1)</h2>
+  <p>아래 버튼을 눌러 사진을 한 장 찍으세요. 찍은 다음 <b>사진 앱</b>을 잠깐 열어서 방금 사진이 새로 생겼는지 보고 이 페이지로 돌아오세요.</p>
+  <input type="file" id="fileMenu" accept="image/*">
+  <pre id="aOut" hidden></pre>
+  <img id="aImg" alt="" hidden>
+  <div class="ask" id="ask-a" hidden>
+    <p><b>사진 앱에 방금 찍은 사진이 새로 생겼나요?</b></p>
+    <button class="ans" data-key="a" data-v="생김">생겼어요</button>
+    <button class="ans" data-key="a" data-v="안 생김">안 생겼어요</button>
+    <button class="ans" data-key="a" data-v="모름">모르겠어요</button>
+  </div>
+</div>
 
-<h2>(a) 사진 선택창 방식</h2>
-<p>두 가지를 각각 해 보세요. 사진을 찍은 뒤 <b>사진 앱에 그 사진이 새로 생겼는지</b> 확인하세요.</p>
-<label>1) 메뉴가 뜨는 방식 <input type="file" id="fileMenu" accept="image/*"></label>
-<label>2) 카메라가 바로 뜨는 방식 <input type="file" id="fileCapture" accept="image/*" capture="environment"></label>
-<pre id="aOut">(아직 선택 안 함)</pre>
-<img id="aImg" alt="">
+<div class="card">
+  <h2>② 앱 안 카메라로 찍기 (방법 2)</h2>
+  <p>"카메라 켜기" → 허용 → 영상이 보이면 "찍기"를 누르세요. 그다음 사진 앱을 잠깐 열어서 확인하세요.</p>
+  <button id="bStart" type="button">카메라 켜기</button>
+  <button id="bShot" type="button">찍기</button>
+  <button id="bStop" type="button">끄기</button>
+  <video id="v" playsinline muted autoplay></video>
+  <canvas id="c" hidden></canvas>
+  <pre id="bOut" hidden></pre>
+  <img id="bImg" alt="" hidden>
+  <div class="ask" id="ask-b" hidden>
+    <p><b>사진 앱에 방금 찍은 사진이 새로 생겼나요?</b> (이 방법은 안 생기는 게 정상입니다)</p>
+    <button class="ans" data-key="b" data-v="생김">생겼어요</button>
+    <button class="ans" data-key="b" data-v="안 생김">안 생겼어요</button>
+    <button class="ans" data-key="b" data-v="모름">모르겠어요</button>
+  </div>
+  <div class="ask" id="ask-c" hidden>
+    <p><b>카메라를 켠 지 1분이 지났습니다. 영상이 멈추거나 검게 변했나요?</b></p>
+    <button class="ans" data-key="c" data-v="안 멈춤">안 멈췄어요</button>
+    <button class="ans" data-key="c" data-v="멈춤 또는 검게 됨">멈췄어요</button>
+    <button class="ans" data-key="c" data-v="모름">모르겠어요</button>
+  </div>
+</div>
 
-<h2>(b) 앱 안 카메라 방식</h2>
-<p>"홈 화면에 추가"한 뒤 그 아이콘으로 열어서도 해 보세요. 카메라가 켜지는지, 멈추지 않는지, 찍은 사진이 사진 앱에 <b>생기지 않는지</b> 확인하세요.</p>
-<button id="bStart" type="button">카메라 켜기</button>
-<button id="bShot" type="button">찍기</button>
-<button id="bStop" type="button">끄기</button>
-<video id="v" playsinline muted autoplay></video>
-<canvas id="c" hidden></canvas>
-<pre id="bOut">(아직 안 찍음)</pre>
-<img id="bImg" alt="">
+<div class="card">
+  <h2>③ 홈 화면 앱으로 다시 해 보기</h2>
+  <p>1) 화면 아래의 <b>공유 버튼(네모에 위쪽 화살표)</b> → <b>홈 화면에 추가</b> → 추가<br>
+     2) 홈 화면에 생긴 아이콘으로 이 페이지를 다시 엽니다.<br>
+     3) 맨 위 파란 줄에 <b>"홈 화면 앱으로 열림"</b>이라고 나오는지 보세요. (안 나오면 그대로 두고 알려 주세요)<br>
+     4) ②의 <b>"카메라 켜기"</b>를 누르고 <b>1분 기다리세요.</b> 1분 뒤에 질문이 나옵니다.</p>
+</div>
 
-<h2>(c) 저장 생존성</h2>
-<p>이 페이지를 열 때마다 기록이 하나씩 쌓입니다. <b>며칠 뒤 다시 열어서</b> 기록이 남아 있는지 보세요. Safari 탭과 홈 화면 앱은 따로 확인하세요.</p>
-<button id="cPersist" type="button">영구 저장 요청</button>
-<button id="cBlob" type="button">1MB 데이터 저장</button>
-<button id="cVerify" type="button">저장된 데이터 읽어서 확인</button>
-<button id="cRefresh" type="button">새로고침</button>
-<pre id="cOut">(불러오는 중)</pre>
+<div class="card">
+  <h2>④ 결과 보내기</h2>
+  <p>아래 버튼을 누르면 결과가 복사됩니다. 채팅에 <b>붙여넣기</b>만 하면 됩니다.</p>
+  <button id="copy" type="button">결과 복사</button>
+  <p id="copyMsg" class="done"></p>
+</div>
 
-<h2>로그</h2>
-<button id="copy" type="button">결과 복사</button>
-<pre id="log"></pre>
+<div class="card">
+  <h2>자동으로 기록되는 것 (누를 것 없음)</h2>
+  <p>이 페이지를 열 때마다 저장 확인이 자동으로 됩니다. <b>며칠 뒤 다시 열어 보는 날짜</b>가 아래에 표시됩니다.</p>
+  <pre id="cOut">(불러오는 중)</pre>
+</div>
+
+<details>
+  <summary>자세한 정보와 로그 (몰라도 됩니다)</summary>
+  <pre id="envOut">(불러오는 중)</pre>
+  <pre id="log"></pre>
+</details>
 
 <script src="spike.js"></script>
 </body>
