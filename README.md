@@ -11,6 +11,19 @@ Work in progress. **Nothing works yet.** This repository currently contains only
 - Runs in the browser, installed to the iPhone home screen. No server: data stays on the phone.
 - Planned to be tested on iPhone only. Android and desktop browsers are unverified.
 
+## Development
+
+Requires Node.js 22 or newer. The commands below were run on Node 23.7.0 only.
+
+```
+npm install
+git config core.hooksPath .githooks   # enable the commit and push safety hooks
+npm test                              # unit tests (Vitest)
+npm run lint                          # Biome
+npm run typecheck                     # TypeScript
+npm run test:hooks                    # tests for the git hooks
+```
+
 ## License
 
 MIT
