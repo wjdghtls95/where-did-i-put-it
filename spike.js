@@ -95,7 +95,7 @@
       $('bOut').hidden = false;
       return;
     }
-    navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' }, audio: false })
+    navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment', width: { ideal: 1920 }, height: { ideal: 1080 } }, audio: false })
       .then(function (s) {
         stream = s;
         var v = $('v');
@@ -233,10 +233,12 @@
         lines.push('결과: ' + visits.length + '번째로 열었습니다. 저장된 기록이 남아 있습니다.');
       }
       var first = visits.length ? new Date(visits[0].at) : new Date();
+      var last = visits.length ? new Date(visits[visits.length - 1].at) : new Date();
       lines.push('처음 연 날짜: ' + ymd(first));
-      lines.push('다시 열어 볼 날짜 ①: ' + ymd(addDays(first, 8)) + ' (8일 뒤)');
-      lines.push('다시 열어 볼 날짜 ②: ' + ymd(addDays(first, 15)) + ' (15일 뒤)');
-      lines.push('그 사이에는 이 페이지를 열지 마세요. 두 번 다 이 모드(Safari 탭 / 홈 화면 앱)로 각각 여세요.');
+      lines.push('이번에 연 날짜(이 모드를 마지막으로 연 날): ' + ymd(last));
+      lines.push('다시 열어 볼 날짜: ' + ymd(addDays(last, 8)) + ' 이후 (이번에 연 날부터 8일 뒤)');
+      lines.push('그날 열어 본 뒤에는 다시 그날부터 8일 뒤에 한 번 더 여세요.');
+      lines.push('그 사이에는 이 페이지를 열지 마세요. 중간에 열면 시험이 흐려집니다. Safari 탭과 홈 화면 앱은 각각 따로 셉니다.');
       lines.push('--- 자세한 값 ---');
       lines.push('IndexedDB 방문 기록 수: ' + visits.length);
       lines.push('IndexedDB 가장 오래된 기록: ' + (visits.length ? visits[0].at : '(없음)'));
