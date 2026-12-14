@@ -1,0 +1,29 @@
+import {
+  type Deps,
+  type NameError,
+  normalizeName,
+  type Result,
+  squash,
+} from "./records";
+
+export type Place = { id: string; name: string; createdAt: number };
+
+/** A place name follows the same rules as an item name. */
+export function createPlace(
+  input: { name: string },
+  deps: Deps,
+): Result<Place, NameError> {
+  const name = normalizeName(input.name);
+  if (!name.ok) {
+    return { ok: false, error: name.error };
+  }
+  return {
+    ok: true,
+    value: { id: deps.newId(), name: name.value, createdAt: deps.now() },
+  };
+}
+
+/** "서랍 2번" and "서랍2번" are the same place. */
+export function samePlaceName(a: string, b: string): boolean {
+  return squash(a) === squash(b);
+}
