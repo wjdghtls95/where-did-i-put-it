@@ -62,7 +62,8 @@ export function createRecord(
   return { ok: true, value: record };
 }
 
-function squash(text: string): string {
+/** Lower-cases and removes all whitespace, so names compare by what they say, not how they are spaced. */
+export function squash(text: string): string {
   return text.replace(/\s+/g, "").toLowerCase();
 }
 
