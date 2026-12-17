@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' blob:; connect-src 'self' ws://localhost:*; base-uri 'none'; form-action 'none'"
+    />
+    <title>어디뒀지</title>
+    <link rel="stylesheet" href="/src/ui/style.css" />
+  </head>
+  <body>
+    <main>
+      <h1>어디뒀지</h1>
+
+      <section aria-labelledby="add-title">
+        <h2 id="add-title">물건 넣기</h2>
+        <form id="add-form" autocomplete="off">
+          <label>
+            물건 이름
+            <input id="item-name" type="text" placeholder="예: 아끼는 볼펜" />
+          </label>
+          <label>
+            둔 장소
+            <input id="place-name" type="text" placeholder="예: 책상 서랍" />
+          </label>
+          <button id="save" type="submit" disabled>저장</button>
+          <p id="message" role="status"></p>
+        </form>
+      </section>
+
+      <section aria-labelledby="find-title">
+        <h2 id="find-title">찾기</h2>
+        <input
+          id="query"
+          type="search"
+          placeholder="물건 이름으로 찾기"
+          aria-label="물건 이름으로 찾기"
+        />
+        <p id="results-message" role="status"></p>
+        <ul id="results"></ul>
+      </section>
+    </main>
+    <script type="module" src="/src/ui/main.ts"></script>
+  </body>
+</html>

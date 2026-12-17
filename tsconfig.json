@@ -12,5 +12,5 @@
     "verbatimModuleSyntax": true,
     "types": []
   },
-  "include": ["vitest.config.ts", "src", "test/**/*.ts"]
+  "include": ["vitest.config.ts", "vite.config.ts", "src", "test/**/*.ts"]
 }
