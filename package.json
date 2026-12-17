@@ -9,6 +9,9 @@
     "node": ">=22"
   },
   "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
     "test": "vitest run",
     "test:watch": "vitest",
     "test:hooks": "bash test/hooks/hooks.test.sh",
@@ -20,6 +23,7 @@
     "@biomejs/biome": "2.6.10",
     "fake-indexeddb": "6.2.9",
     "typescript": "7.0.2",
+    "vite": "8.4.4",
     "vitest": "3.2.7"
   }
 }
