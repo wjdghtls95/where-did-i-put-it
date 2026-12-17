@@ -1,3 +1,4 @@
+import { createIdGenerator } from "../app/ids";
 import { createApp } from "../app/usecases";
 import { toStorageError } from "../storage/errors";
 import { createIndexedDbRepository } from "../storage/indexeddb";
@@ -34,7 +35,7 @@ async function start(): Promise<void> {
   try {
     const repo = await createIndexedDbRepository("where-did-i-put-it");
     app = createApp(repo, {
-      newId: () => crypto.randomUUID(),
+      newId: createIdGenerator(crypto),
       now: () => Date.now(),
     });
   } catch (err) {
