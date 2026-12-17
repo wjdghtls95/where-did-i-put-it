@@ -1,0 +1,109 @@
+import { existsSync, readFileSync } from "node:fs";
+import { describe, expect, test } from "vitest";
+
+const root = (path: string) => new URL(`../../${path}`, import.meta.url);
+const text = (path: string) => readFileSync(root(path), "utf8");
+
+type Manifest = {
+  name?: string;
+  short_name?: string;
+  display?: string;
+  start_url?: string;
+  scope?: string;
+  theme_color?: string;
+  background_color?: string;
+  icons?: { src: string; sizes: string; type: string }[];
+};
+const manifest = (): Manifest =>
+  JSON.parse(text("public/manifest.webmanifest"));
+
+/** Width and height written in a PNG file's header, or undefined when it is not a PNG. */
+function pngSize(path: string): { width: number; height: number } | undefined {
+  const bytes = readFileSync(root(path));
+  const signature = [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a];
+  if (!signature.every((b, i) => bytes[i] === b)) {
+    return undefined;
+  }
+  const at = (i: number) => bytes[i] ?? 0;
+  const word = (i: number) =>
+    at(i) * 2 ** 24 + at(i + 1) * 2 ** 16 + at(i + 2) * 2 ** 8 + at(i + 3);
+  return { width: word(16), height: word(20) };
+}
+
+describe("web app manifest", () => {
+  test("has a name, a standalone display mode and colors", () => {
+    const m = manifest();
+    expect(m.name).toBe("어디뒀지");
+    expect(m.short_name?.length).toBeGreaterThan(0);
+    expect(m.display).toBe("standalone");
+    expect(m.theme_color).toMatch(/^#[0-9a-f]{6}$/i);
+    expect(m.background_color).toMatch(/^#[0-9a-f]{6}$/i);
+  });
+
+  test("start_url and scope are relative, so it works under a GitHub Pages sub-path", () => {
+    const m = manifest();
+    for (const value of [m.start_url, m.scope]) {
+      expect(value).toBeDefined();
+      expect(value).not.toMatch(/^([a-z]+:)?\/\//i);
+      expect(value?.startsWith("/")).toBe(false);
+    }
+  });
+
+  test("lists 192 and 512 icons whose files exist and have exactly those sizes", () => {
+    const icons = manifest().icons ?? [];
+    for (const size of [192, 512]) {
+      const icon = icons.find((i) => i.sizes === `${size}x${size}`);
+      expect(icon, `icon ${size}`).toBeDefined();
+      expect(icon?.type).toBe("image/png");
+      const path = `public/${icon?.src}`;
+      expect(existsSync(root(path)), path).toBe(true);
+      expect(pngSize(path)).toEqual({ width: size, height: size });
+    }
+  });
+});
+
+describe("index.html for the home screen", () => {
+  const html = () => text("index.html");
+
+  test("links the manifest and a 180x180 apple-touch-icon that exists", () => {
+    expect(html()).toMatch(
+      /<link[^>]+rel="manifest"[^>]+manifest\.webmanifest/,
+    );
+    const match = html().match(
+      /<link[^>]+rel="apple-touch-icon"[^>]+href="([^"]+)"/,
+    );
+    expect(match).not.toBeNull();
+    const path = `public/${(match?.[1] ?? "").replace(/^\.?\//, "")}`;
+    expect(existsSync(root(path)), path).toBe(true);
+    expect(pngSize(path)).toEqual({ width: 180, height: 180 });
+  });
+
+  test("asks iOS to open it as a full-screen home screen app", () => {
+    expect(html()).toMatch(
+      /<meta[^>]+name="apple-mobile-web-app-capable"[^>]+content="yes"/,
+    );
+  });
+});
+
+describe("security of the install files", () => {
+  const csp = () => {
+    const match = text("index.html").match(
+      /http-equiv="Content-Security-Policy"\s+content="([^"]*)"/,
+    );
+    return match?.[1] ?? "";
+  };
+
+  test("a Content-Security-Policy is present and does not allow inline or eval code", () => {
+    expect(csp()).not.toBe("");
+    expect(csp()).not.toContain("unsafe-inline");
+    expect(csp()).not.toContain("unsafe-eval");
+    expect(csp()).toContain("script-src 'self'");
+  });
+
+  test("no external web address appears in the policy, the page or the manifest", () => {
+    expect(csp()).not.toMatch(/https?:\/\//);
+    const page = text("index.html").replace(csp(), "");
+    expect(page).not.toMatch(/https?:\/\//);
+    expect(text("public/manifest.webmanifest")).not.toMatch(/https?:\/\//);
+  });
+});

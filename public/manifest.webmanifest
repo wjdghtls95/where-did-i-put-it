@@ -1,0 +1,15 @@
+{
+  "name": "어디뒀지",
+  "short_name": "어디뒀지",
+  "description": "물건을 어디에 뒀는지 기억해 두고 이름으로 찾는 앱",
+  "lang": "ko",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#0a84ff",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}
