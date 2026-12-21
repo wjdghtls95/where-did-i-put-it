@@ -1,7 +1,7 @@
 import type { CameraError } from "../app/camera";
 import type { PersistenceResult } from "../app/persistence";
 import type { AddRecordError, Found } from "../app/usecases";
-import type { FileError, Photo } from "../domain/photos";
+import type { FileError, ImageError, Photo } from "../domain/photos";
 import { MAX_NAME_LENGTH } from "../domain/records";
 import type { StorageErrorKind } from "../storage/errors";
 
@@ -77,6 +77,12 @@ const FILE_MESSAGES: Record<FileError, string> = {
 
 export function fileErrorMessage(error: FileError): string {
   return FILE_MESSAGES[error];
+}
+
+export function imageErrorMessage(error: ImageError): string {
+  return error === "READ_FAILED"
+    ? "사진을 읽지 못했어요. 다른 사진으로 해 보세요."
+    : fileErrorMessage(error);
 }
 
 const PERSISTENCE_MESSAGES: Record<PersistenceResult, string> = {

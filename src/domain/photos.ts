@@ -24,6 +24,8 @@ export type PhotoInput = {
 
 export type SizeError = "INVALID_SIZE";
 export type FileError = "NOT_IMAGE" | "EMPTY" | "TOO_BIG";
+/** A file problem, or a file that looked fine but could not be decoded as a picture. */
+export type ImageError = FileError | "READ_FAILED";
 
 const isPositive = (n: number) => Number.isFinite(n) && n > 0;
 

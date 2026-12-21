@@ -2,11 +2,12 @@ import { describe, expect, test } from "vitest";
 import type { CameraError } from "../../src/app/camera";
 import type { PersistenceResult } from "../../src/app/persistence";
 import type { Found } from "../../src/app/usecases";
-import type { FileError } from "../../src/domain/photos";
+import type { FileError, ImageError } from "../../src/domain/photos";
 import {
   cameraMessage,
   canSave,
   fileErrorMessage,
+  imageErrorMessage,
   persistenceMessage,
   photoState,
   resultsView,
@@ -102,6 +103,16 @@ describe("messages", () => {
   test("file problems each have their own message", () => {
     const kinds: FileError[] = ["NOT_IMAGE", "EMPTY", "TOO_BIG"];
     distinctAndNonEmpty(kinds.map(fileErrorMessage));
+  });
+
+  test("an unreadable image has its own message, different from the file problems", () => {
+    const kinds: ImageError[] = [
+      "NOT_IMAGE",
+      "EMPTY",
+      "TOO_BIG",
+      "READ_FAILED",
+    ];
+    distinctAndNonEmpty(kinds.map(imageErrorMessage));
   });
 
   test("persistence results each have their own message", () => {
