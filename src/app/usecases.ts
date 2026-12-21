@@ -1,3 +1,4 @@
+import type { Photo, PhotoInput } from "../domain/photos";
 import { createPlace, type Place, samePlaceName } from "../domain/places";
 import {
   type CreateRecordError,
@@ -10,19 +11,40 @@ import {
 } from "../domain/records";
 import type { Repository } from "../storage/repository";
 
-export type AddRecordError = CreateRecordError | "PLACE_NAME_TOO_LONG";
+export type AddRecordError =
+  | CreateRecordError
+  | "PLACE_NAME_TOO_LONG"
+  | "PLACE_PHOTO_REQUIRED";
 export type Found = { record: ItemRecord; place: Place | undefined };
 
+export type AddRecordInput = {
+  name: string;
+  placeName: string;
+  /** Required when the place is new. Ignored when the place already exists. */
+  placePhoto?: PhotoInput;
+  itemPhoto?: PhotoInput;
+};
+
 export type App = {
-  addRecord(input: {
-    name: string;
-    placeName: string;
-    itemPhotoId?: string;
-  }): Promise<Result<ItemRecord, AddRecordError>>;
+  addRecord(input: AddRecordInput): Promise<Result<ItemRecord, AddRecordError>>;
+  /** True when a place with this name (ignoring case and spacing) is already saved. */
+  placeExists(name: string): Promise<boolean>;
   search(query: string): Promise<Found[]>;
 };
 
 export function createApp(repo: Repository, deps: Deps): App {
+  function toPhoto(input: PhotoInput): Photo {
+    return {
+      id: deps.newId(),
+      mime: input.mime,
+      width: input.width,
+      height: input.height,
+      bytes: input.data.byteLength,
+      data: input.data,
+      createdAt: deps.now(),
+    };
+  }
+
   return {
     async addRecord(input) {
       // Check everything before writing, so a rejected input leaves nothing behind.
@@ -44,23 +66,35 @@ export function createApp(repo: Repository, deps: Deps): App {
       const existing = (await repo.listPlaces()).find((p) =>
         samePlaceName(p.name, placeName.value),
       );
+      if (!existing && !input.placePhoto) {
+        return { ok: false, error: "PLACE_PHOTO_REQUIRED" };
+      }
+
+      const photos: Photo[] = [];
       let newPlace: Place | undefined;
       if (!existing) {
         const created = createPlace({ name: placeName.value }, deps);
         if (!created.ok) {
           return { ok: false, error: created.error };
         }
-        newPlace = created.value;
+        const placePhoto = toPhoto(input.placePhoto as PhotoInput);
+        photos.push(placePhoto);
+        newPlace = { ...created.value, photoId: placePhoto.id };
       }
       const place = existing ?? (newPlace as Place);
+
+      let itemPhotoId: string | undefined;
+      if (input.itemPhoto) {
+        const itemPhoto = toPhoto(input.itemPhoto);
+        photos.push(itemPhoto);
+        itemPhotoId = itemPhoto.id;
+      }
 
       const record = createRecord(
         {
           name: name.value,
           placeId: place.id,
-          ...(input.itemPhotoId !== undefined && {
-            itemPhotoId: input.itemPhotoId,
-          }),
+          ...(itemPhotoId !== undefined && { itemPhotoId }),
         },
         deps,
       );
@@ -70,8 +104,13 @@ export function createApp(repo: Repository, deps: Deps): App {
       await repo.saveBatch({
         ...(newPlace && { place: newPlace }),
         record: record.value,
+        photos,
       });
       return record;
+    },
+
+    async placeExists(name) {
+      return (await repo.listPlaces()).some((p) => samePlaceName(p.name, name));
     },
 
     async search(query) {

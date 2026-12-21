@@ -6,7 +6,13 @@ import {
   squash,
 } from "./records";
 
-export type Place = { id: string; name: string; createdAt: number };
+/** `photoId` is the photo of the place; places saved before photos existed have none. */
+export type Place = {
+  id: string;
+  name: string;
+  createdAt: number;
+  photoId?: string;
+};
 
 /** A place name follows the same rules as an item name. */
 export function createPlace(
