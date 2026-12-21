@@ -107,9 +107,10 @@ fieldset {
   gap: var(--gap);
 }
 
-fieldset[hidden],
+/* Stronger than any rule that sets `display`, so "hidden" always hides (issue 014). */
 [hidden] {
-  display: none;
+  /* biome-ignore lint/complexity/noImportantStyles: hidden must beat every display rule */
+  display: none !important;
 }
 
 legend {
