@@ -17,7 +17,7 @@
     "test:hooks": "bash test/hooks/hooks.test.sh",
     "lint": "biome check .",
     "format": "biome format --write .",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit && tsc --noEmit -p tsconfig.shared.json"
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.10",
