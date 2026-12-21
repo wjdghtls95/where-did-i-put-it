@@ -1,6 +1,15 @@
-import type { FileError, ImageError, Photo } from "../../shared/domain/photos";
+import {
+  type NameRules,
+  type PhotoRules,
+  sharedConfig,
+} from "../../shared/config";
+import {
+  type FileError,
+  type ImageError,
+  megabytes,
+  type Photo,
+} from "../../shared/domain/photos";
 import type { PlaceFound } from "../../shared/domain/placeSearch";
-import { MAX_NAME_LENGTH } from "../../shared/domain/records";
 import type { CameraError } from "../app/camera";
 import type { PersistenceResult } from "../app/persistence";
 import type { AddRecordError, Found } from "../app/usecases";
@@ -36,16 +45,19 @@ export function canSave(
   return !photo.needsPlacePhoto || photo.hasPlacePhoto;
 }
 
-const ERROR_MESSAGES: Record<AddRecordError, string> = {
-  EMPTY: "물건 이름을 적어 주세요.",
-  TOO_LONG: `물건 이름은 ${MAX_NAME_LENGTH}자까지 적을 수 있어요.`,
-  PLACE_REQUIRED: "둔 장소를 적어 주세요.",
-  PLACE_NAME_TOO_LONG: `장소 이름은 ${MAX_NAME_LENGTH}자까지 적을 수 있어요.`,
-  PLACE_PHOTO_REQUIRED: "새 장소는 사진이 필요해요. 장소 사진을 넣어 주세요.",
-};
-
-export function errorMessage(error: AddRecordError): string {
-  return ERROR_MESSAGES[error];
+/** The messages that tell a limit are built from the limit itself, so they cannot go out of date. */
+export function errorMessage(
+  error: AddRecordError,
+  rules: NameRules = sharedConfig.limits,
+): string {
+  const messages: Record<AddRecordError, string> = {
+    EMPTY: "물건 이름을 적어 주세요.",
+    TOO_LONG: `물건 이름은 ${rules.nameMaxLength}자까지 적을 수 있어요.`,
+    PLACE_REQUIRED: "둔 장소를 적어 주세요.",
+    PLACE_NAME_TOO_LONG: `장소 이름은 ${rules.nameMaxLength}자까지 적을 수 있어요.`,
+    PLACE_PHOTO_REQUIRED: "새 장소는 사진이 필요해요. 장소 사진을 넣어 주세요.",
+  };
+  return messages[error];
 }
 
 const STORAGE_MESSAGES: Record<StorageErrorKind, string> = {
@@ -70,20 +82,25 @@ export function cameraMessage(error: CameraError): string {
   return CAMERA_MESSAGES[error];
 }
 
-const FILE_MESSAGES: Record<FileError, string> = {
-  NOT_IMAGE: "사진 파일이 아니에요. 사진을 골라 주세요.",
-  EMPTY: "비어 있는 파일이에요.",
-  TOO_BIG: "사진이 너무 커요. 30MB 이하로 골라 주세요.",
-};
-
-export function fileErrorMessage(error: FileError): string {
-  return FILE_MESSAGES[error];
+export function fileErrorMessage(
+  error: FileError,
+  rules: Pick<PhotoRules, "maxFileBytes"> = sharedConfig.photo,
+): string {
+  const messages: Record<FileError, string> = {
+    NOT_IMAGE: "사진 파일이 아니에요. 사진을 골라 주세요.",
+    EMPTY: "비어 있는 파일이에요.",
+    TOO_BIG: `사진이 너무 커요. ${megabytes(rules.maxFileBytes)}MB 이하로 골라 주세요.`,
+  };
+  return messages[error];
 }
 
-export function imageErrorMessage(error: ImageError): string {
+export function imageErrorMessage(
+  error: ImageError,
+  rules: Pick<PhotoRules, "maxFileBytes"> = sharedConfig.photo,
+): string {
   return error === "READ_FAILED"
     ? "사진을 읽지 못했어요. 다른 사진으로 해 보세요."
-    : fileErrorMessage(error);
+    : fileErrorMessage(error, rules);
 }
 
 const PERSISTENCE_MESSAGES: Record<PersistenceResult, string> = {

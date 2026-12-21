@@ -39,7 +39,7 @@ describe("errorMessage", () => {
   ];
 
   test("every error has its own readable message", () => {
-    const messages = all.map(errorMessage);
+    const messages = all.map((e) => errorMessage(e));
     for (const m of messages) {
       expect(m.length).toBeGreaterThan(0);
     }

@@ -1,7 +1,12 @@
+import { type PhotoRules, sharedConfig } from "../config";
 import type { Result } from "./records";
 
-export const MAX_PHOTO_SIDE = 1280;
-export const MAX_FILE_BYTES = 30 * 1024 * 1024;
+export const BYTES_PER_MEGABYTE = 1024 * 1024;
+
+/** A size in whole megabytes, rounded down. */
+export function megabytes(bytes: number): number {
+  return Math.floor(bytes / BYTES_PER_MEGABYTE);
+}
 
 /** A stored photo. The pixels are kept as plain bytes so every browser can store them the same way. */
 export type Photo = {
@@ -29,16 +34,16 @@ export type ImageError = FileError | "READ_FAILED";
 
 const isPositive = (n: number) => Number.isFinite(n) && n > 0;
 
-/** The size to draw a photo at so its longer side is at most `maxSide`. Never enlarges. */
+/** The size to draw a photo at so its longer side is at most `rules.maxSide`. Never enlarges. */
 export function fitWithin(
   width: number,
   height: number,
-  maxSide: number = MAX_PHOTO_SIDE,
+  rules: Pick<PhotoRules, "maxSide"> = sharedConfig.photo,
 ): Result<{ width: number; height: number }, SizeError> {
   if (!isPositive(width) || !isPositive(height)) {
     return { ok: false, error: "INVALID_SIZE" };
   }
-  const scale = Math.min(1, maxSide / Math.max(width, height));
+  const scale = Math.min(1, rules.maxSide / Math.max(width, height));
   return {
     ok: true,
     value: {
@@ -49,17 +54,17 @@ export function fitWithin(
 }
 
 /** A quick check of a chosen file, before spending time on decoding it. */
-export function checkImageFile(file: {
-  type: string;
-  size: number;
-}): Result<true, FileError> {
+export function checkImageFile(
+  file: { type: string; size: number },
+  rules: Pick<PhotoRules, "maxFileBytes"> = sharedConfig.photo,
+): Result<true, FileError> {
   if (!file.type.startsWith("image/")) {
     return { ok: false, error: "NOT_IMAGE" };
   }
   if (!isPositive(file.size)) {
     return { ok: false, error: "EMPTY" };
   }
-  if (file.size > MAX_FILE_BYTES) {
+  if (file.size > rules.maxFileBytes) {
     return { ok: false, error: "TOO_BIG" };
   }
   return { ok: true, value: true };

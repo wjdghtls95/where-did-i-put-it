@@ -102,7 +102,7 @@ describe("messages", () => {
 
   test("file problems each have their own message", () => {
     const kinds: FileError[] = ["NOT_IMAGE", "EMPTY", "TOO_BIG"];
-    distinctAndNonEmpty(kinds.map(fileErrorMessage));
+    distinctAndNonEmpty(kinds.map((k) => fileErrorMessage(k)));
   });
 
   test("an unreadable image has its own message, different from the file problems", () => {
@@ -112,7 +112,7 @@ describe("messages", () => {
       "TOO_BIG",
       "READ_FAILED",
     ];
-    distinctAndNonEmpty(kinds.map(imageErrorMessage));
+    distinctAndNonEmpty(kinds.map((k) => imageErrorMessage(k)));
   });
 
   test("persistence results each have their own message", () => {

@@ -1,10 +1,9 @@
 import { describe, expect, test } from "vitest";
-import {
-  checkImageFile,
-  fitWithin,
-  MAX_FILE_BYTES,
-  MAX_PHOTO_SIDE,
-} from "../../../src/shared/domain/photos";
+import { sharedConfig } from "../../../src/shared/config";
+import { checkImageFile, fitWithin } from "../../../src/shared/domain/photos";
+
+const MAX_PHOTO_SIDE = sharedConfig.photo.maxSide;
+const MAX_FILE_BYTES = sharedConfig.photo.maxFileBytes;
 
 describe("fitWithin", () => {
   test("shrinks a landscape photo so the longer side is the limit, keeping the ratio", () => {
