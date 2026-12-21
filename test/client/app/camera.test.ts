@@ -1,10 +1,11 @@
 import { describe, expect, test } from "vitest";
 import {
-  CAMERA_CONSTRAINTS,
   type CameraDeps,
+  cameraConstraints,
   createCameraSession,
   type StreamLike,
 } from "../../../src/client/app/camera";
+import { clientConfig } from "../../../src/client/config";
 
 function fakeStream() {
   const state = { stopped: 0 };
@@ -41,16 +42,17 @@ function depsRejecting(name: string): CameraDeps {
 }
 
 describe("camera session", () => {
-  test("asks for the rear camera, without sound, at a high resolution", async () => {
+  test("asks for the camera and size in the client config, and never for sound", async () => {
     const a = fakeStream();
     const deps = depsReturning(a.stream);
     await createCameraSession(deps).start();
-    expect(deps.calls).toEqual([CAMERA_CONSTRAINTS]);
-    expect(CAMERA_CONSTRAINTS.audio).toBe(false);
-    expect(CAMERA_CONSTRAINTS.video).toMatchObject({
-      facingMode: "environment",
-      width: { ideal: 1920 },
-      height: { ideal: 1080 },
+    const { camera } = clientConfig;
+    expect(deps.calls).toEqual([cameraConstraints(camera)]);
+    expect(cameraConstraints(camera).audio).toBe(false);
+    expect(cameraConstraints(camera).video).toMatchObject({
+      facingMode: camera.facingMode,
+      width: { ideal: camera.idealWidth },
+      height: { ideal: camera.idealHeight },
     });
   });
 

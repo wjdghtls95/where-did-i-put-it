@@ -1,6 +1,7 @@
 import { createIdGenerator } from "../app/ids";
 import { requestPersistence } from "../app/persistence";
 import { createApp } from "../app/usecases";
+import { clientConfig } from "../config";
 import { toStorageError } from "../storage/errors";
 import { createIndexedDbRepository } from "../storage/indexeddb";
 import type { Repository } from "../storage/repository";
@@ -68,7 +69,7 @@ async function start(): Promise<void> {
   let repo: Repository;
   let app: ReturnType<typeof createApp>;
   try {
-    repo = await createIndexedDbRepository("where-did-i-put-it");
+    repo = await createIndexedDbRepository(clientConfig.storage.dbName);
     app = createApp(repo, {
       newId: createIdGenerator(crypto),
       now: () => Date.now(),

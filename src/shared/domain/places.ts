@@ -1,3 +1,4 @@
+import { type NameRules, sharedConfig } from "../config";
 import {
   type Deps,
   type NameError,
@@ -18,8 +19,9 @@ export type Place = {
 export function createPlace(
   input: { name: string },
   deps: Deps,
+  rules: NameRules = sharedConfig.limits,
 ): Result<Place, NameError> {
-  const name = normalizeName(input.name);
+  const name = normalizeName(input.name, rules);
   if (!name.ok) {
     return { ok: false, error: name.error };
   }

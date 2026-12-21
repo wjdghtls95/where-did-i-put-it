@@ -5,8 +5,8 @@ import {
   type PhotoInput,
 } from "../../shared/domain/photos";
 import type { Result } from "../../shared/domain/records";
+import { clientConfig } from "../config";
 
-const JPEG_QUALITY = 0.8;
 const FAILED: Result<PhotoInput, "READ_FAILED"> = {
   ok: false,
   error: "READ_FAILED",
@@ -34,7 +34,7 @@ async function toJpeg(
   }
   context.drawImage(source, 0, 0, canvas.width, canvas.height);
   const blob = await new Promise<Blob | null>((resolve) =>
-    canvas.toBlob(resolve, "image/jpeg", JPEG_QUALITY),
+    canvas.toBlob(resolve, "image/jpeg", clientConfig.image.jpegQuality),
   );
   if (!blob) {
     return FAILED;

@@ -1,3 +1,4 @@
+import { type NameRules, sharedConfig } from "../../shared/config";
 import type { Photo, PhotoInput } from "../../shared/domain/photos";
 import { type PlaceFound, searchPlaces } from "../../shared/domain/placeSearch";
 import {
@@ -39,7 +40,11 @@ export type App = {
   searchPlaces(query: string): Promise<PlaceFound[]>;
 };
 
-export function createApp(repo: Repository, deps: Deps): App {
+export function createApp(
+  repo: Repository,
+  deps: Deps,
+  rules: NameRules = sharedConfig.limits,
+): App {
   function toPhoto(input: PhotoInput): Photo {
     return {
       id: deps.newId(),
@@ -55,11 +60,11 @@ export function createApp(repo: Repository, deps: Deps): App {
   return {
     async addRecord(input) {
       // Check everything before writing, so a rejected input leaves nothing behind.
-      const name = normalizeName(input.name);
+      const name = normalizeName(input.name, rules);
       if (!name.ok) {
         return { ok: false, error: name.error };
       }
-      const placeName = normalizeName(input.placeName);
+      const placeName = normalizeName(input.placeName, rules);
       if (!placeName.ok) {
         return {
           ok: false,
@@ -80,7 +85,7 @@ export function createApp(repo: Repository, deps: Deps): App {
       const photos: Photo[] = [];
       let newPlace: Place | undefined;
       if (!existing) {
-        const created = createPlace({ name: placeName.value }, deps);
+        const created = createPlace({ name: placeName.value }, deps, rules);
         if (!created.ok) {
           return { ok: false, error: created.error };
         }
@@ -104,6 +109,7 @@ export function createApp(repo: Repository, deps: Deps): App {
           ...(itemPhotoId !== undefined && { itemPhotoId }),
         },
         deps,
+        rules,
       );
       if (!record.ok) {
         return record;

@@ -1,4 +1,4 @@
-export const MAX_NAME_LENGTH = 100;
+import { type NameRules, sharedConfig } from "../config";
 
 export type Result<T, E> = { ok: true; value: T } | { ok: false; error: E };
 
@@ -26,13 +26,16 @@ export type Deps = {
 };
 
 /** Trims the ends and collapses runs of whitespace into one space. Case and characters are kept. */
-export function normalizeName(raw: string): Result<string, NameError> {
+export function normalizeName(
+  raw: string,
+  rules: NameRules = sharedConfig.limits,
+): Result<string, NameError> {
   const value = raw.replace(/\s+/g, " ").trim();
   if (value === "") {
     return { ok: false, error: "EMPTY" };
   }
   // Array.from counts an emoji as one character instead of two UTF-16 units.
-  if (Array.from(value).length > MAX_NAME_LENGTH) {
+  if (Array.from(value).length > rules.nameMaxLength) {
     return { ok: false, error: "TOO_LONG" };
   }
   return { ok: true, value };
@@ -42,8 +45,9 @@ export function normalizeName(raw: string): Result<string, NameError> {
 export function createRecord(
   input: CreateRecordInput,
   deps: Deps,
+  rules: NameRules = sharedConfig.limits,
 ): Result<ItemRecord, CreateRecordError> {
-  const name = normalizeName(input.name);
+  const name = normalizeName(input.name, rules);
   if (!name.ok) {
     return { ok: false, error: name.error };
   }

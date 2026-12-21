@@ -1,4 +1,5 @@
 import type { Result } from "../../shared/domain/records";
+import { type CameraConfig, clientConfig } from "../config";
 
 export type CameraError = "NOT_ALLOWED" | "NOT_FOUND" | "UNKNOWN";
 export type StreamLike = { getTracks(): { stop(): void }[] };
@@ -6,15 +7,19 @@ export type CameraDeps = {
   getUserMedia: (constraints: MediaStreamConstraints) => Promise<StreamLike>;
 };
 
-/** Rear camera, no sound (nothing is recorded but a still photo), high resolution (the default is only 640x480). */
-export const CAMERA_CONSTRAINTS: MediaStreamConstraints = {
-  video: {
-    facingMode: "environment",
-    width: { ideal: 1920 },
-    height: { ideal: 1080 },
-  },
-  audio: false,
-};
+/** What to ask the camera for: the chosen camera and size, and never sound (only a still photo is taken). */
+export function cameraConstraints(
+  camera: CameraConfig,
+): MediaStreamConstraints {
+  return {
+    video: {
+      facingMode: camera.facingMode,
+      width: { ideal: camera.idealWidth },
+      height: { ideal: camera.idealHeight },
+    },
+    audio: false,
+  };
+}
 
 function toCameraError(err: unknown): CameraError {
   const name =
@@ -31,7 +36,10 @@ function toCameraError(err: unknown): CameraError {
 }
 
 /** Holds at most one running camera. Starting again turns the previous one off first (issue 011). */
-export function createCameraSession(deps: CameraDeps): {
+export function createCameraSession(
+  deps: CameraDeps,
+  camera: CameraConfig = clientConfig.camera,
+): {
   start(): Promise<Result<StreamLike, CameraError>>;
   stop(): void;
 } {
@@ -52,7 +60,7 @@ export function createCameraSession(deps: CameraDeps): {
     async start() {
       stop();
       try {
-        current = await deps.getUserMedia(CAMERA_CONSTRAINTS);
+        current = await deps.getUserMedia(cameraConstraints(camera));
         return { ok: true, value: current };
       } catch (err) {
         return { ok: false, error: toCameraError(err) };
