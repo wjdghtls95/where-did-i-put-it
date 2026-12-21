@@ -2,6 +2,7 @@ import type { CameraError } from "../app/camera";
 import type { PersistenceResult } from "../app/persistence";
 import type { AddRecordError, Found } from "../app/usecases";
 import type { FileError, ImageError, Photo } from "../domain/photos";
+import type { PlaceFound } from "../domain/placeSearch";
 import { MAX_NAME_LENGTH } from "../domain/records";
 import type { StorageErrorKind } from "../storage/errors";
 
@@ -111,6 +112,47 @@ export function photoState(
     return { kind: "none" };
   }
   return photo ? { kind: "ready" } : { kind: "missing", message: "사진 없음" };
+}
+
+export type SearchMode = "item" | "place";
+
+export function searchPlaceholder(mode: SearchMode): string {
+  return mode === "item" ? "물건 이름으로 찾기" : "장소 이름으로 찾기";
+}
+
+export type PlaceResultItem = {
+  id: string;
+  name: string;
+  photoId?: string;
+  itemTitles: string[];
+  /** Shown when nothing has been put in the place yet. */
+  note?: string;
+};
+export type PlaceResultsView =
+  | { kind: "empty-store"; message: string }
+  | { kind: "no-match"; message: string }
+  | { kind: "list"; items: PlaceResultItem[] };
+
+/** What the results area shows when searching by place. `totalPlaces` tells "none saved" from "none matched". */
+export function placeResultsView(
+  found: PlaceFound[],
+  totalPlaces: number,
+): PlaceResultsView {
+  if (found.length === 0) {
+    return totalPlaces === 0
+      ? { kind: "empty-store", message: "아직 저장한 장소가 없어요." }
+      : { kind: "no-match", message: "찾는 장소가 없어요" };
+  }
+  return {
+    kind: "list",
+    items: found.map(({ place, records }) => ({
+      id: place.id,
+      name: place.name,
+      ...(place.photoId !== undefined && { photoId: place.photoId }),
+      itemTitles: records.map((r) => r.name),
+      ...(records.length === 0 && { note: "아직 넣은 물건이 없어요" }),
+    })),
+  };
 }
 
 /**

@@ -1,4 +1,5 @@
 import type { Photo, PhotoInput } from "../domain/photos";
+import { type PlaceFound, searchPlaces } from "../domain/placeSearch";
 import { createPlace, type Place, samePlaceName } from "../domain/places";
 import {
   type CreateRecordError,
@@ -30,6 +31,8 @@ export type App = {
   /** True when a place with this name (ignoring case and spacing) is already saved. */
   placeExists(name: string): Promise<boolean>;
   search(query: string): Promise<Found[]>;
+  /** Finds places by name, each with what was put there (for when you forgot what it was). */
+  searchPlaces(query: string): Promise<PlaceFound[]>;
 };
 
 export function createApp(repo: Repository, deps: Deps): App {
@@ -111,6 +114,14 @@ export function createApp(repo: Repository, deps: Deps): App {
 
     async placeExists(name) {
       return (await repo.listPlaces()).some((p) => samePlaceName(p.name, name));
+    },
+
+    async searchPlaces(query) {
+      const [places, records] = await Promise.all([
+        repo.listPlaces(),
+        repo.listRecords(),
+      ]);
+      return searchPlaces(places, records, query);
     },
 
     async search(query) {
