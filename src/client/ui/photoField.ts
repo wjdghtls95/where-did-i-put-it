@@ -1,15 +1,8 @@
 import type { PhotoInput } from "../../shared/domain/photos";
 import { cameraAvailable, takePhoto } from "./cameraOverlay";
+import { el } from "./dom";
 import { photoFromFile } from "./image";
-import { cameraMessage, imageErrorMessage } from "./viewModel";
-
-function el<T extends HTMLElement>(id: string): T {
-  const found = document.getElementById(id);
-  if (!found) {
-    throw new Error(`missing element #${id}`);
-  }
-  return found as T;
-}
+import { cameraMessage, imageErrorMessage } from "./messages";
 
 export type PhotoField = {
   value(): PhotoInput | undefined;
