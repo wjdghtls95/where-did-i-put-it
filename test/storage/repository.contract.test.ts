@@ -1,5 +1,6 @@
 import "fake-indexeddb/auto";
 import { describe, expect, test } from "vitest";
+import type { Photo } from "../../src/domain/photos";
 import type { Place } from "../../src/domain/places";
 import type { ItemRecord } from "../../src/domain/records";
 import { createIndexedDbRepository } from "../../src/storage/indexeddb";
@@ -32,6 +33,15 @@ const rec = (id: string, name = "볼펜", createdAt = 1): ItemRecord => ({
   name,
   placeId: "place-1",
   createdAt,
+});
+const photo = (id: string, bytes: number[]): Photo => ({
+  id,
+  mime: "image/jpeg",
+  width: 10,
+  height: 20,
+  bytes: bytes.length,
+  data: new Uint8Array(bytes).buffer,
+  createdAt: 1,
 });
 const place = (id: string, name = "서랍"): Place => ({
   id,
@@ -80,6 +90,39 @@ for (const factory of factories) {
       await repo.saveBatch({ place: place("p1"), record: rec("r1") });
       expect(await repo.getPlace("p1")).toEqual(place("p1"));
       expect(await repo.getRecord("r1")).toEqual(rec("r1"));
+    });
+
+    test("saves photos with the batch and reads back the same bytes and details", async () => {
+      const repo = await factory.create();
+      await repo.saveBatch({
+        place: { ...place("p1"), photoId: "ph1" },
+        record: { ...rec("r1"), itemPhotoId: "ph2" },
+        photos: [photo("ph1", [1, 2, 3]), photo("ph2", [9])],
+      });
+      expect(await repo.getPhoto("ph1")).toEqual(photo("ph1", [1, 2, 3]));
+      expect(await repo.getPhoto("ph2")).toEqual(photo("ph2", [9]));
+      expect((await repo.listPhotos()).length).toBe(2);
+      expect((await repo.getRecord("r1"))?.itemPhotoId).toBe("ph2");
+    });
+
+    test("returns undefined for a photo that does not exist, and an empty photo list at first", async () => {
+      const repo = await factory.create();
+      expect(await repo.getPhoto("nope")).toBeUndefined();
+      expect(await repo.listPhotos()).toEqual([]);
+    });
+
+    test("a batch that fails saves nothing: no place, no photo", async () => {
+      const repo = await factory.create();
+      const broken = { ...rec("r1"), id: undefined } as unknown as ItemRecord;
+      await expect(
+        repo.saveBatch({
+          place: place("p1"),
+          record: broken,
+          photos: [photo("ph1", [1])],
+        }),
+      ).rejects.toBeDefined();
+      expect(await repo.getPlace("p1")).toBeUndefined();
+      expect(await repo.getPhoto("ph1")).toBeUndefined();
     });
 
     if (factory.reopen) {

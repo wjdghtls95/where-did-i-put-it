@@ -35,6 +35,7 @@ describe("errorMessage", () => {
     "TOO_LONG",
     "PLACE_REQUIRED",
     "PLACE_NAME_TOO_LONG",
+    "PLACE_PHOTO_REQUIRED",
   ];
 
   test("every error has its own readable message", () => {

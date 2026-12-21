@@ -1,16 +1,38 @@
+import type { CameraError } from "../app/camera";
+import type { PersistenceResult } from "../app/persistence";
 import type { AddRecordError, Found } from "../app/usecases";
+import type { FileError, ImageError, Photo } from "../domain/photos";
 import { MAX_NAME_LENGTH } from "../domain/records";
 import type { StorageErrorKind } from "../storage/errors";
 
-export type ResultItem = { id: string; title: string; placeLabel: string };
+export type ResultItem = {
+  id: string;
+  title: string;
+  placeLabel: string;
+  placePhotoId?: string;
+  itemPhotoId?: string;
+};
 export type ResultsView =
   | { kind: "empty-store"; message: string }
   | { kind: "no-match"; message: string }
   | { kind: "list"; items: ResultItem[] };
 
-/** The save button is only usable when both fields have something besides spaces. */
-export function canSave(name: string, placeName: string): boolean {
-  return name.trim() !== "" && placeName.trim() !== "";
+/**
+ * The save button is only usable when both fields have something besides spaces,
+ * and, for a place that is not saved yet, when its photo has been taken.
+ */
+export function canSave(
+  name: string,
+  placeName: string,
+  photo: { needsPlacePhoto: boolean; hasPlacePhoto: boolean } = {
+    needsPlacePhoto: false,
+    hasPlacePhoto: false,
+  },
+): boolean {
+  if (name.trim() === "" || placeName.trim() === "") {
+    return false;
+  }
+  return !photo.needsPlacePhoto || photo.hasPlacePhoto;
 }
 
 const ERROR_MESSAGES: Record<AddRecordError, string> = {
@@ -18,6 +40,7 @@ const ERROR_MESSAGES: Record<AddRecordError, string> = {
   TOO_LONG: `물건 이름은 ${MAX_NAME_LENGTH}자까지 적을 수 있어요.`,
   PLACE_REQUIRED: "둔 장소를 적어 주세요.",
   PLACE_NAME_TOO_LONG: `장소 이름은 ${MAX_NAME_LENGTH}자까지 적을 수 있어요.`,
+  PLACE_PHOTO_REQUIRED: "새 장소는 사진이 필요해요. 장소 사진을 넣어 주세요.",
 };
 
 export function errorMessage(error: AddRecordError): string {
@@ -33,6 +56,61 @@ const STORAGE_MESSAGES: Record<StorageErrorKind, string> = {
 
 export function storageMessage(kind: StorageErrorKind): string {
   return STORAGE_MESSAGES[kind];
+}
+
+const CAMERA_MESSAGES: Record<CameraError, string> = {
+  NOT_ALLOWED:
+    "카메라 권한이 필요해요. 설정에서 이 앱의 카메라를 허용해 주세요.",
+  NOT_FOUND: "카메라를 찾을 수 없어요.",
+  UNKNOWN: "카메라를 켜지 못했어요. 잠시 뒤에 다시 해 주세요.",
+};
+
+export function cameraMessage(error: CameraError): string {
+  return CAMERA_MESSAGES[error];
+}
+
+const FILE_MESSAGES: Record<FileError, string> = {
+  NOT_IMAGE: "사진 파일이 아니에요. 사진을 골라 주세요.",
+  EMPTY: "비어 있는 파일이에요.",
+  TOO_BIG: "사진이 너무 커요. 30MB 이하로 골라 주세요.",
+};
+
+export function fileErrorMessage(error: FileError): string {
+  return FILE_MESSAGES[error];
+}
+
+export function imageErrorMessage(error: ImageError): string {
+  return error === "READ_FAILED"
+    ? "사진을 읽지 못했어요. 다른 사진으로 해 보세요."
+    : fileErrorMessage(error);
+}
+
+const PERSISTENCE_MESSAGES: Record<PersistenceResult, string> = {
+  granted: "이 기기에 오래 보관하도록 허락받았어요.",
+  denied:
+    "브라우저가 오래 보관을 허락하지 않았어요. 가끔 내보내기로 백업해 두세요.",
+  unsupported:
+    "이 브라우저는 오래 보관 설정을 지원하지 않아요. 가끔 내보내기로 백업해 두세요.",
+};
+
+export function persistenceMessage(result: PersistenceResult): string {
+  return PERSISTENCE_MESSAGES[result];
+}
+
+export type PhotoState =
+  | { kind: "none" }
+  | { kind: "missing"; message: string }
+  | { kind: "ready" };
+
+/** A record can point at a photo that cannot be found; the screen then says so instead of failing. */
+export function photoState(
+  photoId: string | undefined,
+  photo: Photo | undefined,
+): PhotoState {
+  if (photoId === undefined) {
+    return { kind: "none" };
+  }
+  return photo ? { kind: "ready" } : { kind: "missing", message: "사진 없음" };
 }
 
 /**
@@ -54,6 +132,10 @@ export function resultsView(found: Found[], totalCount: number): ResultsView {
       id: f.record.id,
       title: f.record.name,
       placeLabel: f.place?.name ?? "장소 없음",
+      ...(f.place?.photoId !== undefined && { placePhotoId: f.place.photoId }),
+      ...(f.record.itemPhotoId !== undefined && {
+        itemPhotoId: f.record.itemPhotoId,
+      }),
     })),
   };
 }
