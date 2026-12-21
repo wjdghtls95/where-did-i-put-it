@@ -200,6 +200,47 @@ describe("placeExists", () => {
   });
 });
 
+describe("searchPlaces", () => {
+  test("finds a place by name and lists what was put there, with the place photo", async () => {
+    const { app, repo } = setup();
+    await app.addRecord({
+      name: "볼펜",
+      placeName: "책상 서랍",
+      placePhoto: photo(5),
+    });
+    await app.addRecord({ name: "가위", placeName: "책상서랍" });
+    await app.addRecord({
+      name: "여권",
+      placeName: "금고",
+      placePhoto: photo(6),
+    });
+    const found = await app.searchPlaces("서랍");
+    expect(found.length).toBe(1);
+    expect(found[0]?.place.name).toBe("책상 서랍");
+    expect(found[0]?.records.map((r) => r.name)).toEqual(["가위", "볼펜"]);
+    const stored = await repo.getPhoto(found[0]?.place.photoId ?? "");
+    expect(new Uint8Array(stored?.data ?? new ArrayBuffer(0))).toEqual(
+      new Uint8Array([5]),
+    );
+  });
+
+  test("an empty query lists every saved place", async () => {
+    const { app } = setup();
+    await app.addRecord({
+      name: "볼펜",
+      placeName: "서랍",
+      placePhoto: photo(),
+    });
+    await app.addRecord({
+      name: "여권",
+      placeName: "금고",
+      placePhoto: photo(),
+    });
+    expect((await app.searchPlaces("")).length).toBe(2);
+    expect(await app.searchPlaces("창고")).toEqual([]);
+  });
+});
+
 describe("search", () => {
   test("results include the place of each record, with the place photo id", async () => {
     const { app, repo } = setup();

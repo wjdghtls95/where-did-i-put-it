@@ -27,13 +27,23 @@
         <form id="add-form" autocomplete="off">
           <label>
             물건 이름
-            <input id="item-name" type="text" placeholder="예: 아끼는 볼펜" />
+            <input
+              id="item-name"
+              type="text"
+              placeholder="예: 아끼는 볼펜"
+              spellcheck="true"
+              autocorrect="on"
+              autocapitalize="off"
+            />
           </label>
           <label>
             둔 장소
             <input
               id="place-name"
               type="text"
+              spellcheck="true"
+              autocorrect="on"
+              autocapitalize="off"
               list="place-list"
               placeholder="예: 책상 서랍"
             />
@@ -95,6 +105,25 @@
 
       <section aria-labelledby="find-title">
         <h2 id="find-title">찾기</h2>
+        <fieldset class="mode">
+          <legend class="visually-hidden">찾는 방법</legend>
+          <button
+            type="button"
+            id="mode-item"
+            class="secondary"
+            aria-pressed="true"
+          >
+            물건으로 찾기
+          </button>
+          <button
+            type="button"
+            id="mode-place"
+            class="secondary"
+            aria-pressed="false"
+          >
+            장소로 찾기
+          </button>
+        </fieldset>
         <input
           id="query"
           type="search"

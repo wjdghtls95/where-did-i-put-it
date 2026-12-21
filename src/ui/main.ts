@@ -8,9 +8,14 @@ import { setupPhotoField } from "./photoField";
 import {
   canSave,
   errorMessage,
+  type PlaceResultItem,
   persistenceMessage,
   photoState,
+  placeResultsView,
+  type ResultItem,
   resultsView,
+  type SearchMode,
+  searchPlaceholder,
   storageMessage,
 } from "./viewModel";
 
@@ -35,8 +40,13 @@ const queryInput = el<HTMLInputElement>("query");
 const resultsMessage = el<HTMLParagraphElement>("results-message");
 const resultsList = el<HTMLUListElement>("results");
 
+const modeItemButton = el<HTMLButtonElement>("mode-item");
+const modePlaceButton = el<HTMLButtonElement>("mode-place");
+
 /** True when the typed place is not saved yet, so it needs a photo. */
 let needsPlacePhoto = false;
+/** What the search looks for: an item by its name, or a place by its name. */
+let mode: SearchMode = "item";
 
 function updateSaveButton(): void {
   saveButton.disabled = !canSave(nameInput.value, placeInput.value, {
@@ -100,46 +110,63 @@ async function start(): Promise<void> {
     return note;
   }
 
+  /** Searching by place: the place photo and name, then what was put there. */
+  async function placeRows(
+    items: PlaceResultItem[],
+    urls: string[],
+  ): Promise<HTMLLIElement[]> {
+    const rows: HTMLLIElement[] = [];
+    for (const item of items) {
+      const li = document.createElement("li");
+      const photo = await photoElement(
+        item.photoId,
+        `${item.name} 사진`,
+        "place-photo",
+        urls,
+      );
+      const title = document.createElement("strong");
+      title.textContent = item.name;
+      const contents = document.createElement("span");
+      contents.className = "place";
+      contents.textContent = item.note ?? item.itemTitles.join(", ");
+      li.append(
+        ...[photo, title, contents].filter(
+          (node): node is HTMLElement => node !== undefined,
+        ),
+      );
+      rows.push(li);
+    }
+    return rows;
+  }
+
   async function refresh(): Promise<void> {
     const ticket = ++drawTicket;
-    const [shown, all, places] = await Promise.all([
-      app.search(queryInput.value),
-      app.search(""),
-      repo.listPlaces(),
-    ]);
-    const view = resultsView(shown, all.length);
-
-    const rows: HTMLLIElement[] = [];
     const drawnUrls: string[] = [];
-    if (view.kind === "list") {
-      for (const item of view.items) {
-        // textContent only: names typed by the user are never treated as HTML.
-        const li = document.createElement("li");
-        const placePhoto = await photoElement(
-          item.placePhotoId,
-          `${item.placeLabel} 사진`,
-          "place-photo",
-          drawnUrls,
-        );
-        const title = document.createElement("strong");
-        title.textContent = item.title;
-        const place = document.createElement("span");
-        place.className = "place";
-        place.textContent = item.placeLabel;
-        const itemPhoto = await photoElement(
-          item.itemPhotoId,
-          `${item.title} 사진`,
-          "item-photo",
-          drawnUrls,
-        );
-        li.append(
-          ...[placePhoto, title, place, itemPhoto].filter(
-            (node): node is HTMLElement => node !== undefined,
-          ),
-        );
-        rows.push(li);
+    let rows: HTMLLIElement[] = [];
+    let emptyMessage = "";
+    const places = await repo.listPlaces();
+
+    if (mode === "place") {
+      const found = await app.searchPlaces(queryInput.value);
+      const placeView = placeResultsView(found, places.length);
+      if (placeView.kind === "list") {
+        rows = await placeRows(placeView.items, drawnUrls);
+      } else {
+        emptyMessage = placeView.message;
+      }
+    } else {
+      const [shown, all] = await Promise.all([
+        app.search(queryInput.value),
+        app.search(""),
+      ]);
+      const view = resultsView(shown, all.length);
+      if (view.kind === "list") {
+        rows = await itemRows(view.items, drawnUrls);
+      } else {
+        emptyMessage = view.message;
       }
     }
+
     if (ticket !== drawTicket) {
       // A newer draw started while photos were loading; drop this one.
       for (const url of drawnUrls) {
@@ -152,7 +179,7 @@ async function start(): Promise<void> {
     }
     shownUrls = drawnUrls;
     resultsList.replaceChildren(...rows);
-    resultsMessage.textContent = view.kind === "list" ? "" : view.message;
+    resultsMessage.textContent = emptyMessage;
     placeList.replaceChildren(
       ...places.map((p) => {
         const option = document.createElement("option");
@@ -160,6 +187,42 @@ async function start(): Promise<void> {
         return option;
       }),
     );
+  }
+
+  /** Searching by item: the place photo, the item name, where it is, and the item photo. */
+  async function itemRows(
+    items: ResultItem[],
+    drawnUrls: string[],
+  ): Promise<HTMLLIElement[]> {
+    const rows: HTMLLIElement[] = [];
+    for (const item of items) {
+      // textContent only: names typed by the user are never treated as HTML.
+      const li = document.createElement("li");
+      const placePhoto = await photoElement(
+        item.placePhotoId,
+        `${item.placeLabel} 사진`,
+        "place-photo",
+        drawnUrls,
+      );
+      const title = document.createElement("strong");
+      title.textContent = item.title;
+      const place = document.createElement("span");
+      place.className = "place";
+      place.textContent = item.placeLabel;
+      const itemPhoto = await photoElement(
+        item.itemPhotoId,
+        `${item.title} 사진`,
+        "item-photo",
+        drawnUrls,
+      );
+      li.append(
+        ...[placePhoto, title, place, itemPhoto].filter(
+          (node): node is HTMLElement => node !== undefined,
+        ),
+      );
+      rows.push(li);
+    }
+    return rows;
   }
 
   let placeTicket = 0;
@@ -185,6 +248,17 @@ async function start(): Promise<void> {
     void refreshPlaceState();
   });
   queryInput.addEventListener("input", () => void refresh());
+
+  function setMode(next: SearchMode): void {
+    mode = next;
+    modeItemButton.setAttribute("aria-pressed", String(next === "item"));
+    modePlaceButton.setAttribute("aria-pressed", String(next === "place"));
+    queryInput.placeholder = searchPlaceholder(next);
+    queryInput.setAttribute("aria-label", searchPlaceholder(next));
+    void refresh();
+  }
+  modeItemButton.addEventListener("click", () => setMode("item"));
+  modePlaceButton.addEventListener("click", () => setMode("place"));
 
   form.addEventListener("submit", async (event) => {
     event.preventDefault();
