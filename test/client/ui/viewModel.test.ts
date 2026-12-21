@@ -1,12 +1,8 @@
 import { describe, expect, test } from "vitest";
 import type { AddRecordError, Found } from "../../../src/client/app/usecases";
 import type { StorageErrorKind } from "../../../src/client/storage/errors";
-import {
-  canSave,
-  errorMessage,
-  resultsView,
-  storageMessage,
-} from "../../../src/client/ui/viewModel";
+import { errorMessage, storageMessage } from "../../../src/client/ui/messages";
+import { canSave, resultsView } from "../../../src/client/ui/viewModel";
 
 const found = (id: string, name: string, placeName?: string): Found => ({
   record: { id, name, placeId: "p", createdAt: 1 },

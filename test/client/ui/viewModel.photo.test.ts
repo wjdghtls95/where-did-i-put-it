@@ -4,10 +4,12 @@ import type { PersistenceResult } from "../../../src/client/app/persistence";
 import type { Found } from "../../../src/client/app/usecases";
 import {
   cameraMessage,
-  canSave,
   fileErrorMessage,
   imageErrorMessage,
   persistenceMessage,
+} from "../../../src/client/ui/messages";
+import {
+  canSave,
   photoState,
   resultsView,
 } from "../../../src/client/ui/viewModel";

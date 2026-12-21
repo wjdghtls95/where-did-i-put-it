@@ -3,7 +3,7 @@ import {
   errorMessage,
   fileErrorMessage,
   imageErrorMessage,
-} from "../../../src/client/ui/viewModel";
+} from "../../../src/client/ui/messages";
 import type { PhotoRules } from "../../../src/shared/config";
 import { BYTES_PER_MEGABYTE } from "../../../src/shared/domain/photos";
 

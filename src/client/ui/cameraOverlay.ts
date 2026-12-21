@@ -1,20 +1,13 @@
 import type { PhotoInput } from "../../shared/domain/photos";
 import type { Result } from "../../shared/domain/records";
 import { type CameraError, createCameraSession } from "../app/camera";
+import { el } from "./dom";
 import { photoFromVideo } from "./image";
 
 export type CaptureResult = Result<
   PhotoInput | undefined,
   CameraError | "CAPTURE_FAILED"
 >;
-
-function el<T extends HTMLElement>(id: string): T {
-  const found = document.getElementById(id);
-  if (!found) {
-    throw new Error(`missing element #${id}`);
-  }
-  return found as T;
-}
 
 /** True when this page may use the camera (it needs https, or localhost). */
 export function cameraAvailable(): boolean {
