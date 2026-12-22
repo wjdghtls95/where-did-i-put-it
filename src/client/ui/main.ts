@@ -5,11 +5,15 @@ import { clientConfig } from "../config";
 import { toStorageError } from "../storage/errors";
 import { createIndexedDbRepository } from "../storage/indexeddb";
 import type { Repository } from "../storage/repository";
+import { unconfiguredSink } from "../sync/sink";
+import { createSyncer } from "../sync/syncer";
+import { wireAutoFlush } from "../sync/triggers";
 import { setupAddForm } from "./addForm";
 import { el } from "./dom";
 import { storageMessage } from "./messages";
 import { createResults } from "./results";
 import { setupSearch } from "./search";
+import { setupSyncPanel } from "./syncPanel";
 
 async function start(): Promise<void> {
   let repo: Repository;
@@ -27,9 +31,26 @@ async function start(): Promise<void> {
     return;
   }
 
+  // No server can be paired yet, so the sink is "not configured": items queue up but nothing is sent.
+  const syncer = createSyncer({
+    repo,
+    sink: unconfiguredSink,
+    now: () => Date.now(),
+    delay: (ms) => new Promise((resolve) => setTimeout(resolve, ms)),
+  });
+  const panel = setupSyncPanel(syncer);
+  const auto = wireAutoFlush(syncer, window, document, () => {
+    void panel.refresh();
+  });
+  panel.onSendNow(() => void auto.ask());
+
   const search = setupSearch(createResults(app, repo));
-  const form = setupAddForm(app, repo, () => search.refresh());
-  await Promise.all([search.refresh(), form.start()]);
+  const form = setupAddForm(app, repo, async () => {
+    await search.refresh();
+    void auto.ask();
+  });
+  auto.listen();
+  await Promise.all([search.refresh(), form.start(), auto.start()]);
 }
 
 void start();

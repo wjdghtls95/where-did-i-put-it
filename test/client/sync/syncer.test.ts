@@ -115,6 +115,29 @@ describe("flush: the normal run", () => {
     expect(calls).toEqual(["photo:ph1", "place:p1", "record:r1", "record:r2"]);
   });
 
+  test("the kind decides the order, not the id: a record named 'a' still goes after a photo named 'z'", async () => {
+    const { sink, calls } = fakeSink();
+    const repo = createMemoryRepository();
+    await repo.putRecord(rec("a-record"));
+    await repo.putPlace(place("b-place"));
+    await repo.saveBatch({
+      record: rec("c-record"),
+      photos: [photo("z-photo")],
+    });
+    await createSyncer({
+      repo,
+      sink,
+      now: () => 1,
+      delay: () => new Promise(() => undefined),
+    }).flush();
+    expect(calls).toEqual([
+      "photo:z-photo",
+      "place:b-place",
+      "record:a-record",
+      "record:c-record",
+    ]);
+  });
+
   test("an item is read from the store at the moment it is sent", async () => {
     const seen: string[] = [];
     const repo = createMemoryRepository();
@@ -318,6 +341,25 @@ describe("flush: when the server refuses an item", () => {
 });
 
 describe("flush: odd situations", () => {
+  test("an item that is gone does not stop the ones after it", async () => {
+    const { sink, calls } = fakeSink();
+    const inner = createMemoryRepository();
+    await inner.putRecord(rec("r0"));
+    await inner.putRecord(rec("r1"));
+    const repo: Repository = {
+      ...inner,
+      getRecord: async (id) => (id === "r0" ? undefined : inner.getRecord(id)),
+    };
+    const report = await createSyncer({
+      repo,
+      sink,
+      now: () => 1,
+      delay: () => new Promise(() => undefined),
+    }).flush();
+    expect(calls).toEqual(["record:r1"]);
+    expect(report).toMatchObject({ sent: 1, skipped: 1, remaining: 0 });
+  });
+
   test("an entry whose item is gone is dropped and the run goes on", async () => {
     const { sink, calls } = fakeSink();
     // The entry is there but the item it names is not in the store.
@@ -421,6 +463,22 @@ describe("what is remembered about the last success", () => {
     tick(2);
     await syncer.flush();
     expect(await repo.getMeta(META_KEYS.lastLatencyMs)).toBe(0);
+  });
+
+  test("sending only a photo records the success time but no travel time", async () => {
+    const { sink } = fakeSink();
+    const repo = createMemoryRepository();
+    await repo.saveBatch({ record: rec("r1"), photos: [photo("ph1")] });
+    await repo.removeOutbox("record:r1", 5);
+    const syncer = createSyncer({
+      repo,
+      sink,
+      now: () => 1000,
+      delay: () => new Promise(() => undefined),
+    });
+    await syncer.flush();
+    expect(await repo.getMeta(META_KEYS.lastSuccessAt)).toBe(1000);
+    expect(await repo.getMeta(META_KEYS.lastLatencyMs)).toBeUndefined();
   });
 
   test("a failed run does not change the last success", async () => {

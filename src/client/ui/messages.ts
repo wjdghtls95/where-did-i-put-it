@@ -17,6 +17,7 @@ import type { CameraError } from "../app/camera";
 import type { PersistenceResult } from "../app/persistence";
 import type { AddRecordError } from "../app/usecases";
 import type { StorageErrorKind } from "../storage/errors";
+import type { SyncStatus } from "../sync/status";
 
 /** Fixed texts used by the screen logic. */
 export const texts = {
@@ -112,4 +113,51 @@ const PERSISTENCE_MESSAGES: Record<PersistenceResult, string> = {
 
 export function persistenceMessage(result: PersistenceResult): string {
   return PERSISTENCE_MESSAGES[result];
+}
+
+const SYNC_PREFIX = "내 컴퓨터로 보내기: ";
+const MS_PER_SECOND = 1000;
+const CLOCK_DIGITS = 2;
+
+/** The time of day, such as 09:05, in the phone's own time zone. */
+export function clockTime(ms: number): string {
+  const date = new Date(ms);
+  const pad = (n: number) => String(n).padStart(CLOCK_DIGITS, "0");
+  return `${pad(date.getHours())}:${pad(date.getMinutes())}`;
+}
+
+/** The one line about sending to the user's own computer. `clock` writes a time of day. */
+export function syncStatusMessage(
+  status: SyncStatus,
+  clock: (ms: number) => string = clockTime,
+): string {
+  const waiting = `대기 ${status.pending}개`;
+  let main: string;
+  switch (status.state) {
+    case "not-configured":
+      main = `연결 안 됨 · ${waiting}`;
+      break;
+    case "syncing":
+      main = `보내는 중… ${waiting}`;
+      break;
+    case "offline":
+      main = `연결이 안 돼요 · ${waiting} (연결되면 자동으로 보내요)`;
+      break;
+    case "needs-pairing":
+      main = `다시 연결해야 해요 · ${waiting}`;
+      break;
+    default:
+      main =
+        status.pending > 0
+          ? waiting
+          : status.lastSuccessAt === undefined
+            ? "보낼 것이 없어요"
+            : `모두 보냈어요 · 마지막 ${clock(status.lastSuccessAt)}`;
+  }
+  const refused = status.blocked > 0 ? ` · 거절된 것 ${status.blocked}개` : "";
+  const travel =
+    status.lastLatencyMs === undefined
+      ? ""
+      : ` · 전송 ${(status.lastLatencyMs / MS_PER_SECOND).toFixed(1)}초`;
+  return `${SYNC_PREFIX}${main}${refused}${travel}`;
 }
