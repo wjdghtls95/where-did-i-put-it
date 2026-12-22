@@ -14,12 +14,40 @@ export type SharedConfig = {
     /** The biggest picture file that is accepted, in bytes. */
     maxFileBytes: number;
   };
+  /** The agreement between the phone and a server (see `shared/contract`). */
+  sync: {
+    /** Bumped when the agreement changes in a way an older side cannot follow. */
+    apiVersion: number;
+    /** Ids are made by the phone; this is what a server accepts, so an id can never name a path. */
+    idPattern: RegExp;
+    idMaxLength: number;
+    /** The only picture type the phone stores (it re-encodes every photo as JPEG). */
+    photoMime: string;
+    /** The biggest stored photo a server accepts, in bytes. */
+    maxPhotoBytes: number;
+    /** A sha256 checksum as lowercase hex. */
+    sha256Pattern: RegExp;
+    sha256Length: number;
+    /** The HTTP statuses the contract uses for errors. */
+    statuses: readonly number[];
+  };
 };
 
 export const sharedConfig = {
   limits: { nameMaxLength: 100 },
   photo: { maxSide: 1280, maxFileBytes: 30 * 1024 * 1024 },
+  sync: {
+    apiVersion: 1,
+    idPattern: /^[A-Za-z0-9-]+$/,
+    idMaxLength: 64,
+    photoMime: "image/jpeg",
+    maxPhotoBytes: 5 * 1024 * 1024,
+    sha256Pattern: /^[0-9a-f]{64}$/,
+    sha256Length: 64,
+    statuses: [400, 401, 409, 413],
+  },
 } as const satisfies SharedConfig;
 
 export type NameRules = SharedConfig["limits"];
 export type PhotoRules = SharedConfig["photo"];
+export type SyncRules = SharedConfig["sync"];
