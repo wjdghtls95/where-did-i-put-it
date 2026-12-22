@@ -128,4 +128,15 @@ describe("messages", () => {
     const kinds: PersistenceResult[] = ["granted", "denied", "unsupported"];
     distinctAndNonEmpty(kinds.map(persistenceMessage));
   });
+
+  test("no storage message promises a feature that does not exist (there is no export yet)", () => {
+    const kinds: PersistenceResult[] = ["granted", "denied", "unsupported"];
+    for (const kind of kinds) {
+      expect(persistenceMessage(kind)).not.toContain("내보내기");
+    }
+  });
+
+  test("when storage is not guaranteed, the advice is the one that was seen to work: add the app to the home screen", () => {
+    expect(persistenceMessage("denied")).toContain("홈 화면");
+  });
 });

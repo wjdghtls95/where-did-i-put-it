@@ -18,6 +18,10 @@ export type ClientConfig = {
     /** How long one send may take before it counts as "no connection", in milliseconds. */
     sendTimeoutMs: number;
   };
+  ui: {
+    /** How many recently used places are offered as quick choices when putting an item. */
+    recentPlaceCount: number;
+  };
 };
 
 export const clientConfig = {
@@ -25,6 +29,7 @@ export const clientConfig = {
   image: { jpegQuality: 0.8 },
   storage: { dbName: "where-did-i-put-it" },
   sync: { sendTimeoutMs: 30_000 },
+  ui: { recentPlaceCount: 6 },
 } as const satisfies ClientConfig;
 
 export type CameraConfig = ClientConfig["camera"];

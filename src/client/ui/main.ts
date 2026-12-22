@@ -10,10 +10,12 @@ import { createSyncer } from "../sync/syncer";
 import { wireAutoFlush } from "../sync/triggers";
 import { setupAddForm } from "./addForm";
 import { el } from "./dom";
+import { setupLightbox } from "./lightbox";
 import { storageMessage } from "./messages";
 import { createResults } from "./results";
 import { setupSearch } from "./search";
 import { setupSyncPanel } from "./syncPanel";
+import { setupTabs } from "./tabs";
 
 async function start(): Promise<void> {
   let repo: Repository;
@@ -44,11 +46,20 @@ async function start(): Promise<void> {
   });
   panel.onSendNow(() => void auto.ask());
 
-  const search = setupSearch(createResults(app, repo));
+  const lightbox = setupLightbox();
+  const search = setupSearch(
+    createResults(app, repo, (photo) => lightbox.open(photo)),
+  );
   const form = setupAddForm(app, repo, async () => {
     await search.refresh();
     void auto.ask();
   });
+  const tabs = setupTabs((tab) => {
+    if (tab === "settings") {
+      void panel.refresh();
+    }
+  });
+  tabs.select("find");
   auto.listen();
   await Promise.all([search.refresh(), form.start(), auto.start()]);
 }

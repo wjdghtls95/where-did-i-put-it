@@ -39,6 +39,8 @@ export type App = {
   search(query: string): Promise<Found[]>;
   /** Finds places by name, each with what was put there (for when you forgot what it was). */
   searchPlaces(query: string): Promise<PlaceFound[]>;
+  /** The places used most recently, newest first, to offer as a quick choice when putting an item. */
+  recentPlaces(limit: number): Promise<Place[]>;
 };
 
 export function createApp(
@@ -128,6 +130,34 @@ export function createApp(
       return (await repo.listPlaces()).some(
         (p) => isLive(p) && samePlaceName(p.name, name),
       );
+    },
+
+    async recentPlaces(limit) {
+      if (limit <= 0) {
+        return [];
+      }
+      const [places, records] = await Promise.all([
+        repo.listPlaces(),
+        repo.listRecords(),
+      ]);
+      // A place was "used" when something was last put in it; a deleted record does not count.
+      const lastUse = new Map<string, number>();
+      for (const record of records) {
+        if (isLive(record)) {
+          lastUse.set(
+            record.placeId,
+            Math.max(lastUse.get(record.placeId) ?? 0, record.createdAt),
+          );
+        }
+      }
+      const activity = (place: Place) =>
+        Math.max(place.createdAt, lastUse.get(place.id) ?? 0);
+      return places
+        .filter(isLive)
+        .sort(
+          (a, b) => activity(b) - activity(a) || a.name.localeCompare(b.name),
+        )
+        .slice(0, limit);
     },
 
     async searchPlaces(query) {

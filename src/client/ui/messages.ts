@@ -21,7 +21,8 @@ import type { SyncStatus } from "../sync/status";
 
 /** Fixed texts used by the screen logic. */
 export const texts = {
-  noItemsYet: "아직 저장한 물건이 없어요. 위에서 하나 넣어 보세요.",
+  noItemsYet:
+    "아직 저장한 물건이 없어요. 아래 “넣기”에서 첫 물건을 넣어 보세요.",
   noItemFound: "찾는 물건이 없어요",
   noPlacesYet: "아직 저장한 장소가 없어요.",
   noPlaceFound: "찾는 장소가 없어요",
@@ -106,16 +107,15 @@ export function imageErrorMessage(
 const PERSISTENCE_MESSAGES: Record<PersistenceResult, string> = {
   granted: "이 기기에 오래 보관하도록 허락받았어요.",
   denied:
-    "브라우저가 오래 보관을 허락하지 않았어요. 가끔 내보내기로 백업해 두세요.",
+    "브라우저가 오래 보관을 허락하지 않았어요. 홈 화면에 추가해서 쓰면 더 오래 보관돼요.",
   unsupported:
-    "이 브라우저는 오래 보관 설정을 지원하지 않아요. 가끔 내보내기로 백업해 두세요.",
+    "이 브라우저는 오래 보관 설정을 지원하지 않아요. 오래 쓰지 않으면 기록이 지워질 수 있어요.",
 };
 
 export function persistenceMessage(result: PersistenceResult): string {
   return PERSISTENCE_MESSAGES[result];
 }
 
-const SYNC_PREFIX = "내 컴퓨터로 보내기: ";
 const MS_PER_SECOND = 1000;
 const CLOCK_DIGITS = 2;
 
@@ -159,5 +159,5 @@ export function syncStatusMessage(
     status.lastLatencyMs === undefined
       ? ""
       : ` · 전송 ${(status.lastLatencyMs / MS_PER_SECOND).toFixed(1)}초`;
-  return `${SYNC_PREFIX}${main}${refused}${travel}`;
+  return `${main}${refused}${travel}`;
 }

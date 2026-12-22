@@ -10,7 +10,7 @@
       http-equiv="Content-Security-Policy"
       content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' blob:; media-src 'self' blob:; connect-src 'self' ws://localhost:*; base-uri 'none'; form-action 'none'"
     />
-    <meta name="theme-color" content="#0a84ff" />
+    <meta name="theme-color" content="#5b6cff" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-title" content="어디뒀지" />
     <link rel="manifest" href="/manifest.webmanifest" />
@@ -19,132 +19,207 @@
     <link rel="stylesheet" href="/src/client/ui/style.css" />
   </head>
   <body>
-    <main>
+    <header class="topbar">
       <h1>어디뒀지</h1>
+      <p class="tagline">둔 곳을 사진으로 기억해요</p>
+    </header>
 
-      <section aria-labelledby="add-title">
-        <h2 id="add-title">물건 넣기</h2>
-        <form id="add-form" autocomplete="off">
-          <label>
-            물건 이름
-            <input
-              id="item-name"
-              type="text"
-              placeholder="예: 아끼는 볼펜"
-              spellcheck="true"
-              autocorrect="on"
-              autocapitalize="off"
-            />
-          </label>
-          <label>
-            둔 장소
-            <input
-              id="place-name"
-              type="text"
-              spellcheck="true"
-              autocorrect="on"
-              autocapitalize="off"
-              list="place-list"
-              placeholder="예: 책상 서랍"
-            />
-          </label>
-          <datalist id="place-list"></datalist>
-
-          <fieldset id="place-photo-field" hidden>
-            <legend>장소 사진</legend>
-            <p id="place-photo-hint" class="hint"></p>
-            <div class="photo-actions">
-              <button type="button" id="place-photo-camera" class="secondary">
-                카메라로 찍기
-              </button>
-              <label class="button secondary">
-                사진 고르기
-                <input
-                  id="place-photo-file"
-                  type="file"
-                  accept="image/*"
-                  class="visually-hidden"
-                />
-              </label>
-            </div>
-            <img id="place-photo-preview" alt="장소 사진 미리보기" hidden />
-            <button type="button" id="place-photo-clear" class="secondary" hidden>
-              사진 지우기
-            </button>
-            <p id="place-photo-message" role="status"></p>
-          </fieldset>
-
-          <fieldset id="item-photo-field">
-            <legend>물건 사진 (없어도 돼요)</legend>
-            <div class="photo-actions">
-              <button type="button" id="item-photo-camera" class="secondary">
-                카메라로 찍기
-              </button>
-              <label class="button secondary">
-                사진 고르기
-                <input
-                  id="item-photo-file"
-                  type="file"
-                  accept="image/*"
-                  class="visually-hidden"
-                />
-              </label>
-            </div>
-            <img id="item-photo-preview" alt="물건 사진 미리보기" hidden />
-            <button type="button" id="item-photo-clear" class="secondary" hidden>
-              사진 지우기
-            </button>
-            <p id="item-photo-message" role="status"></p>
-          </fieldset>
-
-          <button id="save" type="submit" disabled>저장</button>
-          <p id="message" role="status"></p>
-          <p id="persist-status" class="hint"></p>
-        </form>
-      </section>
-
-      <section aria-labelledby="sync-title">
-        <h2 id="sync-title" class="visually-hidden">내 컴퓨터로 보내기</h2>
-        <p id="sync-status" class="hint" role="status"></p>
-        <div class="photo-actions">
-          <button type="button" id="sync-now" class="secondary">지금 보내기</button>
-          <button type="button" id="sync-retry" class="secondary" hidden>
-            거절된 것 다시 보내기
-          </button>
-        </div>
-      </section>
-
-      <section aria-labelledby="find-title">
-        <h2 id="find-title">찾기</h2>
+    <main>
+      <!-- 찾기: the moment this app is for, so it comes first. -->
+      <section id="view-find" class="view" aria-labelledby="tab-find">
         <fieldset class="mode">
           <legend class="visually-hidden">찾는 방법</legend>
           <button
             type="button"
             id="mode-item"
-            class="secondary"
+            class="segment"
             aria-pressed="true"
           >
-            물건으로 찾기
+            물건으로
           </button>
           <button
             type="button"
             id="mode-place"
-            class="secondary"
+            class="segment"
             aria-pressed="false"
           >
-            장소로 찾기
+            장소로
           </button>
         </fieldset>
         <input
           id="query"
+          class="search"
           type="search"
           placeholder="물건 이름으로 찾기"
           aria-label="물건 이름으로 찾기"
+          enterkeyhint="search"
         />
-        <p id="results-message" role="status"></p>
+        <p id="results-message" class="empty" role="status"></p>
         <ul id="results"></ul>
       </section>
+
+      <!-- 넣기 -->
+      <section id="view-add" class="view" aria-labelledby="tab-add" hidden>
+        <form id="add-form" autocomplete="off">
+          <div class="card">
+            <label>
+              무엇을 뒀나요?
+              <input
+                id="item-name"
+                type="text"
+                placeholder="예: 아끼는 볼펜"
+                spellcheck="true"
+                autocorrect="on"
+                autocapitalize="off"
+              />
+            </label>
+          </div>
+
+          <div class="card">
+            <label>
+              어디에 뒀나요?
+              <input
+                id="place-name"
+                type="text"
+                spellcheck="true"
+                autocorrect="on"
+                autocapitalize="off"
+                list="place-list"
+                placeholder="예: 책상 서랍"
+              />
+            </label>
+            <datalist id="place-list"></datalist>
+            <div id="recent-places" class="chips" hidden></div>
+
+            <fieldset id="place-photo-field" hidden>
+              <legend>장소 사진</legend>
+              <p id="place-photo-hint" class="hint"></p>
+              <div class="photo-actions">
+                <button type="button" id="place-photo-camera" class="tile">
+                  카메라로 찍기
+                </button>
+                <label class="tile button">
+                  사진 고르기
+                  <input
+                    id="place-photo-file"
+                    type="file"
+                    accept="image/*"
+                    class="visually-hidden"
+                  />
+                </label>
+              </div>
+              <img id="place-photo-preview" alt="장소 사진 미리보기" hidden />
+              <button
+                type="button"
+                id="place-photo-clear"
+                class="secondary small"
+                hidden
+              >
+                사진 지우기
+              </button>
+              <p id="place-photo-message" role="status"></p>
+            </fieldset>
+          </div>
+
+          <div class="card">
+            <fieldset id="item-photo-field">
+              <legend>물건 사진 <span class="optional">(없어도 돼요)</span></legend>
+              <div class="photo-actions">
+                <button type="button" id="item-photo-camera" class="tile">
+                  카메라로 찍기
+                </button>
+                <label class="tile button">
+                  사진 고르기
+                  <input
+                    id="item-photo-file"
+                    type="file"
+                    accept="image/*"
+                    class="visually-hidden"
+                  />
+                </label>
+              </div>
+              <img id="item-photo-preview" alt="물건 사진 미리보기" hidden />
+              <button
+                type="button"
+                id="item-photo-clear"
+                class="secondary small"
+                hidden
+              >
+                사진 지우기
+              </button>
+              <p id="item-photo-message" role="status"></p>
+            </fieldset>
+          </div>
+
+          <div class="save-bar">
+            <p id="message" role="status"></p>
+            <button id="save" type="submit" disabled>저장</button>
+          </div>
+        </form>
+      </section>
+
+      <!-- 설정: what most people do not need every day -->
+      <section id="view-settings" class="view" aria-labelledby="tab-settings" hidden>
+        <div class="card">
+          <h2>이 기기에 보관</h2>
+          <p id="persist-status" class="hint"></p>
+        </div>
+        <div class="card">
+          <h2>내 컴퓨터로 보내기</h2>
+          <p id="sync-status" class="hint" role="status"></p>
+          <div class="photo-actions">
+            <button type="button" id="sync-now" class="secondary">
+              지금 보내기
+            </button>
+            <button type="button" id="sync-retry" class="secondary" hidden>
+              거절된 것 다시 보내기
+            </button>
+          </div>
+        </div>
+      </section>
     </main>
+
+    <div class="tabbar" role="tablist" aria-label="화면 선택">
+      <button
+        type="button"
+        role="tab"
+        id="tab-find"
+        aria-controls="view-find"
+        aria-selected="true"
+      >
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5" /><path d="m16 16 4.5 4.5" /></svg>
+        <span>찾기</span>
+      </button>
+      <button
+        type="button"
+        role="tab"
+        id="tab-add"
+        aria-controls="view-add"
+        aria-selected="false"
+      >
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5" /><path d="M12 8v8M8 12h8" /></svg>
+        <span>넣기</span>
+      </button>
+      <button
+        type="button"
+        role="tab"
+        id="tab-settings"
+        aria-controls="view-settings"
+        aria-selected="false"
+      >
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M5 12h14M5 17h14" /></svg>
+        <span>설정</span>
+      </button>
+    </div>
+
+    <div id="lightbox" role="dialog" aria-modal="true" aria-label="사진 크게 보기" hidden>
+      <button type="button" id="lightbox-close" class="lightbox-close" aria-label="닫기">×</button>
+      <img id="lightbox-image" alt="" />
+      <div class="lightbox-caption">
+        <strong id="lightbox-title"></strong>
+        <span id="lightbox-subtitle"></span>
+      </div>
+    </div>
 
     <div id="camera-overlay" hidden>
       <video id="camera-video" playsinline muted autoplay></video>

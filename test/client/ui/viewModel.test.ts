@@ -63,7 +63,8 @@ describe("resultsView", () => {
   test("says nothing is stored yet when there are no records at all", () => {
     expect(resultsView([], 0)).toEqual({
       kind: "empty-store",
-      message: "아직 저장한 물건이 없어요. 위에서 하나 넣어 보세요.",
+      message:
+        "아직 저장한 물건이 없어요. 아래 “넣기”에서 첫 물건을 넣어 보세요.",
     });
   });
 
