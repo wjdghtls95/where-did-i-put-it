@@ -83,6 +83,32 @@ describe("index.html for the home screen", () => {
       /<meta[^>]+name="apple-mobile-web-app-capable"[^>]+content="yes"/,
     );
   });
+
+  test("the color of the browser bar in the page is the manifest's theme color, so the app looks the same however it is opened", () => {
+    const match = html().match(
+      /<meta[^>]+name="theme-color"[^>]+content="([^"]+)"/,
+    );
+
+    expect(match?.[1]?.toLowerCase()).toBe(
+      manifest().theme_color?.toLowerCase(),
+    );
+  });
+
+  test("the start screen color is the page's light background, not plain white, so there is no flash", () => {
+    // The page background is --bg in the light theme (see style.css).
+    const bg = text("src/client/ui/style.css").match(/--bg:\s*(#[0-9a-f]{6})/i);
+
+    expect(bg).not.toBeNull();
+    expect(manifest().background_color?.toLowerCase()).toBe(
+      bg?.[1]?.toLowerCase(),
+    );
+  });
+
+  test("the status bar of the home screen app keeps its normal look, since the page handles the safe area itself", () => {
+    expect(html()).toMatch(
+      /<meta[^>]+name="apple-mobile-web-app-status-bar-style"[^>]+content="default"/,
+    );
+  });
 });
 
 describe("security of the install files", () => {

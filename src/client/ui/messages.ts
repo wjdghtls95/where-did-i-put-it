@@ -21,12 +21,14 @@ import type { SyncStatus } from "../sync/status";
 
 /** Fixed texts used by the screen logic. */
 export const texts = {
-  noItemsYet: "아직 저장한 물건이 없어요. 위에서 하나 넣어 보세요.",
+  noItemsYet:
+    "아직 저장한 물건이 없어요. 아래 “넣기”에서 첫 물건을 넣어 보세요.",
   noItemFound: "찾는 물건이 없어요",
   noPlacesYet: "아직 저장한 장소가 없어요.",
   noPlaceFound: "찾는 장소가 없어요",
   placeIsEmpty: "아직 넣은 물건이 없어요",
   photoMissing: "사진 없음",
+  addPhoto: "사진 추가",
   placeMissing: "장소 없음",
   searchItem: "물건 이름으로 찾기",
   searchPlace: "장소 이름으로 찾기",
@@ -43,7 +45,9 @@ export function photoAlt(label: string): string {
 
 /** Asks for a photo, only for a place that is not saved yet. */
 export function placeNeedsPhotoHint(needsPhoto: boolean): string {
-  return needsPhoto ? "처음 쓰는 장소예요. 장소 사진을 넣어 주세요." : "";
+  return needsPhoto
+    ? "처음 쓰는 장소예요. 사진을 넣으면 나중에 찾기 쉬워요. 없어도 돼요."
+    : "";
 }
 
 export function errorMessage(
@@ -55,7 +59,6 @@ export function errorMessage(
     TOO_LONG: `물건 이름은 ${rules.nameMaxLength}자까지 적을 수 있어요.`,
     PLACE_REQUIRED: "둔 장소를 적어 주세요.",
     PLACE_NAME_TOO_LONG: `장소 이름은 ${rules.nameMaxLength}자까지 적을 수 있어요.`,
-    PLACE_PHOTO_REQUIRED: "새 장소는 사진이 필요해요. 장소 사진을 넣어 주세요.",
   };
   return messages[error];
 }
@@ -106,16 +109,15 @@ export function imageErrorMessage(
 const PERSISTENCE_MESSAGES: Record<PersistenceResult, string> = {
   granted: "이 기기에 오래 보관하도록 허락받았어요.",
   denied:
-    "브라우저가 오래 보관을 허락하지 않았어요. 가끔 내보내기로 백업해 두세요.",
+    "브라우저가 오래 보관을 허락하지 않았어요. 홈 화면에 추가해서 쓰면 더 오래 보관돼요.",
   unsupported:
-    "이 브라우저는 오래 보관 설정을 지원하지 않아요. 가끔 내보내기로 백업해 두세요.",
+    "이 브라우저는 오래 보관 설정을 지원하지 않아요. 오래 쓰지 않으면 기록이 지워질 수 있어요.",
 };
 
 export function persistenceMessage(result: PersistenceResult): string {
   return PERSISTENCE_MESSAGES[result];
 }
 
-const SYNC_PREFIX = "내 컴퓨터로 보내기: ";
 const MS_PER_SECOND = 1000;
 const CLOCK_DIGITS = 2;
 
@@ -159,5 +161,5 @@ export function syncStatusMessage(
     status.lastLatencyMs === undefined
       ? ""
       : ` · 전송 ${(status.lastLatencyMs / MS_PER_SECOND).toFixed(1)}초`;
-  return `${SYNC_PREFIX}${main}${refused}${travel}`;
+  return `${main}${refused}${travel}`;
 }

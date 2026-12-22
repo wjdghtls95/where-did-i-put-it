@@ -1,7 +1,7 @@
 import type { App } from "../app/usecases";
 import type { Repository } from "../storage/repository";
 import { el } from "./dom";
-import { photoAlt } from "./messages";
+import { photoAlt, texts } from "./messages";
 import {
   type PlaceResultItem,
   photoState,
@@ -11,13 +11,28 @@ import {
   type SearchMode,
 } from "./viewModel";
 
+/** What a card can ask the rest of the app to do. */
+export type ResultActions = {
+  /** Opens a photo at full size. */
+  openPhoto: (photo: { src: string; title: string; subtitle: string }) => void;
+  /** Lets the user choose a photo for a place that has none, then redraws. */
+  addPlacePhoto: (placeId: string) => void;
+};
+
 export type Results = {
   /** Draws the results of a search. A newer call replaces an older one that is still loading photos. */
   show(mode: SearchMode, query: string): Promise<void>;
 };
 
 /** The results area: a list of cards with photos, or a message when there is nothing to list. */
-export function createResults(app: App, repo: Repository): Results {
+export function createResults(
+  app: App,
+  repo: Repository,
+  actions: ResultActions = {
+    openPhoto: () => undefined,
+    addPlacePhoto: () => undefined,
+  },
+): Results {
   const list = el<HTMLUListElement>("results");
   const message = el<HTMLParagraphElement>("results-message");
 
@@ -53,12 +68,49 @@ export function createResults(app: App, repo: Repository): Results {
     return note;
   }
 
-  /** A card is made of what is present; absent parts are left out. */
-  function card(...parts: (HTMLElement | undefined)[]): HTMLLIElement {
+  /**
+   * One result: a thumbnail (the place photo, with the item photo on its corner) and the text.
+   * Tapping it opens the place photo at full size.
+   */
+  function card(
+    thumb: (HTMLElement | undefined)[],
+    info: HTMLElement[],
+    open: { title: string; subtitle: string },
+    noPhoto?: { placeId: string; label: string },
+  ): HTMLLIElement {
     const li = document.createElement("li");
-    li.append(
-      ...parts.filter((part): part is HTMLElement => part !== undefined),
+    const thumbBox = document.createElement("div");
+    thumbBox.className = "thumb";
+    thumbBox.append(
+      ...thumb.filter((part): part is HTMLElement => part !== undefined),
     );
+    const infoBox = document.createElement("div");
+    infoBox.className = "info";
+    infoBox.append(...info);
+    if (noPhoto) {
+      // A tile with the first letter stands in for the photo, and a button adds the real one.
+      const tile = document.createElement("span");
+      tile.className = "no-photo";
+      tile.textContent = Array.from(noPhoto.label)[0] ?? "";
+      thumbBox.prepend(tile);
+      const add = document.createElement("button");
+      add.type = "button";
+      add.className = "secondary small add-photo";
+      add.textContent = texts.addPhoto;
+      add.addEventListener("click", (event) => {
+        // The card itself opens a photo; this button must not.
+        event.stopPropagation();
+        actions.addPlacePhoto(noPhoto.placeId);
+      });
+      infoBox.append(add);
+    }
+    li.append(thumbBox, infoBox);
+    li.addEventListener("click", () => {
+      const big = thumbBox.querySelector<HTMLImageElement>("img.place-photo");
+      if (big) {
+        actions.openPhoto({ src: big.src, ...open });
+      }
+    });
     return li;
   }
 
@@ -76,20 +128,28 @@ export function createResults(app: App, repo: Repository): Results {
     for (const item of items) {
       rows.push(
         card(
-          await photoElement(
-            item.placePhotoId,
-            photoAlt(item.placeLabel),
-            "place-photo",
-            urls,
-          ),
-          text("strong", "", item.title),
-          text("span", "place", item.placeLabel),
-          await photoElement(
-            item.itemPhotoId,
-            photoAlt(item.title),
-            "item-photo",
-            urls,
-          ),
+          [
+            await photoElement(
+              item.placePhotoId,
+              photoAlt(item.placeLabel),
+              "place-photo",
+              urls,
+            ),
+            await photoElement(
+              item.itemPhotoId,
+              photoAlt(item.title),
+              "item-photo",
+              urls,
+            ),
+          ],
+          [
+            text("strong", "", item.title),
+            text("span", "place", item.placeLabel),
+          ],
+          { title: item.title, subtitle: item.placeLabel },
+          item.placeId !== undefined && item.placePhotoId === undefined
+            ? { placeId: item.placeId, label: item.placeLabel }
+            : undefined,
         ),
       );
     }
@@ -100,16 +160,22 @@ export function createResults(app: App, repo: Repository): Results {
   async function placeRows(items: PlaceResultItem[], urls: string[]) {
     const rows: HTMLLIElement[] = [];
     for (const item of items) {
+      const detail = item.note ?? item.itemTitles.join(", ");
       rows.push(
         card(
-          await photoElement(
-            item.photoId,
-            photoAlt(item.name),
-            "place-photo",
-            urls,
-          ),
-          text("strong", "", item.name),
-          text("span", "place", item.note ?? item.itemTitles.join(", ")),
+          [
+            await photoElement(
+              item.photoId,
+              photoAlt(item.name),
+              "place-photo",
+              urls,
+            ),
+          ],
+          [text("strong", "", item.name), text("span", "place", detail)],
+          { title: item.name, subtitle: detail },
+          item.photoId === undefined
+            ? { placeId: item.id, label: item.name }
+            : undefined,
         ),
       );
     }

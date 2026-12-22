@@ -22,29 +22,15 @@ const distinctAndNonEmpty = (messages: string[]) => {
   expect(new Set(messages).size).toBe(messages.length);
 };
 
-describe("canSave with photos", () => {
-  test("a new place needs a photo before saving", () => {
-    expect(
-      canSave("볼펜", "서랍", { needsPlacePhoto: true, hasPlacePhoto: false }),
-    ).toBe(false);
-    expect(
-      canSave("볼펜", "서랍", { needsPlacePhoto: true, hasPlacePhoto: true }),
-    ).toBe(true);
+describe("canSave", () => {
+  test("a name and a place are enough: photos are never required", () => {
+    expect(canSave("볼펜", "서랍")).toBe(true);
   });
 
-  test("a known place does not need a photo", () => {
-    expect(
-      canSave("볼펜", "서랍", { needsPlacePhoto: false, hasPlacePhoto: false }),
-    ).toBe(true);
-  });
-
-  test("the photo never replaces a missing name or place", () => {
-    expect(
-      canSave("", "서랍", { needsPlacePhoto: true, hasPlacePhoto: true }),
-    ).toBe(false);
-    expect(
-      canSave("볼펜", " ", { needsPlacePhoto: true, hasPlacePhoto: true }),
-    ).toBe(false);
+  test("a missing name or place still stops it, and spaces do not count", () => {
+    expect(canSave("", "서랍")).toBe(false);
+    expect(canSave("볼펜", " ")).toBe(false);
+    expect(canSave("  ", "  ")).toBe(false);
   });
 });
 
@@ -127,5 +113,16 @@ describe("messages", () => {
   test("persistence results each have their own message", () => {
     const kinds: PersistenceResult[] = ["granted", "denied", "unsupported"];
     distinctAndNonEmpty(kinds.map(persistenceMessage));
+  });
+
+  test("no storage message promises a feature that does not exist (there is no export yet)", () => {
+    const kinds: PersistenceResult[] = ["granted", "denied", "unsupported"];
+    for (const kind of kinds) {
+      expect(persistenceMessage(kind)).not.toContain("내보내기");
+    }
+  });
+
+  test("when storage is not guaranteed, the advice is the one that was seen to work: add the app to the home screen", () => {
+    expect(persistenceMessage("denied")).toContain("홈 화면");
   });
 });

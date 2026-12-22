@@ -108,6 +108,39 @@ for (const factory of factories) {
       ]);
     });
 
+    test("a batch without a record saves its place and photos and queues them", async () => {
+      const repo = await factory.create();
+      await repo.saveBatch({
+        place: { ...place("p1"), photoId: "ph1" },
+        photos: [photo("ph1")],
+      });
+      expect((await repo.getPlace("p1"))?.photoId).toBe("ph1");
+      expect((await repo.getPhoto("ph1"))?.id).toBe("ph1");
+      expect(byKey(await repo.listOutbox()).map((e) => e.key)).toEqual([
+        "photo:ph1",
+        "place:p1",
+      ]);
+    });
+
+    test("an empty batch saves nothing and queues nothing", async () => {
+      const repo = await factory.create();
+      await repo.saveBatch({});
+      expect(await repo.listOutbox()).toEqual([]);
+      expect(await repo.listPlaces()).toEqual([]);
+    });
+
+    test("a batch without a record still saves nothing if one of its items is broken", async () => {
+      const repo = await factory.create();
+      const broken = { ...place("p1"), id: undefined } as unknown as ReturnType<
+        typeof place
+      >;
+      await expect(
+        repo.saveBatch({ place: broken, photos: [photo("ph1")] }),
+      ).rejects.toBeDefined();
+      expect(await repo.getPhoto("ph1")).toBeUndefined();
+      expect(await repo.listOutbox()).toEqual([]);
+    });
+
     test("a batch that reuses a place queues no place", async () => {
       const repo = await factory.create();
       await repo.saveBatch({ record: rec("r1") });

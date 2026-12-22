@@ -62,13 +62,9 @@ describe("deleted items in the app", () => {
     expect(await app.placeExists("서랍")).toBe(false);
   });
 
-  test("a new record with the name of a deleted place needs a new place photo, and makes a new place", async () => {
+  test("a new record with the name of a deleted place makes a new place", async () => {
     const { app, repo } = await setup();
     await deleteAll(repo);
-    expect(await app.addRecord({ name: "여권", placeName: "서랍" })).toEqual({
-      ok: false,
-      error: "PLACE_PHOTO_REQUIRED",
-    });
     const saved = await app.addRecord({
       name: "여권",
       placeName: "서랍",

@@ -10,10 +10,14 @@ import { createSyncer } from "../sync/syncer";
 import { wireAutoFlush } from "../sync/triggers";
 import { setupAddForm } from "./addForm";
 import { el } from "./dom";
+import { setupLightbox } from "./lightbox";
 import { storageMessage } from "./messages";
+import { pickPlacePhoto } from "./pickPlacePhoto";
+import { registerServiceWorker } from "./registerServiceWorker";
 import { createResults } from "./results";
 import { setupSearch } from "./search";
 import { setupSyncPanel } from "./syncPanel";
+import { setupTabs } from "./tabs";
 
 async function start(): Promise<void> {
   let repo: Repository;
@@ -44,13 +48,40 @@ async function start(): Promise<void> {
   });
   panel.onSendNow(() => void auto.ask());
 
-  const search = setupSearch(createResults(app, repo));
+  const lightbox = setupLightbox();
+  let refreshResults: () => Promise<void> = async () => undefined;
+  const search = setupSearch(
+    createResults(app, repo, {
+      openPhoto: (photo) => lightbox.open(photo),
+      addPlacePhoto: (placeId) =>
+        pickPlacePhoto(app, placeId, async () => {
+          await refreshResults();
+          void auto.ask();
+        }),
+    }),
+  );
+  refreshResults = search.refresh;
   const form = setupAddForm(app, repo, async () => {
     await search.refresh();
     void auto.ask();
   });
+  const tabs = setupTabs((tab) => {
+    if (tab === "settings") {
+      void panel.refresh();
+    }
+  });
+  tabs.select("find");
   auto.listen();
   await Promise.all([search.refresh(), form.start(), auto.start()]);
 }
 
 void start();
+
+// The worker is registered after the page has loaded, so saving its files never slows the opening.
+window.addEventListener("load", () => {
+  void registerServiceWorker({
+    navigator,
+    enabled: import.meta.env.PROD,
+    scriptUrl: `./${clientConfig.serviceWorker.scriptFile}`,
+  });
+});

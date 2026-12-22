@@ -31,7 +31,6 @@ describe("errorMessage", () => {
     "TOO_LONG",
     "PLACE_REQUIRED",
     "PLACE_NAME_TOO_LONG",
-    "PLACE_PHOTO_REQUIRED",
   ];
 
   test("every error has its own readable message", () => {
@@ -63,7 +62,8 @@ describe("resultsView", () => {
   test("says nothing is stored yet when there are no records at all", () => {
     expect(resultsView([], 0)).toEqual({
       kind: "empty-store",
-      message: "아직 저장한 물건이 없어요. 위에서 하나 넣어 보세요.",
+      message:
+        "아직 저장한 물건이 없어요. 아래 “넣기”에서 첫 물건을 넣어 보세요.",
     });
   });
 
@@ -78,8 +78,17 @@ describe("resultsView", () => {
     const view = resultsView([found("1", "볼펜", "서랍 2번")], 1);
     expect(view).toEqual({
       kind: "list",
-      items: [{ id: "1", title: "볼펜", placeLabel: "서랍 2번" }],
+      items: [{ id: "1", title: "볼펜", placeLabel: "서랍 2번", placeId: "p" }],
     });
+  });
+
+  test("a result names its place by id, so a photo can be added to it later; a missing place has none", () => {
+    const view = resultsView(
+      [found("1", "볼펜", "서랍"), found("2", "가위")],
+      2,
+    );
+    expect(view.kind === "list" && view.items[0]?.placeId).toBe("p");
+    expect(view.kind === "list" && view.items[1]?.placeId).toBeUndefined();
   });
 
   test("a record whose place is missing still shows, as '장소 없음'", () => {

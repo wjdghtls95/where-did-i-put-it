@@ -1,5 +1,6 @@
 import { requestPersistence } from "../app/persistence";
 import type { App } from "../app/usecases";
+import { clientConfig } from "../config";
 import { toStorageError } from "../storage/errors";
 import type { Repository } from "../storage/repository";
 import { el } from "./dom";
@@ -28,15 +29,13 @@ export function setupAddForm(
   const saveButton = el<HTMLButtonElement>("save");
   const message = el<HTMLParagraphElement>("message");
   const persistStatus = el<HTMLParagraphElement>("persist-status");
+  const recentPlaces = el<HTMLDivElement>("recent-places");
 
   /** True when the typed place is not saved yet, so it needs a photo. */
   let needsPlacePhoto = false;
 
   function updateSaveButton(): void {
-    saveButton.disabled = !canSave(nameInput.value, placeInput.value, {
-      needsPlacePhoto,
-      hasPlacePhoto: placeField.value() !== undefined,
-    });
+    saveButton.disabled = !canSave(nameInput.value, placeInput.value);
   }
 
   const placeField = setupPhotoField("place-photo", updateSaveButton);
@@ -60,6 +59,24 @@ export function setupAddForm(
     );
   }
 
+  /** Shows the places used lately as buttons; pressing one fills in the place. */
+  async function refreshRecentPlaces(): Promise<void> {
+    const recent = await app.recentPlaces(clientConfig.ui.recentPlaceCount);
+    recentPlaces.replaceChildren(
+      ...recent.map((place) => {
+        const chip = document.createElement("button");
+        chip.type = "button";
+        chip.textContent = place.name;
+        chip.addEventListener("click", () => {
+          placeInput.value = place.name;
+          placeInput.dispatchEvent(new Event("input"));
+        });
+        return chip;
+      }),
+    );
+    recentPlaces.hidden = recent.length === 0;
+  }
+
   let placeTicket = 0;
   async function refreshPlaceState(): Promise<void> {
     const ticket = ++placeTicket;
@@ -75,8 +92,13 @@ export function setupAddForm(
     updateSaveButton();
   }
 
-  nameInput.addEventListener("input", updateSaveButton);
+  // The "saved" note belongs to the last save; starting the next one clears it.
+  nameInput.addEventListener("input", () => {
+    message.textContent = "";
+    updateSaveButton();
+  });
   placeInput.addEventListener("input", () => {
+    message.textContent = "";
     updateSaveButton();
     void refreshPlaceState();
   });
@@ -104,6 +126,7 @@ export function setupAddForm(
       message.textContent = savedMessage(result.value.name);
       await refreshPlaceState();
       await refreshPlaceSuggestions();
+      await refreshRecentPlaces();
       await onSaved();
       await showPersistence();
     } catch (err) {
@@ -116,6 +139,7 @@ export function setupAddForm(
   return {
     async start() {
       await refreshPlaceSuggestions();
+      await refreshRecentPlaces();
       await showPersistence();
     },
   };

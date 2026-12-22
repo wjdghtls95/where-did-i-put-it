@@ -18,27 +18,32 @@ import {
 } from "../../shared/domain/records";
 import type { Repository } from "../storage/repository";
 
-export type AddRecordError =
-  | CreateRecordError
-  | "PLACE_NAME_TOO_LONG"
-  | "PLACE_PHOTO_REQUIRED";
+export type AddRecordError = CreateRecordError | "PLACE_NAME_TOO_LONG";
+export type SetPlacePhotoError = "PLACE_NOT_FOUND";
 export type Found = { record: ItemRecord; place: Place | undefined };
 
 export type AddRecordInput = {
   name: string;
   placeName: string;
-  /** Required when the place is new. Ignored when the place already exists. */
+  /** Used when the place is new, and ignored when it already exists. A place may have none. */
   placePhoto?: PhotoInput;
   itemPhoto?: PhotoInput;
 };
 
 export type App = {
   addRecord(input: AddRecordInput): Promise<Result<ItemRecord, AddRecordError>>;
+  /** Gives a place a photo, or a new one in place of the old. The place is changed and queued to be sent. */
+  setPlacePhoto(
+    placeId: string,
+    photo: PhotoInput,
+  ): Promise<Result<Place, SetPlacePhotoError>>;
   /** True when a place with this name (ignoring case and spacing) is already saved. */
   placeExists(name: string): Promise<boolean>;
   search(query: string): Promise<Found[]>;
   /** Finds places by name, each with what was put there (for when you forgot what it was). */
   searchPlaces(query: string): Promise<PlaceFound[]>;
+  /** The places used most recently, newest first, to offer as a quick choice when putting an item. */
+  recentPlaces(limit: number): Promise<Place[]>;
 };
 
 export function createApp(
@@ -80,9 +85,6 @@ export function createApp(
       const existing = (await repo.listPlaces()).find(
         (p) => isLive(p) && samePlaceName(p.name, placeName.value),
       );
-      if (!existing && !input.placePhoto) {
-        return { ok: false, error: "PLACE_PHOTO_REQUIRED" };
-      }
 
       const photos: Photo[] = [];
       let newPlace: Place | undefined;
@@ -91,9 +93,12 @@ export function createApp(
         if (!created.ok) {
           return { ok: false, error: created.error };
         }
-        const placePhoto = toPhoto(input.placePhoto as PhotoInput);
-        photos.push(placePhoto);
-        newPlace = { ...created.value, photoId: placePhoto.id };
+        newPlace = created.value;
+        if (input.placePhoto) {
+          const placePhoto = toPhoto(input.placePhoto);
+          photos.push(placePhoto);
+          newPlace = { ...created.value, photoId: placePhoto.id };
+        }
       }
       const place = existing ?? (newPlace as Place);
 
@@ -124,10 +129,54 @@ export function createApp(
       return record;
     },
 
+    async setPlacePhoto(placeId, input) {
+      const place = await repo.getPlace(placeId);
+      if (!place || !isLive(place)) {
+        return { ok: false, error: "PLACE_NOT_FOUND" };
+      }
+      const photo = toPhoto(input);
+      // The update time must go up, or a server that already has this place would call it old news.
+      const updated: Place = {
+        ...place,
+        photoId: photo.id,
+        updatedAt: Math.max(deps.now(), place.updatedAt + 1),
+      };
+      await repo.saveBatch({ place: updated, photos: [photo] });
+      return { ok: true, value: updated };
+    },
+
     async placeExists(name) {
       return (await repo.listPlaces()).some(
         (p) => isLive(p) && samePlaceName(p.name, name),
       );
+    },
+
+    async recentPlaces(limit) {
+      if (limit <= 0) {
+        return [];
+      }
+      const [places, records] = await Promise.all([
+        repo.listPlaces(),
+        repo.listRecords(),
+      ]);
+      // A place was "used" when something was last put in it; a deleted record does not count.
+      const lastUse = new Map<string, number>();
+      for (const record of records) {
+        if (isLive(record)) {
+          lastUse.set(
+            record.placeId,
+            Math.max(lastUse.get(record.placeId) ?? 0, record.createdAt),
+          );
+        }
+      }
+      const activity = (place: Place) =>
+        Math.max(place.createdAt, lastUse.get(place.id) ?? 0);
+      return places
+        .filter(isLive)
+        .sort(
+          (a, b) => activity(b) - activity(a) || a.name.localeCompare(b.name),
+        )
+        .slice(0, limit);
     },
 
     async searchPlaces(query) {

@@ -8,6 +8,8 @@ export type ResultItem = {
   id: string;
   title: string;
   placeLabel: string;
+  /** The place, so a photo can be added to it later. Missing when the record's place is gone. */
+  placeId?: string;
   placePhotoId?: string;
   itemPhotoId?: string;
 };
@@ -16,22 +18,9 @@ export type ResultsView =
   | { kind: "no-match"; message: string }
   | { kind: "list"; items: ResultItem[] };
 
-/**
- * The save button is only usable when both fields have something besides spaces,
- * and, for a place that is not saved yet, when its photo has been taken.
- */
-export function canSave(
-  name: string,
-  placeName: string,
-  photo: { needsPlacePhoto: boolean; hasPlacePhoto: boolean } = {
-    needsPlacePhoto: false,
-    hasPlacePhoto: false,
-  },
-): boolean {
-  if (name.trim() === "" || placeName.trim() === "") {
-    return false;
-  }
-  return !photo.needsPlacePhoto || photo.hasPlacePhoto;
+/** The save button is usable when both fields have something besides spaces. Photos are never required. */
+export function canSave(name: string, placeName: string): boolean {
+  return name.trim() !== "" && placeName.trim() !== "";
 }
 
 export type PhotoState =
@@ -109,6 +98,7 @@ export function resultsView(found: Found[], totalCount: number): ResultsView {
       id: f.record.id,
       title: f.record.name,
       placeLabel: f.place?.name ?? texts.placeMissing,
+      ...(f.place !== undefined && { placeId: f.place.id }),
       ...(f.place?.photoId !== undefined && { placePhotoId: f.place.photoId }),
       ...(f.record.itemPhotoId !== undefined && {
         itemPhotoId: f.record.itemPhotoId,
