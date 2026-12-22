@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>보내기 실험</title>
+    <style>
+      body { font-family: -apple-system, system-ui, sans-serif; padding: 16px; max-width: 520px; margin: 0 auto; }
+      input, button { font-size: 16px; padding: 10px; width: 100%; box-sizing: border-box; margin: 4px 0; }
+      pre { white-space: pre-wrap; word-break: break-all; background: #8881; padding: 8px; border-radius: 8px; min-height: 6em; }
+    </style>
+  </head>
+  <body>
+    <h1>보내기 실험</h1>
+    <p>버리는 실험 페이지입니다. 폰에서 내 컴퓨터로 파일이 올라가는지만 봅니다.</p>
+    <label>서버 주소 <input id="api" /></label>
+    <label>토큰 <input id="token" autocomplete="off" autocapitalize="off" /></label>
+    <button id="ping">1. 연결 확인</button>
+    <label>사진 하나 고르기 <input id="file" type="file" accept="image/*" /></label>
+    <button id="send">2. 보내기</button>
+    <button id="again">3. 같은 사진 한 번 더 (같은 id)</button>
+    <button id="bad">4. 틀린 토큰으로 보내기</button>
+    <button id="copy">결과 복사</button>
+    <pre id="log"></pre>
+    <script>
+      const $ = (id) => document.getElementById(id);
+      const log = $("log");
+      const lines = [];
+      const say = (text) => {
+        lines.push(text);
+        log.textContent = lines.join("\n");
+      };
+      $("api").value = `${location.protocol}//${location.hostname}:8443`;
+      say(`page ${location.origin} | secure=${isSecureContext} | online=${navigator.onLine}`);
+      say(`ua ${navigator.userAgent}`);
+
+      let lastId = null;
+      let lastFile = null;
+
+      async function call(label, path, options) {
+        const started = performance.now();
+        try {
+          const response = await fetch(`${$("api").value}${path}`, options);
+          const text = await response.text();
+          const ms = Math.round(performance.now() - started);
+          say(`${label}: HTTP ${response.status} ${ms}ms ${text}`);
+        } catch (err) {
+          const ms = Math.round(performance.now() - started);
+          say(`${label}: FAILED ${err.name}: ${err.message} (${ms}ms)`);
+        }
+      }
+      const auth = (token) => ({ authorization: `Bearer ${token}` });
+
+      $("ping").onclick = () =>
+        call("ping", "/ping", { headers: auth($("token").value) });
+
+      async function upload(label, id, file, token) {
+        await call(label, `/photo/${id}`, {
+          method: "PUT",
+          headers: { ...auth(token), "content-type": "application/octet-stream" },
+          body: file,
+        });
+      }
+      $("send").onclick = async () => {
+        const file = $("file").files[0];
+        if (!file) return say("사진을 먼저 고르세요");
+        lastId = crypto.randomUUID();
+        lastFile = file;
+        say(`file ${file.type} ${file.size} bytes, id ${lastId}`);
+        await upload("upload", lastId, file, $("token").value);
+      };
+      $("again").onclick = async () => {
+        if (!lastId) return say("먼저 2번을 하세요");
+        await upload("upload again", lastId, lastFile, $("token").value);
+      };
+      $("bad").onclick = async () => {
+        const file = $("file").files[0];
+        if (!file) return say("사진을 먼저 고르세요");
+        await upload("wrong token", crypto.randomUUID(), file, "wrong");
+      };
+      $("copy").onclick = async () => {
+        try {
+          await navigator.clipboard.writeText(lines.join("\n"));
+          say("복사했어요");
+        } catch (err) {
+          say(`복사 실패: ${err.message} (결과를 길게 눌러 직접 복사하세요)`);
+        }
+      };
+    </script>
+  </body>
+</html>
