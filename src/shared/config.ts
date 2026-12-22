@@ -30,6 +30,15 @@ export type SharedConfig = {
     sha256Length: number;
     /** The HTTP statuses the contract uses for errors. */
     statuses: readonly number[];
+    /** Header names (lowercase, as Node reports them) that carry the facts about a photo. */
+    headers: {
+      contentType: string;
+      sha256: string;
+      width: string;
+      height: string;
+      createdAt: string;
+      requestId: string;
+    };
   };
 };
 
@@ -45,6 +54,14 @@ export const sharedConfig = {
     sha256Pattern: /^[0-9a-f]{64}$/,
     sha256Length: 64,
     statuses: [400, 401, 409, 413],
+    headers: {
+      contentType: "content-type",
+      sha256: "x-sha256",
+      width: "x-photo-width",
+      height: "x-photo-height",
+      createdAt: "x-photo-created-at",
+      requestId: "x-request-id",
+    },
   },
 } as const satisfies SharedConfig;
 
