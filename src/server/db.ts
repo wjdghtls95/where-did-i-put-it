@@ -86,7 +86,7 @@ create table pairing_codes (
  * One step per version: step N takes a database from version N to N + 1. Add a step at the end
  * when the tables change. A database from a higher version is refused, not guessed at.
  */
-const MIGRATIONS: readonly string[] = [SCHEMA_V1, SCHEMA_V2];
+export const MIGRATIONS: readonly string[] = [SCHEMA_V1, SCHEMA_V2];
 export const DB_VERSION = MIGRATIONS.length;
 
 function readVersion(raw: DatabaseSync): number {
@@ -97,14 +97,20 @@ function readVersion(raw: DatabaseSync): number {
 function prepare(raw: DatabaseSync): void {
   // Order matters: reading the version is the first thing that touches the file, so a file that
   // is not a database fails here.
-  const version = readVersion(raw);
-  if (version > DB_VERSION) {
+  const seen = readVersion(raw);
+  if (seen > DB_VERSION) {
     throw new DbError("DB_TOO_NEW");
   }
   raw.exec("pragma foreign_keys = on");
-  if (version < DB_VERSION) {
-    raw.exec("begin");
+  if (seen < DB_VERSION) {
+    raw.exec("begin immediate");
     try {
+      // Another program (the server and a command line both open this file) may have finished
+      // the upgrade while this one waited for the lock, so the version is read again here.
+      const version = readVersion(raw);
+      if (version > DB_VERSION) {
+        throw new DbError("DB_TOO_NEW");
+      }
       for (const step of MIGRATIONS.slice(version)) {
         raw.exec(step);
       }
@@ -117,10 +123,36 @@ function prepare(raw: DatabaseSync): void {
   }
 }
 
-export function openDatabase(path: string): Db {
+/** How long a statement waits for another program that holds the file, before it gives up. */
+export const DEFAULT_BUSY_TIMEOUT_MS = 1000;
+const IN_MEMORY = ":memory:";
+
+/**
+ * Lets readers and a writer work at once, which the server and a command line do. If the switch
+ * is refused (another program holds the file, or the disk does not support it) the database just
+ * stays in its current mode: slower to share, but nothing is lost, so this is not an error.
+ */
+function enableWriteAheadLog(raw: DatabaseSync): void {
+  try {
+    raw.exec("pragma journal_mode = wal");
+  } catch {
+    // Stay in the current mode.
+  }
+}
+
+export function openDatabase(
+  path: string,
+  options: { busyTimeoutMs?: number } = {},
+): Db {
   const raw = new DatabaseSync(path);
   try {
+    raw.exec(
+      `pragma busy_timeout = ${options.busyTimeoutMs ?? DEFAULT_BUSY_TIMEOUT_MS}`,
+    );
     prepare(raw);
+    if (path !== IN_MEMORY) {
+      enableWriteAheadLog(raw);
+    }
   } catch (error) {
     raw.close();
     throw error instanceof DbError

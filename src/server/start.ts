@@ -1,10 +1,10 @@
 import { randomBytes, randomUUID } from "node:crypto";
-import { mkdirSync } from "node:fs";
+import { existsSync, mkdirSync } from "node:fs";
 import { join } from "node:path";
 import type { Result } from "../shared/domain/records";
 import { createAppServer } from "./app";
 import { type ConfigError, loadServerConfig } from "./config";
-import { openDatabase } from "./db";
+import { type Db, openDatabase } from "./db";
 import { createLogger } from "./logger";
 import { createPhotoFiles } from "./photoFiles";
 
@@ -12,6 +12,24 @@ export const DB_FILE_NAME = "where.sqlite";
 export const PHOTO_FOLDER_NAME = "photos";
 /** Only this user may open the data folder: it holds every photo and name. */
 const DATA_FOLDER_MODE = 0o700;
+
+/** Makes the data folder private if it is new, and opens the database in it. */
+export function openDataDatabase(dataDir: string): Db {
+  mkdirSync(dataDir, { recursive: true, mode: DATA_FOLDER_MODE });
+  return openDatabase(join(dataDir, DB_FILE_NAME));
+}
+
+/**
+ * Opens the database of a data folder that has been used, and says so if it has not. Nothing is
+ * created, so a mistyped folder is reported instead of silently getting an empty database.
+ */
+export function openExistingDatabase(
+  dataDir: string,
+  options: { busyTimeoutMs?: number } = {},
+): Db | undefined {
+  const file = join(dataDir, DB_FILE_NAME);
+  return existsSync(file) ? openDatabase(file, options) : undefined;
+}
 
 export type Running = {
   port: number;
@@ -36,8 +54,7 @@ export async function startServer(
   const config = loaded.value;
   const log = createLogger(out.write, Date.now);
 
-  mkdirSync(config.dataDir, { recursive: true, mode: DATA_FOLDER_MODE });
-  const db = openDatabase(join(config.dataDir, DB_FILE_NAME));
+  const db = openDataDatabase(config.dataDir);
   const server = createAppServer({
     config,
     db,

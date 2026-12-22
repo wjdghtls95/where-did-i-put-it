@@ -291,7 +291,12 @@ export function validatePairRequest(
   if (typeof input.name !== "string") {
     return fail("INVALID_BODY");
   }
-  const name = normalizeName(input.name, nameRules);
+  // A device name is shown in a terminal: whitespace controls become spaces and the rest (such as
+  // the escape character) are dropped, so a name cannot rewrite what the owner sees.
+  const printable = input.name.replace(/\p{Cc}/gu, (c) =>
+    /\s/.test(c) ? " " : "",
+  );
+  const name = normalizeName(printable, nameRules);
   if (!name.ok) {
     return fail(name.error === "EMPTY" ? "NAME_EMPTY" : "NAME_TOO_LONG");
   }

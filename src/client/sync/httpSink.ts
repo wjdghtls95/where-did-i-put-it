@@ -1,7 +1,7 @@
 import { sharedConfig } from "../../shared/config";
 import type { Photo } from "../../shared/domain/photos";
 import type { Place } from "../../shared/domain/places";
-import type { ItemRecord, Result } from "../../shared/domain/records";
+import type { ItemRecord } from "../../shared/domain/records";
 import { clientConfig } from "../config";
 import {
   type RemoteSink,
@@ -12,8 +12,6 @@ import {
 
 const { headers: names, http: STATUS } = sharedConfig.sync;
 
-/** The only server addresses that may use plain http: this computer itself (for development). */
-const LOCAL_HOSTS: readonly string[] = ["localhost", "127.0.0.1"];
 const OUTCOMES: readonly SinkOutcome[] = [
   "created",
   "updated",
@@ -21,6 +19,8 @@ const OUTCOMES: readonly SinkOutcome[] = [
   "stale",
 ];
 const WAIT_FOR_REFERENCE = "MISSING_REFERENCE";
+
+export { parseServerUrl } from "../../shared/contract/serverUrl";
 
 export type HttpSinkDeps = {
   /** The server's address, such as https://my-mac.example.ts.net:8443 */
@@ -31,26 +31,6 @@ export type HttpSinkDeps = {
   sha256: (bytes: ArrayBuffer) => Promise<string>;
   timeoutMs?: number;
 };
-
-/**
- * Checks a server address and returns it without a path or trailing slash. Only https is accepted
- * (the token travels in every request), except for this computer, which is for development.
- */
-export function parseServerUrl(text: string): Result<string, "INVALID_URL"> {
-  let url: URL;
-  try {
-    url = new URL(text.trim());
-  } catch {
-    return { ok: false, error: "INVALID_URL" };
-  }
-  const local = LOCAL_HOSTS.includes(url.hostname);
-  const schemeOk =
-    url.protocol === "https:" || (url.protocol === "http:" && local);
-  if (!schemeOk || url.username !== "" || url.password !== "") {
-    return { ok: false, error: "INVALID_URL" };
-  }
-  return { ok: true, value: url.origin };
-}
 
 const fromBody = async (
   response: Response,
