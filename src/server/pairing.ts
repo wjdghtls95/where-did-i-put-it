@@ -1,11 +1,10 @@
 import type { ContractError } from "../shared/contract/api";
 import type { Result } from "../shared/domain/records";
+import { bytesToHex } from "../shared/hex";
 import { createDevice } from "./auth";
 import type { Db } from "./db";
 import { sha256Hex } from "./hash";
 
-const HEX_RADIX = 16;
-const HEX_CHARS_PER_BYTE = 2;
 /** Codes this much older than their expiry are cleared away when a new code is made. */
 const KEEP_AFTER_EXPIRY_FACTOR = 100;
 
@@ -13,11 +12,6 @@ export type PairingDeps = {
   randomBytes: (n: number) => Uint8Array;
   now: () => number;
 };
-
-const toHex = (bytes: Uint8Array) =>
-  Array.from(bytes, (b) =>
-    b.toString(HEX_RADIX).padStart(HEX_CHARS_PER_BYTE, "0"),
-  ).join("");
 
 /** The number of random bytes in a code: 16 bytes make 32 hex characters. */
 export const CODE_BYTES = 16;
@@ -31,7 +25,7 @@ export function createPairingCode(
   deps: PairingDeps & { ttlMs: number },
 ): { code: string; expiresAt: number } {
   const now = deps.now();
-  const code = toHex(deps.randomBytes(CODE_BYTES));
+  const code = bytesToHex(deps.randomBytes(CODE_BYTES));
   const expiresAt = now + deps.ttlMs;
   db.transaction(() => {
     db.run("delete from pairing_codes where expires_at < ?", [

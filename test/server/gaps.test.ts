@@ -1,3 +1,4 @@
+import { spawn } from "node:child_process";
 import { connect } from "node:net";
 import { DatabaseSync } from "node:sqlite";
 import { afterEach, describe, expect, test } from "vitest";
@@ -211,23 +212,81 @@ describe("many at once", () => {
 });
 
 describe("the database is busy", () => {
-  test("while another program holds the database, answers are 500 with a request number; afterwards it works again", async () => {
-    const s = await start({}, { dbFile: true });
+  const putPlace = (s: TestServer) =>
+    fetch(`${s.url}/places/p-1`, {
+      method: "PUT",
+      headers: { ...s.auth, "content-type": "application/json" },
+      body: json(placeBody()),
+    });
+
+  test("while another program is writing for too long, a write is a 500 with a request number; afterwards it works again", async () => {
+    const s = await start({}, { dbFile: true, busyTimeoutMs: 50 });
     const other = new DatabaseSync(s.dbPath);
     other.exec("begin exclusive");
     try {
-      const busy = await fetch(`${s.url}/ping`, { headers: s.auth });
+      const started = Date.now();
+      const busy = await putPlace(s);
+      // It gave up after the short wait it was told to use, not after the long default one.
+      expect(Date.now() - started).toBeLessThan(1000);
       expect(busy.status).toBe(500);
       expect(await busy.json()).toMatchObject({ error: "INTERNAL" });
       expect(
-        s.lines().some((l) => l.level === "error" && l.stage === "auth"),
+        s.lines().some((l) => l.level === "error" && l.stage === "store"),
       ).toBe(true);
     } finally {
       other.exec("rollback");
       other.close();
     }
-    expect((await fetch(`${s.url}/ping`, { headers: s.auth })).status).toBe(
-      200,
+    expect((await putPlace(s)).status).toBe(201);
+  });
+
+  // This one needs a real second program: while the server waits for the file, its own program is
+  // stopped, so a timer in the same program could never let go of the lock.
+  test("a short hold by another program is waited out, not an error", async () => {
+    const s = await start({}, { dbFile: true, busyTimeoutMs: 3000 });
+    const holder = spawn(
+      process.execPath,
+      [
+        "-e",
+        `const { DatabaseSync } = require("node:sqlite");
+         const db = new DatabaseSync(process.argv[1]);
+         db.exec("begin exclusive");
+         console.log("locked");
+         setTimeout(() => { db.exec("rollback"); db.close(); }, 300);`,
+        s.dbPath,
+      ],
+      { stdio: ["ignore", "pipe", "ignore"] },
+    );
+    await new Promise<void>((resolve) => {
+      holder.stdout.once("data", () => resolve());
+    });
+    const started = Date.now();
+    const res = await putPlace(s);
+    expect(res.status).toBe(201);
+    expect(Date.now() - started).toBeGreaterThanOrEqual(200);
+    holder.kill();
+  });
+
+  test("reading is not blocked by a writer, thanks to the write-ahead log", async () => {
+    const s = await start({}, { dbFile: true, busyTimeoutMs: 50 });
+    const other = new DatabaseSync(s.dbPath);
+    other.exec("begin immediate");
+    try {
+      expect((await fetch(`${s.url}/ping`, { headers: s.auth })).status).toBe(
+        200,
+      );
+    } finally {
+      other.exec("rollback");
+      other.close();
+    }
+  });
+
+  test("a database file is opened in write-ahead mode, an in-memory one is not", async () => {
+    const s = await start({}, { dbFile: true });
+    expect(s.db.get("pragma journal_mode", [])?.journal_mode).toBe("wal");
+    const memory = await start();
+    expect(memory.db.get("pragma journal_mode", [])?.journal_mode).toBe(
+      "memory",
     );
   });
 });

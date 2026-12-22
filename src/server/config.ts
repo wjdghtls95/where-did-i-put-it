@@ -37,6 +37,8 @@ export const serverDefaults = {
     port: "WDIP_PORT",
     dataDir: "WDIP_DATA_DIR",
     allowedOrigin: "WDIP_ALLOWED_ORIGIN",
+    /** Where the phone reaches this server, used only to make pairing links. */
+    publicUrl: "WDIP_PUBLIC_URL",
   },
 } as const;
 
@@ -74,16 +76,39 @@ function isOrigin(text: string): boolean {
   }
 }
 
+/** The data folder alone, which every command needs. */
+export function readDataDir(env: Env): Result<string, ConfigError> {
+  const dataDir = env[serverDefaults.env.dataDir]?.trim() ?? "";
+  return dataDir === ""
+    ? {
+        ok: false,
+        error: {
+          code: "DATA_DIR_MISSING",
+          variable: serverDefaults.env.dataDir,
+        },
+      }
+    : { ok: true, value: dataDir };
+}
+
+/** The address the app is served from, which the server allows and a pairing link points to. */
+export function readAllowedOrigin(env: Env): Result<string, ConfigError> {
+  const name = serverDefaults.env.allowedOrigin;
+  const origin = env[name] ?? "";
+  return isOrigin(origin)
+    ? { ok: true, value: origin }
+    : { ok: false, error: { code: "ORIGIN_INVALID", variable: name } };
+}
+
 /** Reads the settings from environment variables and reports every problem, not only the first. */
 export function loadServerConfig(
-  env: Env,
+  env: Record<string, string | undefined>,
 ): Result<ServerConfig, ConfigError[]> {
   const names = serverDefaults.env;
   const errors: ConfigError[] = [];
 
-  const dataDir = env[names.dataDir]?.trim() ?? "";
-  if (dataDir === "") {
-    errors.push({ code: "DATA_DIR_MISSING", variable: names.dataDir });
+  const dataDir = readDataDir(env);
+  if (!dataDir.ok) {
+    errors.push(dataDir.error);
   }
 
   const port = readPort(env[names.port]);
@@ -97,12 +122,17 @@ export function loadServerConfig(
     errors.push({ code: "HOST_NOT_LOOPBACK", variable: names.host });
   }
 
-  const allowedOrigin = env[names.allowedOrigin] ?? "";
-  if (!isOrigin(allowedOrigin)) {
-    errors.push({ code: "ORIGIN_INVALID", variable: names.allowedOrigin });
+  const allowedOrigin = readAllowedOrigin(env);
+  if (!allowedOrigin.ok) {
+    errors.push(allowedOrigin.error);
   }
 
-  if (errors.length > 0 || port === undefined) {
+  if (
+    errors.length > 0 ||
+    port === undefined ||
+    !dataDir.ok ||
+    !allowedOrigin.ok
+  ) {
     return { ok: false, error: errors };
   }
   return {
@@ -110,8 +140,8 @@ export function loadServerConfig(
     value: {
       host,
       port,
-      dataDir,
-      allowedOrigin,
+      dataDir: dataDir.value,
+      allowedOrigin: allowedOrigin.value,
       maxJsonBytes: serverDefaults.maxJsonBytes,
       drainLimitBytes: serverDefaults.drainLimitBytes,
       requestTimeoutMs: serverDefaults.requestTimeoutMs,

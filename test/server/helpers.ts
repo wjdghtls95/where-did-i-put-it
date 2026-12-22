@@ -19,7 +19,7 @@ export type TestServer = Awaited<ReturnType<typeof startTestServer>>;
 /** A real server on a free port, with a temporary database and photo folder. */
 export async function startTestServer(
   overrides: Partial<ServerConfig> = {},
-  options: { dbFile?: boolean } = {},
+  options: { dbFile?: boolean; busyTimeoutMs?: number } = {},
 ) {
   const dataDir = mkdtempSync(join(tmpdir(), "wdip-http-"));
   const photoDir = join(dataDir, "photos");
@@ -37,7 +37,12 @@ export async function startTestServer(
     ...overrides,
   };
   const dbPath = options.dbFile ? join(dataDir, "where.sqlite") : ":memory:";
-  const db = openDatabase(dbPath);
+  const db = openDatabase(
+    dbPath,
+    options.busyTimeoutMs === undefined
+      ? {}
+      : { busyTimeoutMs: options.busyTimeoutMs },
+  );
   const photos = createPhotoFiles(photoDir);
   const logs: string[] = [];
   let clock = 1_000;

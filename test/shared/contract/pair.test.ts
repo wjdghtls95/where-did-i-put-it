@@ -20,6 +20,23 @@ describe("validatePairRequest", () => {
     });
   });
 
+  test("control characters are dropped from a name, so it cannot mess up a terminal", () => {
+    expect(
+      validatePairRequest({ code, name: "\u001b[31mred\u0007 phone\u0000" }),
+    ).toEqual({ ok: true, value: { code, name: "[31mred phone" } });
+    expect(validatePairRequest({ code, name: "\u001b\u0007" })).toEqual({
+      ok: false,
+      error: "NAME_EMPTY",
+    });
+  });
+
+  test("a line break or a tab inside a name becomes a space, it is not just deleted", () => {
+    expect(validatePairRequest({ code, name: "내\n아이폰\tpro" })).toEqual({
+      ok: true,
+      value: { code, name: "내 아이폰 pro" },
+    });
+  });
+
   test("a body that is not an object is refused", () => {
     for (const bad of [null, undefined, "x", 5, [code]]) {
       expect(validatePairRequest(bad)).toEqual({

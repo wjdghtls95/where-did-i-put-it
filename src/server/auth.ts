@@ -1,5 +1,6 @@
 import type { ContractError } from "../shared/contract/api";
 import type { Result } from "../shared/domain/records";
+import { bytesToHex, HEX_CHARS_PER_BYTE } from "../shared/hex";
 import type { Db } from "./db";
 import type { ErrorCode } from "./errors";
 import { sha256Hex } from "./hash";
@@ -15,14 +16,6 @@ export type AuthDeps = {
   now: () => number;
 };
 
-const HEX_RADIX = 16;
-const HEX_CHARS_PER_BYTE = 2;
-
-const toHex = (bytes: Uint8Array) =>
-  Array.from(bytes, (b) =>
-    b.toString(HEX_RADIX).padStart(HEX_CHARS_PER_BYTE, "0"),
-  ).join("");
-
 const HEX_CHAR = "[0-9a-f]";
 const TOKEN_FORMAT = new RegExp(
   `^${HEX_CHAR}{${TOKEN_BYTES * HEX_CHARS_PER_BYTE}}$`,
@@ -37,8 +30,8 @@ export function createDevice(
   name: string,
   deps: AuthDeps,
 ): { id: string; token: string } {
-  const id = `${DEVICE_ID_PREFIX}${toHex(deps.randomBytes(DEVICE_ID_BYTES))}`;
-  const token = toHex(deps.randomBytes(TOKEN_BYTES));
+  const id = `${DEVICE_ID_PREFIX}${bytesToHex(deps.randomBytes(DEVICE_ID_BYTES))}`;
+  const token = bytesToHex(deps.randomBytes(TOKEN_BYTES));
   db.run(
     "insert into devices (id, name, token_hash, created_at) values (?, ?, ?, ?)",
     [id, name, hashToken(token), deps.now()],
