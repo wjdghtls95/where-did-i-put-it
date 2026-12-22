@@ -41,6 +41,26 @@ function send(res, status, body, extra = {}) {
   res.end(JSON.stringify(body));
 }
 
+// Finding from the first phone test: when the server answers (for example 401) before the
+// request body has been received, Safari reports a bare "Load failed" instead of the status.
+// So a refusal waits until the body has been read (and thrown away), then answers.
+function answerAfterBody(req, res, status, body, extra = {}) {
+  let thrownAway = 0;
+  const answer = () => send(res, status, body, extra);
+  if (req.complete) {
+    answer();
+    return;
+  }
+  req.on("data", (chunk) => {
+    thrownAway += chunk.length;
+    if (thrownAway > MAX_BYTES * 2) {
+      req.destroy();
+    }
+  });
+  req.on("end", answer);
+  req.resume();
+}
+
 function readBody(req) {
   return new Promise((resolve, reject) => {
     const chunks = [];
@@ -85,7 +105,7 @@ createServer(async (req, res) => {
     return;
   }
   if (!tokenOk(req.headers.authorization)) {
-    send(res, 401, { error: "unauthorized" }, cors);
+    answerAfterBody(req, res, 401, { error: "unauthorized" }, cors);
     return;
   }
   if (req.method === "GET" && url.pathname === "/ping") {
@@ -96,7 +116,7 @@ createServer(async (req, res) => {
   if (req.method === "PUT" && match) {
     const id = match[1];
     if (!ID_PATTERN.test(id)) {
-      send(res, 400, { error: "bad id" }, cors);
+      answerAfterBody(req, res, 400, { error: "bad id" }, cors);
       return;
     }
     try {
@@ -118,7 +138,7 @@ createServer(async (req, res) => {
     }
     return;
   }
-  send(res, 404, { error: "not found" }, cors);
+  answerAfterBody(req, res, 404, { error: "not found" }, cors);
 }).listen(API_PORT, "127.0.0.1");
 
 createServer((req, res) => {
