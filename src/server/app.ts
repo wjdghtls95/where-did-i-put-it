@@ -45,6 +45,13 @@ export type AppDeps = {
   newRequestId: () => string;
 };
 
+/** How many times a header was sent. `rawHeaders` is [name, value, name, value, ...]. */
+function countHeader(rawHeaders: string[], name: string): number {
+  return rawHeaders.filter(
+    (entry, i) => i % 2 === 0 && entry.toLowerCase() === name,
+  ).length;
+}
+
 const asString = (value: string | string[] | undefined): string | undefined =>
   Array.isArray(value) ? value.join(", ") : value;
 
@@ -101,8 +108,11 @@ async function handle(
     }
 
     trace.stage = STAGES.auth;
+    // Node keeps only the first of two Authorization headers, while other software may keep the
+    // last, so a request with two could mean different things to different programs: refuse it.
+    const doubled = countHeader(req.rawHeaders, "authorization") > 1;
     const who = authenticate(ctx.db, asString(req.headers.authorization));
-    if (!who.ok) {
+    if (doubled || !who.ok) {
       await refuse("UNAUTHORIZED", { "www-authenticate": "Bearer" });
       return;
     }

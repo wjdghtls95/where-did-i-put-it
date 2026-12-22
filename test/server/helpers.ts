@@ -17,7 +17,10 @@ const { headers: h, photoMime } = sharedConfig.sync;
 export type TestServer = Awaited<ReturnType<typeof startTestServer>>;
 
 /** A real server on a free port, with a temporary database and photo folder. */
-export async function startTestServer(overrides: Partial<ServerConfig> = {}) {
+export async function startTestServer(
+  overrides: Partial<ServerConfig> = {},
+  options: { dbFile?: boolean } = {},
+) {
   const dataDir = mkdtempSync(join(tmpdir(), "wdip-http-"));
   const photoDir = join(dataDir, "photos");
   const config: ServerConfig = {
@@ -32,7 +35,8 @@ export async function startTestServer(overrides: Partial<ServerConfig> = {}) {
     timeoutCheckIntervalMs: serverDefaults.timeoutCheckIntervalMs,
     ...overrides,
   };
-  const db = openDatabase(":memory:");
+  const dbPath = options.dbFile ? join(dataDir, "where.sqlite") : ":memory:";
+  const db = openDatabase(dbPath);
   const photos = createPhotoFiles(photoDir);
   const logs: string[] = [];
   let clock = 1_000;
@@ -80,6 +84,7 @@ export async function startTestServer(overrides: Partial<ServerConfig> = {}) {
     db,
     photos,
     photoDir,
+    dbPath,
     config,
     server,
     logs,
