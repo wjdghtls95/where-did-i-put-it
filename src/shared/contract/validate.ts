@@ -209,3 +209,57 @@ export function resolveUpsert(
   }
   return incoming === stored ? "already-had" : "stale";
 }
+
+/** The first bytes every JPEG file starts with. */
+const JPEG_START = [0xff, 0xd8, 0xff] as const;
+
+/** Tells a real JPEG from text or another format that only claims to be one. */
+export function looksLikeJpeg(bytes: Uint8Array): boolean {
+  return JPEG_START.every((byte, i) => bytes[i] === byte);
+}
+
+/**
+ * Names of the fields in `input` that the checker did not keep. Only names, never values, so they
+ * are safe to write to a log. Used to see whether "ignore unknown fields" ever hides real data.
+ */
+export function ignoredFields(input: unknown, kept: object): string[] {
+  if (!isBody(input)) {
+    return [];
+  }
+  return Object.keys(input).filter((name) => !(name in kept));
+}
+
+const DIGITS_ONLY = /^[0-9]+$/;
+
+/** A number written as plain digits, or NaN so the checker rejects it. */
+function digits(text: string | undefined): number {
+  return text !== undefined && DIGITS_ONLY.test(text)
+    ? Number(text)
+    : Number.NaN;
+}
+
+/**
+ * Builds the facts about a photo from the request headers and the number of bytes that arrived.
+ * Anything missing or not a number becomes NaN, which `validatePhotoMeta` rejects.
+ */
+export function photoMetaFromHeaders(
+  id: string,
+  headers: Record<string, string | undefined>,
+  bytes: number,
+  rules: SyncRules = sharedConfig.sync,
+): PhotoMeta {
+  const lower: Record<string, string | undefined> = {};
+  for (const [name, value] of Object.entries(headers)) {
+    lower[name.toLowerCase()] = value;
+  }
+  const h = rules.headers;
+  return {
+    id,
+    mime: lower[h.contentType] ?? "",
+    width: digits(lower[h.width]),
+    height: digits(lower[h.height]),
+    bytes,
+    sha256: lower[h.sha256] ?? "",
+    createdAt: digits(lower[h.createdAt]),
+  };
+}

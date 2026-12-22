@@ -17,10 +17,11 @@
     "test:hooks": "bash test/hooks/hooks.test.sh",
     "lint": "biome check .",
     "format": "biome format --write .",
-    "typecheck": "tsc --noEmit && tsc --noEmit -p tsconfig.shared.json"
+    "typecheck": "tsc --noEmit && tsc --noEmit -p tsconfig.shared.json && tsc --noEmit -p tsconfig.server.json"
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.10",
+    "@types/node": "22.20.8",
     "fake-indexeddb": "6.2.9",
     "typescript": "7.0.2",
     "vite": "8.4.4",

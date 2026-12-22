@@ -8,22 +8,22 @@ Remember where you stored things you rarely touch: a photo and a name for the it
 
 - **Save:** an item name, an optional item photo, and where you put it (a place name and a place photo). A place that is already saved is reused without a new photo.
 - **Find:** search by the item name, or by the place name when you remember where but not what. Results show the place photo.
-- **Everything stays on the device.** The data lives in the browser's IndexedDB. There is no server, no account and no tracking.
+- **Everything stays on the device.** The data lives in the browser's IndexedDB. The app sends nothing anywhere yet: no account, no tracking.
 
 ## Status
 
 Early. It runs locally; it is **not deployed** yet.
 
-| Feature                       | State                                       | How it was checked                                                                   |
-| ----------------------------- | ------------------------------------------- | ------------------------------------------------------------------------------------ |
-| Save and search by item name  | works                                       | automated tests; used by hand on an iPhone (Safari tab)                              |
-| Photos from the photo library | works                                       | automated tests and scripted runs in desktop Chrome; not yet confirmed on an iPhone  |
-| Photos from the camera        | works with a fake camera in headless Chrome | needs https; a real iPhone camera is not verified                                    |
-| Search by place               | works                                       | automated tests and a scripted run in desktop Chrome; not yet confirmed on an iPhone |
-| Install to the home screen    | manifest and icons exist                    | no deployed address yet, so installing has not been tried                            |
-| Start without internet        | not built                                   |                                                                                      |
-| Export and import (backup)    | not built                                   |                                                                                      |
-| Sync to a server              | not built, optional and later               |                                                                                      |
+| Feature                       | State                                               | How it was checked                                                                   |
+| ----------------------------- | --------------------------------------------------- | ------------------------------------------------------------------------------------ |
+| Save and search by item name  | works                                               | automated tests; used by hand on an iPhone (Safari tab)                              |
+| Photos from the photo library | works                                               | automated tests and scripted runs in desktop Chrome; not yet confirmed on an iPhone  |
+| Photos from the camera        | works with a fake camera in headless Chrome         | needs https; a real iPhone camera is not verified                                    |
+| Search by place               | works                                               | automated tests and a scripted run in desktop Chrome; not yet confirmed on an iPhone |
+| Install to the home screen    | manifest and icons exist                            | no deployed address yet, so installing has not been tried                            |
+| Start without internet        | not built                                           |                                                                                      |
+| Export and import (backup)    | not built                                           |                                                                                      |
+| Sync to a server              | server part exists, the app does not send to it yet | automated tests of the server over real HTTP; never connected to a phone             |
 
 Browsers can clear a site's stored data. Until export and import exist, do not keep anything here that you cannot replace.
 
@@ -43,11 +43,12 @@ Open the address it prints. The camera needs https or `localhost`; a phone openi
 ```
 src/shared/   rules both sides can rely on (domain); uses no packages and no browser APIs
 src/client/   the app: app (actions), storage (IndexedDB behind an interface), ui
+src/server/   an optional copy of the data on your own computer (Node, SQLite, photos as files); nothing in the app uses it yet
 test/         mirrors src, plus test/architecture/ for the boundary rules
 public/       web app manifest and icons
 ```
 
-- `src/client/` may use `src/shared/`, never the other way around. A server area is planned for later and may use `src/shared/` but not `src/client/`.
+- `src/client/` may use `src/shared/`, never the other way around. `src/server/` may use `src/shared/` but not `src/client/`, and only `src/server/db.ts` uses the experimental `node:sqlite`.
 - The boundary is checked: `test/architecture/` fails when a file uses code it should not, and `tsconfig.shared.json` compiles the shared code without browser types.
 - Browser features (camera, random ids, storage settings) are passed in, so the logic runs in tests without a browser.
 
