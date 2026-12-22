@@ -1,4 +1,4 @@
-export type RouteName = "ping" | "photo" | "place" | "record";
+export type RouteName = "ping" | "pair" | "photo" | "place" | "record";
 
 export type RouteMatch =
   | { kind: "match"; route: RouteName; id?: string }
@@ -7,9 +7,10 @@ export type RouteMatch =
 
 const GET = "GET";
 const PUT = "PUT";
+const POST = "POST";
 
 /** The prefix of an address and the route it leads to; the part after the prefix is the id. */
-const ITEM_ROUTES: Record<string, Exclude<RouteName, "ping">> = {
+const ITEM_ROUTES: Record<string, Exclude<RouteName, "ping" | "pair">> = {
   photos: "photo",
   places: "place",
   records: "record",
@@ -26,6 +27,11 @@ export function matchRoute(method: string, target: string): RouteMatch {
     return method === GET
       ? { kind: "match", route: "ping" }
       : { kind: "method", allow: [GET] };
+  }
+  if (path === "/pair") {
+    return method === POST
+      ? { kind: "match", route: "pair" }
+      : { kind: "method", allow: [POST] };
   }
   const parts = /^\/([a-z]+)\/([^/]+)$/.exec(path);
   const prefix = parts?.[1];

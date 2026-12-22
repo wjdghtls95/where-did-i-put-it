@@ -8,7 +8,7 @@ const JSON_TYPE = "application/json; charset=utf-8";
 const NO_CONTENT = 204;
 /** How long a browser may remember a permission check, in seconds. */
 const PREFLIGHT_MAX_AGE = "600";
-const ALLOWED_METHODS = "GET, PUT, OPTIONS";
+const ALLOWED_METHODS = "GET, POST, PUT, OPTIONS";
 const ALLOWED_HEADERS = [
   "authorization",
   names.contentType,

@@ -24,12 +24,15 @@ export type ContractError =
   | "HASH_MISMATCH"
   | "TOO_BIG"
   | "MISSING_REFERENCE"
-  | "PHOTO_CONFLICT";
+  | "PHOTO_CONFLICT"
+  | "INVALID_CODE"
+  | "RATE_LIMITED";
 
 const BAD_REQUEST = 400;
 const UNAUTHORIZED = 401;
 const CONFLICT = 409;
 const TOO_BIG = 413;
+const TOO_MANY = 429;
 
 export const ERROR_STATUS: Record<ContractError, number> = {
   UNAUTHORIZED,
@@ -44,6 +47,8 @@ export const ERROR_STATUS: Record<ContractError, number> = {
   TOO_BIG,
   MISSING_REFERENCE: CONFLICT,
   PHOTO_CONFLICT: CONFLICT,
+  INVALID_CODE: UNAUTHORIZED,
+  RATE_LIMITED: TOO_MANY,
 };
 
 export function statusOf(error: ContractError): number {
