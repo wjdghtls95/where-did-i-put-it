@@ -1,4 +1,5 @@
 import { type NameRules, sharedConfig } from "../config";
+import { isLive } from "./lifecycle";
 
 export type Result<T, E> = { ok: true; value: T } | { ok: false; error: E };
 
@@ -11,6 +12,10 @@ export type ItemRecord = {
   placeId: string;
   itemPhotoId?: string;
   createdAt: number;
+  /** When it last changed. Equal to `createdAt` until something edits it. */
+  updatedAt: number;
+  /** Set when the record is deleted. A record with this mark is kept but not shown. */
+  deletedAt?: number;
 };
 
 export type CreateRecordInput = {
@@ -54,11 +59,13 @@ export function createRecord(
   if (input.placeId.trim() === "") {
     return { ok: false, error: "PLACE_REQUIRED" };
   }
+  const now = deps.now();
   const record: ItemRecord = {
     id: deps.newId(),
     name: name.value,
     placeId: input.placeId,
-    createdAt: deps.now(),
+    createdAt: now,
+    updatedAt: now,
   };
   if (input.itemPhotoId !== undefined) {
     record.itemPhotoId = input.itemPhotoId;
@@ -73,14 +80,16 @@ export function squash(text: string): string {
 
 /**
  * Partial match, ignoring case and whitespace. An empty query returns everything.
- * Always newest first. Does not modify the given list.
+ * Deleted records are never returned. Always newest first. Does not modify the given list.
  */
 export function searchRecords(
   records: readonly ItemRecord[],
   query: string,
 ): ItemRecord[] {
   const wanted = squash(query);
-  // includes("") is always true, so an empty query keeps every record.
-  const matches = records.filter((r) => squash(r.name).includes(wanted));
+  // includes("") is always true, so an empty query keeps every live record.
+  const matches = records.filter(
+    (r) => isLive(r) && squash(r.name).includes(wanted),
+  );
   return matches.sort((a, b) => b.createdAt - a.createdAt);
 }

@@ -33,6 +33,7 @@ const rec = (id: string, name = "볼펜", createdAt = 1): ItemRecord => ({
   name,
   placeId: "place-1",
   createdAt,
+  updatedAt: createdAt,
 });
 const photo = (id: string, bytes: number[]): Photo => ({
   id,
@@ -47,6 +48,7 @@ const place = (id: string, name = "서랍"): Place => ({
   id,
   name,
   createdAt: 1,
+  updatedAt: 1,
 });
 
 for (const factory of factories) {
@@ -55,6 +57,16 @@ for (const factory of factories) {
       const repo = await factory.create();
       await repo.putRecord(rec("r1", "모나미 볼펜"));
       expect(await repo.getRecord("r1")).toEqual(rec("r1", "모나미 볼펜"));
+    });
+
+    test("keeps the update time and the deletion mark of a record and of a place", async () => {
+      const repo = await factory.create();
+      const record: ItemRecord = { ...rec("r1"), updatedAt: 7, deletedAt: 9 };
+      const gone: Place = { ...place("p1"), updatedAt: 8, deletedAt: 10 };
+      await repo.putRecord(record);
+      await repo.putPlace(gone);
+      expect(await repo.getRecord("r1")).toEqual(record);
+      expect(await repo.getPlace("p1")).toEqual(gone);
     });
 
     test("returns empty lists when nothing is stored", async () => {
