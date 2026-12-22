@@ -13,6 +13,7 @@ import { el } from "./dom";
 import { setupLightbox } from "./lightbox";
 import { storageMessage } from "./messages";
 import { pickPlacePhoto } from "./pickPlacePhoto";
+import { registerServiceWorker } from "./registerServiceWorker";
 import { createResults } from "./results";
 import { setupSearch } from "./search";
 import { setupSyncPanel } from "./syncPanel";
@@ -75,3 +76,12 @@ async function start(): Promise<void> {
 }
 
 void start();
+
+// The worker is registered after the page has loaded, so saving its files never slows the opening.
+window.addEventListener("load", () => {
+  void registerServiceWorker({
+    navigator,
+    enabled: import.meta.env.PROD,
+    scriptUrl: `./${clientConfig.serviceWorker.scriptFile}`,
+  });
+});

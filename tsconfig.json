@@ -12,6 +12,12 @@
     "verbatimModuleSyntax": true,
     "types": []
   },
-  "include": ["vitest.config.ts", "vite.config.ts", "src", "test/**/*.ts"],
+  "include": [
+    "vitest.config.ts",
+    "vite.config.ts",
+    "vite.sw.config.ts",
+    "src",
+    "test/**/*.ts"
+  ],
   "exclude": ["src/server", "test/server"]
 }
