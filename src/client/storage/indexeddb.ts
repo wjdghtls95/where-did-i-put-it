@@ -1,3 +1,4 @@
+import { withUpdatedAt } from "../../shared/domain/lifecycle";
 import type { Photo } from "../../shared/domain/photos";
 import type { Place } from "../../shared/domain/places";
 import type { ItemRecord } from "../../shared/domain/records";
@@ -7,8 +8,25 @@ import type { Repository } from "./repository";
 const RECORDS = "records";
 const PLACES = "places";
 const PHOTOS = "photos";
-// Version 1 had records and places. Version 2 adds photos.
-const DB_VERSION = 2;
+// Version 1 had records and places. Version 2 added photos. Version 3 gives records and places
+// an update time (and room for a deletion mark); older ones are filled in when the database is opened.
+const DB_VERSION = 3;
+
+/** Gives every item in the store that has no update time one, taken from its creation time. */
+function fillUpdatedAt(store: IDBObjectStore): void {
+  const cursorRequest = store.openCursor();
+  cursorRequest.onsuccess = () => {
+    const cursor = cursorRequest.result;
+    if (!cursor) {
+      return;
+    }
+    // An update time that is already there is kept by `withUpdatedAt`.
+    cursor.update(
+      withUpdatedAt(cursor.value as { createdAt: number; updatedAt?: number }),
+    );
+    cursor.continue();
+  };
+}
 
 function request<T>(req: IDBRequest<T>): Promise<T> {
   return new Promise((resolve, reject) => {
@@ -38,14 +56,19 @@ function open(dbName: string): Promise<IDBDatabase> {
       reject(toStorageError(err));
       return;
     }
-    // Runs for a new database and when an older one is opened: create only what is missing,
-    // so records saved by an older version are kept.
+    // Runs for a new database and when an older one is opened: create only what is missing and
+    // fill in what older versions did not store, so records saved by an older version are kept.
     req.onupgradeneeded = () => {
       const db = req.result;
       for (const store of [RECORDS, PLACES, PHOTOS]) {
         if (!db.objectStoreNames.contains(store)) {
           db.createObjectStore(store, { keyPath: "id" });
         }
+      }
+      const upgrade = req.transaction;
+      if (upgrade) {
+        fillUpdatedAt(upgrade.objectStore(RECORDS));
+        fillUpdatedAt(upgrade.objectStore(PLACES));
       }
     };
     req.onsuccess = () => resolve(req.result);

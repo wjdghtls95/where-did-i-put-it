@@ -17,7 +17,7 @@ function makeDeps(): Deps {
 }
 
 function rec(id: string, name: string, createdAt: number): ItemRecord {
-  return { id, name, placeId: "place-1", createdAt };
+  return { id, name, placeId: "place-1", createdAt, updatedAt: createdAt };
 }
 
 function names(records: readonly ItemRecord[]): string[] {
@@ -75,6 +75,7 @@ describe("createRecord", () => {
         name: "모나미 볼펜",
         placeId: "drawer-2",
         createdAt: 1001,
+        updatedAt: 1001,
       },
     });
   });

@@ -1,4 +1,5 @@
 import { type NameRules, sharedConfig } from "../../shared/config";
+import { isLive } from "../../shared/domain/lifecycle";
 import type { Photo, PhotoInput } from "../../shared/domain/photos";
 import { type PlaceFound, searchPlaces } from "../../shared/domain/placeSearch";
 import {
@@ -75,8 +76,9 @@ export function createApp(
         };
       }
 
-      const existing = (await repo.listPlaces()).find((p) =>
-        samePlaceName(p.name, placeName.value),
+      // A deleted place is not reused: the same name makes a new place.
+      const existing = (await repo.listPlaces()).find(
+        (p) => isLive(p) && samePlaceName(p.name, placeName.value),
       );
       if (!existing && !input.placePhoto) {
         return { ok: false, error: "PLACE_PHOTO_REQUIRED" };
@@ -123,7 +125,9 @@ export function createApp(
     },
 
     async placeExists(name) {
-      return (await repo.listPlaces()).some((p) => samePlaceName(p.name, name));
+      return (await repo.listPlaces()).some(
+        (p) => isLive(p) && samePlaceName(p.name, name),
+      );
     },
 
     async searchPlaces(query) {
@@ -139,7 +143,8 @@ export function createApp(
         repo.listRecords(),
         repo.listPlaces(),
       ]);
-      const byId = new Map(places.map((p) => [p.id, p]));
+      // A record whose place was deleted shows as "place missing", not under the deleted place.
+      const byId = new Map(places.filter(isLive).map((p) => [p.id, p]));
       return searchRecords(records, query).map((record) => ({
         record,
         place: byId.get(record.placeId),

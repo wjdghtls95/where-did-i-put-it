@@ -5,11 +5,11 @@ import { errorMessage, storageMessage } from "../../../src/client/ui/messages";
 import { canSave, resultsView } from "../../../src/client/ui/viewModel";
 
 const found = (id: string, name: string, placeName?: string): Found => ({
-  record: { id, name, placeId: "p", createdAt: 1 },
+  record: { id, name, placeId: "p", createdAt: 1, updatedAt: 1 },
   place:
     placeName === undefined
       ? undefined
-      : { id: "p", name: placeName, createdAt: 1 },
+      : { id: "p", name: placeName, createdAt: 1, updatedAt: 1 },
 });
 
 describe("canSave", () => {

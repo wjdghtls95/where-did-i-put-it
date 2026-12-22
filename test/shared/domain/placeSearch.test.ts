@@ -7,13 +7,14 @@ const place = (id: string, name: string, createdAt: number): Place => ({
   id,
   name,
   createdAt,
+  updatedAt: createdAt,
 });
 const rec = (
   id: string,
   name: string,
   placeId: string,
   createdAt: number,
-): ItemRecord => ({ id, name, placeId, createdAt });
+): ItemRecord => ({ id, name, placeId, createdAt, updatedAt: createdAt });
 
 const places = [
   place("p1", "책상 서랍", 1),

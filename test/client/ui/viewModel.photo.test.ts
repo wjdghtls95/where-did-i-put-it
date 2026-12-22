@@ -57,8 +57,15 @@ describe("resultsView with photos", () => {
         placeId: "p1",
         itemPhotoId: "item-photo",
         createdAt: 1,
+        updatedAt: 1,
       },
-      place: { id: "p1", name: "서랍", createdAt: 1, photoId: "place-photo" },
+      place: {
+        id: "p1",
+        name: "서랍",
+        createdAt: 1,
+        updatedAt: 1,
+        photoId: "place-photo",
+      },
     };
     const view = resultsView([found], 1);
     expect(view.kind === "list" && view.items[0]).toMatchObject({

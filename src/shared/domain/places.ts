@@ -12,6 +12,10 @@ export type Place = {
   id: string;
   name: string;
   createdAt: number;
+  /** When it last changed. Equal to `createdAt` until something edits it. */
+  updatedAt: number;
+  /** Set when the place is deleted. A place with this mark is kept but not shown or reused. */
+  deletedAt?: number;
   photoId?: string;
 };
 
@@ -25,9 +29,15 @@ export function createPlace(
   if (!name.ok) {
     return { ok: false, error: name.error };
   }
+  const now = deps.now();
   return {
     ok: true,
-    value: { id: deps.newId(), name: name.value, createdAt: deps.now() },
+    value: {
+      id: deps.newId(),
+      name: name.value,
+      createdAt: now,
+      updatedAt: now,
+    },
   };
 }
 

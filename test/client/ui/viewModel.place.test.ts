@@ -11,12 +11,13 @@ const found = (
   titles: string[],
   photoId?: string,
 ): PlaceFound => ({
-  place: { id, name, createdAt: 1, ...(photoId && { photoId }) },
+  place: { id, name, createdAt: 1, updatedAt: 1, ...(photoId && { photoId }) },
   records: titles.map((t, i) => ({
     id: `${id}-${i}`,
     name: t,
     placeId: id,
     createdAt: i,
+    updatedAt: i,
   })),
 });
 
