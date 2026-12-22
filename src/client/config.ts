@@ -14,12 +14,17 @@ export type ClientConfig = {
     /** The name of the browser database. Changing it hides the saved data. */
     dbName: string;
   };
+  sync: {
+    /** How long one send may take before it counts as "no connection", in milliseconds. */
+    sendTimeoutMs: number;
+  };
 };
 
 export const clientConfig = {
   camera: { facingMode: "environment", idealWidth: 1920, idealHeight: 1080 },
   image: { jpegQuality: 0.8 },
   storage: { dbName: "where-did-i-put-it" },
+  sync: { sendTimeoutMs: 30_000 },
 } as const satisfies ClientConfig;
 
 export type CameraConfig = ClientConfig["camera"];
