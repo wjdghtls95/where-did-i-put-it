@@ -16,6 +16,8 @@ export type ServerConfig = {
   headersTimeoutMs: number;
   /** How often the server looks for connections that are too slow. */
   timeoutCheckIntervalMs: number;
+  /** Pairing a new phone: how long a code works, and how many wrong codes are allowed in a window. */
+  pairing: { ttlMs: number; failLimit: number; failWindowMs: number };
 };
 
 export const serverDefaults = {
@@ -26,6 +28,7 @@ export const serverDefaults = {
   requestTimeoutMs: 30_000,
   headersTimeoutMs: 10_000,
   timeoutCheckIntervalMs: 5_000,
+  pairing: { ttlMs: 600_000, failLimit: 20, failWindowMs: 60_000 },
   /** The server listens on this computer only; a tunnel such as Tailscale brings it to the phone. */
   loopbackHosts: ["127.0.0.1", "::1", "localhost"],
   portRange: { min: 1, max: 65535 },
@@ -114,6 +117,7 @@ export function loadServerConfig(
       requestTimeoutMs: serverDefaults.requestTimeoutMs,
       headersTimeoutMs: serverDefaults.headersTimeoutMs,
       timeoutCheckIntervalMs: serverDefaults.timeoutCheckIntervalMs,
+      pairing: { ...serverDefaults.pairing },
     },
   };
 }

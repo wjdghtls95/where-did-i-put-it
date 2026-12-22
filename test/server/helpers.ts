@@ -33,6 +33,7 @@ export async function startTestServer(
     requestTimeoutMs: serverDefaults.requestTimeoutMs,
     headersTimeoutMs: serverDefaults.headersTimeoutMs,
     timeoutCheckIntervalMs: serverDefaults.timeoutCheckIntervalMs,
+    pairing: { ...serverDefaults.pairing },
     ...overrides,
   };
   const dbPath = options.dbFile ? join(dataDir, "where.sqlite") : ":memory:";
@@ -69,6 +70,7 @@ export async function startTestServer(
     log,
     now: tick,
     newRequestId: nextRequestId,
+    randomBytes: (n) => new Uint8Array(n).fill(nextSeed()),
   });
   await new Promise<void>((resolve) =>
     server.listen(0, config.host, () => resolve()),
@@ -86,6 +88,10 @@ export async function startTestServer(
     photoDir,
     dbPath,
     config,
+    now: tick,
+    advance: (ms: number) => {
+      clock += ms;
+    },
     server,
     logs,
     /** Every log line, parsed. */

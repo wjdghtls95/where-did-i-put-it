@@ -15,6 +15,7 @@ import {
   type Ctx,
   type Handled,
   isFailure,
+  pairHandler,
   ping,
   putPhotoHandler,
   putPlaceHandler,
@@ -23,6 +24,7 @@ import {
 } from "./handlers";
 import { createKeyedLock } from "./lock";
 import { type Logger, STAGES, type Stage } from "./logger";
+import { createFailureThrottle } from "./pairing";
 import type { PhotoFiles } from "./photoFiles";
 import {
   applyCors,
@@ -43,6 +45,7 @@ export type AppDeps = {
   log: Logger;
   now: () => number;
   newRequestId: () => string;
+  randomBytes: (n: number) => Uint8Array;
 };
 
 /** How many times a header was sent. `rawHeaders` is [name, value, name, value, ...]. */
@@ -107,18 +110,23 @@ async function handle(
       return;
     }
 
-    trace.stage = STAGES.auth;
-    // Node keeps only the first of two Authorization headers, while other software may keep the
-    // last, so a request with two could mean different things to different programs: refuse it.
-    const doubled = countHeader(req.rawHeaders, "authorization") > 1;
-    const who = authenticate(ctx.db, asString(req.headers.authorization));
-    if (doubled || !who.ok) {
-      await refuse("UNAUTHORIZED", { "www-authenticate": "Bearer" });
-      return;
-    }
-
     trace.stage = STAGES.route;
     const route = matchRoute(req.method ?? "", req.url ?? "");
+    // Pairing is the one route that needs no token: the one-time code in its body is the proof.
+    const isPairing = route.kind === "match" && route.route === "pair";
+
+    if (!isPairing) {
+      trace.stage = STAGES.auth;
+      // Node keeps only the first of two Authorization headers, while other software may keep the
+      // last, so a request with two could mean different things to different programs: refuse it.
+      const doubled = countHeader(req.rawHeaders, "authorization") > 1;
+      const who = authenticate(ctx.db, asString(req.headers.authorization));
+      if (doubled || !who.ok) {
+        await refuse("UNAUTHORIZED", { "www-authenticate": "Bearer" });
+        return;
+      }
+      trace.stage = STAGES.route;
+    }
     if (route.kind === "not-found") {
       await refuse("NOT_FOUND");
       return;
@@ -134,10 +142,12 @@ async function handle(
 
     trace.stage = STAGES.validate;
     const id = route.id ?? "";
-    const idCheck = validateId(id);
-    if (!idCheck.ok) {
-      await refuse(idCheck.error);
-      return;
+    if (route.route !== "pair") {
+      const idCheck = validateId(id);
+      if (!idCheck.ok) {
+        await refuse(idCheck.error);
+        return;
+      }
     }
 
     trace.stage = STAGES.body;
@@ -157,11 +167,13 @@ async function handle(
 
     const headers = req.headers as Record<string, string | undefined>;
     const handled: Handled =
-      route.route === "photo"
-        ? await putPhotoHandler(ctx, trace, id, headers, body.bytes)
-        : route.route === "place"
-          ? putPlaceHandler(ctx, trace, id, requestId, headers, body.bytes)
-          : putRecordHandler(ctx, trace, id, requestId, headers, body.bytes);
+      route.route === "pair"
+        ? pairHandler(ctx, trace, requestId, headers, body.bytes)
+        : route.route === "photo"
+          ? await putPhotoHandler(ctx, trace, id, headers, body.bytes)
+          : route.route === "place"
+            ? putPlaceHandler(ctx, trace, id, requestId, headers, body.bytes)
+            : putRecordHandler(ctx, trace, id, requestId, headers, body.bytes);
     if (isFailure(handled)) {
       trace.stage = handled.stage;
       done(errorReply(handled.fail, requestId), { code: handled.fail });
@@ -197,6 +209,12 @@ export function createAppServer(deps: AppDeps): Server {
     log: deps.log,
     now: deps.now,
     lock: createKeyedLock(),
+    randomBytes: deps.randomBytes,
+    pairThrottle: createFailureThrottle({
+      limit: config.pairing.failLimit,
+      windowMs: config.pairing.failWindowMs,
+      now: deps.now,
+    }),
   };
   return createServer(
     {

@@ -263,3 +263,37 @@ export function photoMetaFromHeaders(
     createdAt: digits(lower[h.createdAt]),
   };
 }
+
+/** What a phone sends to `POST /pair`: the one-time code, and a name for itself. */
+export type PairRequest = { code: string; name: string };
+
+/**
+ * Checks the body of `POST /pair`. A code of the wrong shape is refused as `INVALID_CODE` without
+ * looking anything up, so nonsense never reaches the database.
+ */
+export function validatePairRequest(
+  input: unknown,
+  rules: SyncRules = sharedConfig.sync,
+  nameRules = sharedConfig.limits,
+): Checked<PairRequest> {
+  if (!isBody(input) || typeof input.code !== "string") {
+    return fail("INVALID_BODY");
+  }
+  if (!rules.pairing.codePattern.test(input.code)) {
+    return fail("INVALID_CODE");
+  }
+  if (input.name === undefined) {
+    return {
+      ok: true,
+      value: { code: input.code, name: rules.pairing.defaultName },
+    };
+  }
+  if (typeof input.name !== "string") {
+    return fail("INVALID_BODY");
+  }
+  const name = normalizeName(input.name, nameRules);
+  if (!name.ok) {
+    return fail(name.error === "EMPTY" ? "NAME_EMPTY" : "NAME_TOO_LONG");
+  }
+  return { ok: true, value: { code: input.code, name: name.value } };
+}

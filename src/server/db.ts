@@ -28,9 +28,6 @@ export class DbError extends Error {
   }
 }
 
-/** Raise this when the tables change; a database from a higher number is refused, not guessed at. */
-export const DB_VERSION = 1;
-
 const SCHEMA_V1 = `
 create table photos (
   id text primary key,
@@ -74,6 +71,24 @@ create table devices (
 );
 `;
 
+/** Version 2: one-time codes that pair a new phone. Only a hash of each code is kept. */
+const SCHEMA_V2 = `
+create table pairing_codes (
+  id integer primary key autoincrement,
+  code_hash text not null unique,
+  created_at integer not null,
+  expires_at integer not null,
+  used_at integer
+);
+`;
+
+/**
+ * One step per version: step N takes a database from version N to N + 1. Add a step at the end
+ * when the tables change. A database from a higher version is refused, not guessed at.
+ */
+const MIGRATIONS: readonly string[] = [SCHEMA_V1, SCHEMA_V2];
+export const DB_VERSION = MIGRATIONS.length;
+
 function readVersion(raw: DatabaseSync): number {
   const row = raw.prepare("pragma user_version").get();
   return Number(row?.user_version ?? 0);
@@ -90,7 +105,9 @@ function prepare(raw: DatabaseSync): void {
   if (version < DB_VERSION) {
     raw.exec("begin");
     try {
-      raw.exec(SCHEMA_V1);
+      for (const step of MIGRATIONS.slice(version)) {
+        raw.exec(step);
+      }
       raw.exec(`pragma user_version = ${DB_VERSION}`);
       raw.exec("commit");
     } catch (error) {

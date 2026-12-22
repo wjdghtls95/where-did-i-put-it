@@ -1,4 +1,4 @@
-import { randomUUID } from "node:crypto";
+import { randomBytes, randomUUID } from "node:crypto";
 import { mkdirSync } from "node:fs";
 import { join } from "node:path";
 import type { Result } from "../shared/domain/records";
@@ -45,6 +45,7 @@ export async function startServer(
     log,
     now: Date.now,
     newRequestId: randomUUID,
+    randomBytes: (n) => new Uint8Array(randomBytes(n)),
   });
 
   try {

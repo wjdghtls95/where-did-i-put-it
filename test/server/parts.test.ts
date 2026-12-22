@@ -134,6 +134,23 @@ describe("matchRoute", () => {
     }
   });
 
+  test("pairing is a POST to /pair, and other methods are told so", () => {
+    expect(matchRoute("POST", "/pair")).toEqual({
+      kind: "match",
+      route: "pair",
+    });
+    expect(matchRoute("GET", "/pair")).toEqual({
+      kind: "method",
+      allow: ["POST"],
+    });
+    expect(matchRoute("PUT", "/pair")).toEqual({
+      kind: "method",
+      allow: ["POST"],
+    });
+    expect(matchRoute("POST", "/pair/")).toEqual({ kind: "not-found" });
+    expect(matchRoute("POST", "/pair/x")).toEqual({ kind: "not-found" });
+  });
+
   test("a path that names something on every object is not a route", () => {
     for (const word of [
       "constructor",

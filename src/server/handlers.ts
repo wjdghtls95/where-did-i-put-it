@@ -3,6 +3,7 @@ import {
   ignoredFields,
   looksLikeJpeg,
   photoMetaFromHeaders,
+  validatePairRequest,
   validatePhotoMeta,
   validatePlacePayload,
   validateRecordPayload,
@@ -13,6 +14,7 @@ import type { ErrorCode } from "./errors";
 import { sha256Hex } from "./hash";
 import type { KeyedLock } from "./lock";
 import { type Logger, STAGES, type Stage } from "./logger";
+import { type createFailureThrottle, redeemPairingCode } from "./pairing";
 import type { PhotoFiles } from "./photoFiles";
 import type { Reply } from "./respond";
 import {
@@ -37,6 +39,8 @@ export type Ctx = {
   log: Logger;
   now: () => number;
   lock: KeyedLock;
+  randomBytes: (n: number) => Uint8Array;
+  pairThrottle: ReturnType<typeof createFailureThrottle>;
 };
 
 /** Which step a request is in, so an exception can be placed. The app reads it in its catch. */
@@ -193,4 +197,55 @@ export function putRecordHandler(
   trace.stage = STAGES.store;
   const saved = putRecord(ctx.db, record.value);
   return saved.ok ? replyFor(saved.value) : fail(saved.error, STAGES.store);
+}
+
+/**
+ * Pairs a new phone: trades a one-time code for a token. A wrong code, whatever is wrong with it,
+ * gets the same answer and counts as a failure, so guessing gets slower and learns nothing.
+ * Neither the code nor the token is ever logged.
+ */
+export function pairHandler(
+  ctx: Ctx,
+  trace: Trace,
+  requestId: string,
+  headers: Headers,
+  bytes: Uint8Array,
+): Handled {
+  const body = decodeJson(trace, headers, bytes);
+  if (isFailure(body)) {
+    return body;
+  }
+  trace.stage = STAGES.auth;
+  if (ctx.pairThrottle.blocked()) {
+    ctx.log.info("pair-failed", { requestId, code: "RATE_LIMITED" });
+    return fail("RATE_LIMITED", STAGES.auth);
+  }
+  const request = validatePairRequest(body.value);
+  if (!request.ok) {
+    if (request.error === "INVALID_CODE") {
+      ctx.pairThrottle.fail();
+    }
+    ctx.log.info("pair-failed", { requestId, code: request.error });
+    return fail(request.error, STAGES.validate);
+  }
+  const redeemed = redeemPairingCode(
+    ctx.db,
+    request.value.code,
+    request.value.name,
+    { randomBytes: ctx.randomBytes, now: ctx.now },
+  );
+  if (!redeemed.ok) {
+    ctx.pairThrottle.fail();
+    ctx.log.info("pair-failed", { requestId, code: redeemed.error });
+    return fail(redeemed.error, STAGES.auth);
+  }
+  ctx.log.info("paired", { requestId, id: redeemed.value.deviceId });
+  return {
+    status: CREATED,
+    body: {
+      token: redeemed.value.token,
+      deviceId: redeemed.value.deviceId,
+      apiVersion: sync.apiVersion,
+    },
+  };
 }

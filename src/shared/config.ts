@@ -30,6 +30,8 @@ export type SharedConfig = {
     sha256Length: number;
     /** The HTTP statuses the contract uses for errors. */
     statuses: readonly number[];
+    /** Pairing a new phone with a one-time code. */
+    pairing: { codePattern: RegExp; defaultName: string };
     /** The statuses the phone tells apart when it reads an answer. */
     http: {
       ok: number;
@@ -62,7 +64,8 @@ export const sharedConfig = {
     maxPhotoBytes: 5 * 1024 * 1024,
     sha256Pattern: /^[0-9a-f]{64}$/,
     sha256Length: 64,
-    statuses: [400, 401, 409, 413],
+    statuses: [400, 401, 409, 413, 429],
+    pairing: { codePattern: /^[0-9a-f]{32}$/, defaultName: "phone" },
     http: {
       ok: 200,
       created: 201,
