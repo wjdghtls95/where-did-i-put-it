@@ -12,6 +12,7 @@ import { setupAddForm } from "./addForm";
 import { el } from "./dom";
 import { setupLightbox } from "./lightbox";
 import { storageMessage } from "./messages";
+import { pickPlacePhoto } from "./pickPlacePhoto";
 import { createResults } from "./results";
 import { setupSearch } from "./search";
 import { setupSyncPanel } from "./syncPanel";
@@ -47,9 +48,18 @@ async function start(): Promise<void> {
   panel.onSendNow(() => void auto.ask());
 
   const lightbox = setupLightbox();
+  let refreshResults: () => Promise<void> = async () => undefined;
   const search = setupSearch(
-    createResults(app, repo, (photo) => lightbox.open(photo)),
+    createResults(app, repo, {
+      openPhoto: (photo) => lightbox.open(photo),
+      addPlacePhoto: (placeId) =>
+        pickPlacePhoto(app, placeId, async () => {
+          await refreshResults();
+          void auto.ask();
+        }),
+    }),
   );
+  refreshResults = search.refresh;
   const form = setupAddForm(app, repo, async () => {
     await search.refresh();
     void auto.ask();

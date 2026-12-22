@@ -35,12 +35,11 @@ describe("addRecord", () => {
     expect(await repo.listPhotos()).toEqual([]);
   });
 
-  test("a new place needs a photo, and without one nothing is saved", async () => {
+  test("a new place does not need a photo: it is saved without one", async () => {
     const { app, repo } = setup();
     const result = await app.addRecord({ name: "볼펜", placeName: "서랍 2번" });
-    expect(result).toEqual({ ok: false, error: "PLACE_PHOTO_REQUIRED" });
-    expect(await repo.listRecords()).toEqual([]);
-    expect(await repo.listPlaces()).toEqual([]);
+    expect(result.ok).toBe(true);
+    expect((await repo.listPlaces()).length).toBe(1);
     expect(await repo.listPhotos()).toEqual([]);
   });
 

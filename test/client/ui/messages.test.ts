@@ -17,5 +17,7 @@ describe("texts that mention something typed by the user", () => {
   test("the hint to add a photo shows only for a place that is not saved yet", () => {
     expect(placeNeedsPhotoHint(true).length).toBeGreaterThan(0);
     expect(placeNeedsPhotoHint(false)).toBe("");
+    // The photo is welcome but not required, and the hint must say so.
+    expect(placeNeedsPhotoHint(true)).toContain("없어도");
   });
 });

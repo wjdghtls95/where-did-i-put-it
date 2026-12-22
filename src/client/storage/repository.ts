@@ -3,7 +3,8 @@ import type { Place } from "../../shared/domain/places";
 import type { ItemRecord } from "../../shared/domain/records";
 import type { OutboxChange, OutboxEntry } from "./outbox";
 
-export type Batch = { place?: Place; record: ItemRecord; photos?: Photo[] };
+/** What to save together. Any part may be left out, for example a place and its new photo alone. */
+export type Batch = { place?: Place; record?: ItemRecord; photos?: Photo[] };
 
 export interface Repository {
   /** Identifies the stored data, so the same data can be opened again. */
@@ -19,7 +20,7 @@ export interface Repository {
   listPlaces(): Promise<Place[]>;
   listPhotos(): Promise<Photo[]>;
   /**
-   * Saves a record, and the place and photos it needs, all or nothing. Each saved item is queued
+   * Saves a record, a place and photos (any of them), all or nothing. Each saved item is queued
    * to be sent in the same step, so nothing can be saved without also being queued.
    */
   saveBatch(batch: Batch): Promise<void>;

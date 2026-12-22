@@ -18,22 +18,25 @@ import {
 } from "../../shared/domain/records";
 import type { Repository } from "../storage/repository";
 
-export type AddRecordError =
-  | CreateRecordError
-  | "PLACE_NAME_TOO_LONG"
-  | "PLACE_PHOTO_REQUIRED";
+export type AddRecordError = CreateRecordError | "PLACE_NAME_TOO_LONG";
+export type SetPlacePhotoError = "PLACE_NOT_FOUND";
 export type Found = { record: ItemRecord; place: Place | undefined };
 
 export type AddRecordInput = {
   name: string;
   placeName: string;
-  /** Required when the place is new. Ignored when the place already exists. */
+  /** Used when the place is new, and ignored when it already exists. A place may have none. */
   placePhoto?: PhotoInput;
   itemPhoto?: PhotoInput;
 };
 
 export type App = {
   addRecord(input: AddRecordInput): Promise<Result<ItemRecord, AddRecordError>>;
+  /** Gives a place a photo, or a new one in place of the old. The place is changed and queued to be sent. */
+  setPlacePhoto(
+    placeId: string,
+    photo: PhotoInput,
+  ): Promise<Result<Place, SetPlacePhotoError>>;
   /** True when a place with this name (ignoring case and spacing) is already saved. */
   placeExists(name: string): Promise<boolean>;
   search(query: string): Promise<Found[]>;
@@ -82,9 +85,6 @@ export function createApp(
       const existing = (await repo.listPlaces()).find(
         (p) => isLive(p) && samePlaceName(p.name, placeName.value),
       );
-      if (!existing && !input.placePhoto) {
-        return { ok: false, error: "PLACE_PHOTO_REQUIRED" };
-      }
 
       const photos: Photo[] = [];
       let newPlace: Place | undefined;
@@ -93,9 +93,12 @@ export function createApp(
         if (!created.ok) {
           return { ok: false, error: created.error };
         }
-        const placePhoto = toPhoto(input.placePhoto as PhotoInput);
-        photos.push(placePhoto);
-        newPlace = { ...created.value, photoId: placePhoto.id };
+        newPlace = created.value;
+        if (input.placePhoto) {
+          const placePhoto = toPhoto(input.placePhoto);
+          photos.push(placePhoto);
+          newPlace = { ...created.value, photoId: placePhoto.id };
+        }
       }
       const place = existing ?? (newPlace as Place);
 
@@ -124,6 +127,22 @@ export function createApp(
         photos,
       });
       return record;
+    },
+
+    async setPlacePhoto(placeId, input) {
+      const place = await repo.getPlace(placeId);
+      if (!place || !isLive(place)) {
+        return { ok: false, error: "PLACE_NOT_FOUND" };
+      }
+      const photo = toPhoto(input);
+      // The update time must go up, or a server that already has this place would call it old news.
+      const updated: Place = {
+        ...place,
+        photoId: photo.id,
+        updatedAt: Math.max(deps.now(), place.updatedAt + 1),
+      };
+      await repo.saveBatch({ place: updated, photos: [photo] });
+      return { ok: true, value: updated };
     },
 
     async placeExists(name) {

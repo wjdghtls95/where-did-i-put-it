@@ -215,8 +215,10 @@ export async function createIndexedDbRepository(
           tx.objectStore(PLACES).put(place);
           outbox.put(newOutboxEntry("place", place.id, place.updatedAt));
         }
-        tx.objectStore(RECORDS).put(record);
-        outbox.put(newOutboxEntry("record", record.id, record.updatedAt));
+        if (record) {
+          tx.objectStore(RECORDS).put(record);
+          outbox.put(newOutboxEntry("record", record.id, record.updatedAt));
+        }
       } catch (err) {
         // A put can throw at once (for example an item without an id). Without this abort,
         // the items written before it would still be committed.

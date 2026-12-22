@@ -334,8 +334,14 @@ li .place {
   height: 92px;
   border-radius: var(--radius-small);
   background: var(--tile);
-  color: var(--muted);
-  font-size: 0.8rem;
+  color: var(--accent);
+  font-size: 2rem;
+  font-weight: 700;
+}
+
+li .add-photo {
+  justify-self: start;
+  margin-top: 6px;
 }
 
 /* ---------- 넣기 ---------- */

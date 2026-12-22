@@ -35,10 +35,7 @@ export function setupAddForm(
   let needsPlacePhoto = false;
 
   function updateSaveButton(): void {
-    saveButton.disabled = !canSave(nameInput.value, placeInput.value, {
-      needsPlacePhoto,
-      hasPlacePhoto: placeField.value() !== undefined,
-    });
+    saveButton.disabled = !canSave(nameInput.value, placeInput.value);
   }
 
   const placeField = setupPhotoField("place-photo", updateSaveButton);

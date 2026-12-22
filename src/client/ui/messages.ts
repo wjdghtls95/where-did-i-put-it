@@ -28,6 +28,7 @@ export const texts = {
   noPlaceFound: "찾는 장소가 없어요",
   placeIsEmpty: "아직 넣은 물건이 없어요",
   photoMissing: "사진 없음",
+  addPhoto: "사진 추가",
   placeMissing: "장소 없음",
   searchItem: "물건 이름으로 찾기",
   searchPlace: "장소 이름으로 찾기",
@@ -44,7 +45,9 @@ export function photoAlt(label: string): string {
 
 /** Asks for a photo, only for a place that is not saved yet. */
 export function placeNeedsPhotoHint(needsPhoto: boolean): string {
-  return needsPhoto ? "처음 쓰는 장소예요. 장소 사진을 넣어 주세요." : "";
+  return needsPhoto
+    ? "처음 쓰는 장소예요. 사진을 넣으면 나중에 찾기 쉬워요. 없어도 돼요."
+    : "";
 }
 
 export function errorMessage(
@@ -56,7 +59,6 @@ export function errorMessage(
     TOO_LONG: `물건 이름은 ${rules.nameMaxLength}자까지 적을 수 있어요.`,
     PLACE_REQUIRED: "둔 장소를 적어 주세요.",
     PLACE_NAME_TOO_LONG: `장소 이름은 ${rules.nameMaxLength}자까지 적을 수 있어요.`,
-    PLACE_PHOTO_REQUIRED: "새 장소는 사진이 필요해요. 장소 사진을 넣어 주세요.",
   };
   return messages[error];
 }

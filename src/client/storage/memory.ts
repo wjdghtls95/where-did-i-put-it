@@ -54,7 +54,11 @@ export function createMemoryRepository(): Repository {
     },
     async saveBatch({ place, record, photos: batchPhotos = [] }) {
       // Check everything first, so a bad item leaves nothing half saved (like a transaction would).
-      const all = [record, ...(place ? [place] : []), ...batchPhotos];
+      const all = [
+        ...(record ? [record] : []),
+        ...(place ? [place] : []),
+        ...batchPhotos,
+      ];
       if (!all.every(hasId)) {
         throw new Error("every saved item needs an id");
       }
@@ -66,8 +70,10 @@ export function createMemoryRepository(): Repository {
         places.set(place.id, structuredClone(place));
         queue(newOutboxEntry("place", place.id, place.updatedAt));
       }
-      records.set(record.id, structuredClone(record));
-      queue(newOutboxEntry("record", record.id, record.updatedAt));
+      if (record) {
+        records.set(record.id, structuredClone(record));
+        queue(newOutboxEntry("record", record.id, record.updatedAt));
+      }
     },
     async listOutbox() {
       return structuredClone([...outbox.values()]);

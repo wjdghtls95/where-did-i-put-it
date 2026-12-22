@@ -22,29 +22,15 @@ const distinctAndNonEmpty = (messages: string[]) => {
   expect(new Set(messages).size).toBe(messages.length);
 };
 
-describe("canSave with photos", () => {
-  test("a new place needs a photo before saving", () => {
-    expect(
-      canSave("볼펜", "서랍", { needsPlacePhoto: true, hasPlacePhoto: false }),
-    ).toBe(false);
-    expect(
-      canSave("볼펜", "서랍", { needsPlacePhoto: true, hasPlacePhoto: true }),
-    ).toBe(true);
+describe("canSave", () => {
+  test("a name and a place are enough: photos are never required", () => {
+    expect(canSave("볼펜", "서랍")).toBe(true);
   });
 
-  test("a known place does not need a photo", () => {
-    expect(
-      canSave("볼펜", "서랍", { needsPlacePhoto: false, hasPlacePhoto: false }),
-    ).toBe(true);
-  });
-
-  test("the photo never replaces a missing name or place", () => {
-    expect(
-      canSave("", "서랍", { needsPlacePhoto: true, hasPlacePhoto: true }),
-    ).toBe(false);
-    expect(
-      canSave("볼펜", " ", { needsPlacePhoto: true, hasPlacePhoto: true }),
-    ).toBe(false);
+  test("a missing name or place still stops it, and spaces do not count", () => {
+    expect(canSave("", "서랍")).toBe(false);
+    expect(canSave("볼펜", " ")).toBe(false);
+    expect(canSave("  ", "  ")).toBe(false);
   });
 });
 
