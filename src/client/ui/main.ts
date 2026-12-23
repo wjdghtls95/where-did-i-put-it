@@ -91,7 +91,6 @@ async function start(): Promise<void> {
   // Asks for a backup file when items are saved and none is recent (the install hint comes first).
   const backupReminder = setupBackupReminder({
     repo,
-    syncStatus: () => syncer.status(),
     goToSettings: () => tabs.select("settings"),
     now: () => Date.now(),
   });

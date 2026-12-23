@@ -1,6 +1,5 @@
 import { clientConfig } from "../config";
 import type { Repository } from "../storage/repository";
-import type { SyncStatus } from "../sync/status";
 
 /** Whether to remind, and why. `never` has no backup at all; `old` has one that is `days` old. */
 export type BackupState =
@@ -14,8 +13,6 @@ export type BackupStateInput = {
   lastBackupAt: number | undefined;
   now: number;
   staleAfterMs: number;
-  /** True when everything is already on the person's own computer. */
-  copiedToServer: boolean;
 };
 
 const MS_PER_DAY = 24 * 60 * 60 * 1000;
@@ -26,12 +23,14 @@ export function daysSince(then: number, now: number): number {
 }
 
 /**
- * Whether the person should be reminded to make a backup file. Nothing to lose, or a copy on their
- * own computer, means no reminder. A backup time in the future (a clock that was wrong) cannot be
- * trusted, so it counts as no backup, which errs on the side of reminding.
+ * Whether the person should be reminded to make a backup file. Nothing saved means nothing to lose.
+ * A copy on the person's own computer does not count: the app cannot yet load records back from it,
+ * so a backup file is the only way to bring them back, and a paired phone is asked like any other.
+ * A backup time in the future (a clock that was wrong) cannot be trusted, so it counts as no
+ * backup, which errs on the side of reminding.
  */
 export function backupState(input: BackupStateInput): BackupState {
-  if (!input.hasRecords || input.copiedToServer) {
+  if (!input.hasRecords) {
     return { kind: "none" };
   }
 
@@ -44,16 +43,6 @@ export function backupState(input: BackupStateInput): BackupState {
   return now - lastBackupAt >= input.staleAfterMs
     ? { kind: "old", days: daysSince(lastBackupAt, now) }
     : { kind: "none" };
-}
-
-/** True when the sender is paired and has nothing left to send or to be refused. */
-export function isCopiedToServer(status: SyncStatus): boolean {
-  return (
-    status.configured &&
-    status.state !== "needs-pairing" &&
-    status.pending === 0 &&
-    status.blocked === 0
-  );
 }
 
 /** When the last backup was made, or nothing if never. */

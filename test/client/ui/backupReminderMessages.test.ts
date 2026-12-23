@@ -40,6 +40,27 @@ describe("backupReminderTexts", () => {
     );
   });
 
+  test("neither says the records are only on this phone, because a phone paired with a computer also has them there", () => {
+    for (const state of [
+      { kind: "never" } as const,
+      { kind: "old", days: 9 } as const,
+    ]) {
+      expect(backupReminderTexts(state).body).not.toContain("이 폰에만");
+    }
+  });
+
+  test("both say that a backup file is what the app can restore from", () => {
+    for (const state of [
+      { kind: "never" } as const,
+      { kind: "old", days: 9 } as const,
+    ]) {
+      const { body } = backupReminderTexts(state);
+
+      expect(body).toContain("백업 파일");
+      expect(body).toContain("되살");
+    }
+  });
+
   test("both explain why, and both offer the same way to go and do it", () => {
     for (const state of [
       { kind: "never" } as const,
