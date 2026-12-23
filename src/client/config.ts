@@ -49,6 +49,11 @@ export type ClientConfig = {
     /** The name of that macOS version, shown to a person whose Safari lacks the menu entry. */
     dockMinMacOs: string;
   };
+  /** The card that says what the app is, shown the first time. */
+  intro: {
+    /** The key under which the time the card was seen is kept. */
+    seenKey: string;
+  };
   /** Passing the app on to a friend. */
   share: {
     /** The words that go with the link must fit in a chat bubble: at most this many characters. */
@@ -136,6 +141,7 @@ export const clientConfig = {
     dockMinSafariVersion: 17,
     dockMinMacOs: "Sonoma 14",
   },
+  intro: { seenKey: "introSeenAt" },
   share: {
     maxTextLength: 120,
     unshareableHostSuffixes: [".ts.net", ".local", ".internal", ".lan"],

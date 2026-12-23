@@ -24,6 +24,7 @@ import { setupBackupReminder } from "./backupReminder";
 import { setupConnectionPanel } from "./connectionPanel";
 import { el } from "./dom";
 import { setupInstallHint } from "./installHint";
+import { setupIntro } from "./intro";
 import { setupLightbox } from "./lightbox";
 import { storageMessage } from "./messages";
 import { pickPlacePhoto } from "./pickPlacePhoto";
@@ -98,6 +99,9 @@ async function start(): Promise<void> {
 
   setupShareApp();
 
+  // Says what the app is to someone who has saved nothing yet (gone after the first item).
+  const intro = setupIntro(repo, () => Date.now());
+
   const lightbox = setupLightbox();
   let refreshResults: () => Promise<void> = async () => undefined;
   const search = setupSearch(
@@ -114,6 +118,7 @@ async function start(): Promise<void> {
   const form = setupAddForm(app, repo, async () => {
     await search.refresh();
     // The first saved item changes what the install hint must say, and may call for a backup.
+    await intro.refresh();
     await installHint.refresh();
     await backupReminder.refresh();
     void auto.ask();
@@ -124,6 +129,7 @@ async function start(): Promise<void> {
     async () => {
       await search.refresh();
       await form.start();
+      await intro.refresh();
       await installHint.refresh();
       await backupReminder.refresh();
       void auto.ask();
@@ -170,6 +176,7 @@ async function start(): Promise<void> {
     form.start(),
     auto.start(),
     backupReminder.refresh(),
+    intro.refresh(),
   ]);
 }
 
