@@ -13,11 +13,14 @@ import {
   type ImageError,
   megabytes,
 } from "../../shared/domain/photos";
+import type { ImportSummary } from "../app/backupRestore";
 import type { CameraError } from "../app/camera";
 import type { PersistenceResult } from "../app/persistence";
 import type { AddRecordError } from "../app/usecases";
 import type { StorageErrorKind } from "../storage/errors";
 import type { SyncStatus } from "../sync/status";
+import type { ImportError } from "./backupFile";
+import type { DeliveryResult } from "./shareBackup";
 
 /** Fixed texts used by the screen logic. */
 export const texts = {
@@ -32,6 +35,9 @@ export const texts = {
   placeMissing: "장소 없음",
   searchItem: "물건 이름으로 찾기",
   searchPlace: "장소 이름으로 찾기",
+  backupMaking: "백업을 만드는 중…",
+  backupLoading: "백업을 가져오는 중…",
+  backupShareTitle: "어디뒀지 백업",
 } as const;
 
 export function savedMessage(itemName: string): string {
@@ -162,4 +168,59 @@ export function syncStatusMessage(
       ? ""
       : ` · 전송 ${(status.lastLatencyMs / MS_PER_SECOND).toFixed(1)}초`;
   return `${main}${refused}${travel}`;
+}
+
+/** Why a backup file could not be brought back, in words that say what to do. */
+export function backupErrorMessage(error: ImportError): string {
+  switch (error.code) {
+    case "BACKUP_NOT_JSON":
+      return "백업 파일이 아니에요. 이 앱에서 만든 백업 파일을 골라 주세요.";
+    case "BACKUP_NOT_OURS":
+      return "이 앱의 백업 파일이 아니에요.";
+    case "BACKUP_TOO_NEW":
+      return "더 새로운 버전의 앱에서 만든 파일이에요. 앱을 새로 고친 뒤 다시 해 주세요.";
+    case "BACKUP_INVALID":
+      return error.where === undefined
+        ? "백업 파일이 망가졌어요. 아무것도 가져오지 않았어요."
+        : `백업 파일의 ${error.where} 부분이 올바르지 않아요. 아무것도 가져오지 않았어요.`;
+    case "FILE_TOO_BIG":
+      return "파일이 너무 커요. 사진을 빼고 만든 백업을 써 보세요.";
+    case "READ_FAILED":
+      return "파일을 읽지 못했어요. 다시 골라 주세요.";
+  }
+}
+
+/** What an import did: how many of each kind were written, and how many records had no place. */
+export function importSummaryMessage(summary: ImportSummary): string {
+  const written = [
+    summary.places > 0 && `장소 ${summary.places}`,
+    summary.records > 0 && `물건 ${summary.records}`,
+    summary.photos > 0 && `사진 ${summary.photos}`,
+  ].filter(Boolean);
+
+  const skipped =
+    summary.skippedRecords > 0
+      ? `장소를 찾지 못해 건너뛴 물건 ${summary.skippedRecords}개`
+      : "";
+
+  if (written.length === 0 && skipped === "") {
+    return "새로 가져올 것이 없어요. 이미 모두 있어요.";
+  }
+
+  return [
+    written.length > 0 ? `가져왔어요: ${written.join(" · ")}` : "",
+    skipped,
+  ]
+    .filter(Boolean)
+    .join(" · ");
+}
+
+const DELIVERED_MESSAGES: Record<DeliveryResult, string> = {
+  shared: "백업을 보냈어요.",
+  downloaded: "백업 파일을 내려받았어요. 파일 앱에서 확인해 보세요.",
+  cancelled: "백업 보내기를 취소했어요.",
+};
+
+export function deliveredMessage(result: DeliveryResult): string {
+  return DELIVERED_MESSAGES[result];
 }

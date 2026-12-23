@@ -134,6 +134,19 @@ button:focus-visible {
   outline-offset: 2px;
 }
 
+/* A tick box with its words beside it, not stacked and stretched like a text field. */
+label.check {
+  display: flex;
+  align-items: center;
+  gap: var(--gap);
+  font-weight: 400;
+}
+
+label.check input {
+  width: auto;
+  height: auto;
+}
+
 button:active {
   opacity: 0.85;
 }

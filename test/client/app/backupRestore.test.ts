@@ -81,6 +81,36 @@ describe("exportBackup", () => {
     expect(file.places[0]?.photoId).toBeUndefined();
   });
 
+  test("does not read the stored photos at all when they are left out", async () => {
+    const repo = createMemoryRepository();
+    let photoReads = 0;
+    const listPhotos = repo.listPhotos.bind(repo);
+    repo.listPhotos = async () => {
+      photoReads += 1;
+
+      return listPhotos();
+    };
+
+    await exportBackup(repo, { includePhotos: false, now: 2000 });
+
+    expect(photoReads).toBe(0);
+  });
+
+  test("reads the stored photos when they are included", async () => {
+    const repo = createMemoryRepository();
+    let photoReads = 0;
+    const listPhotos = repo.listPhotos.bind(repo);
+    repo.listPhotos = async () => {
+      photoReads += 1;
+
+      return listPhotos();
+    };
+
+    await exportBackup(repo, { includePhotos: true, now: 2000 });
+
+    expect(photoReads).toBe(1);
+  });
+
   test("an empty store gives an empty but valid file", async () => {
     const repo = createMemoryRepository();
 
