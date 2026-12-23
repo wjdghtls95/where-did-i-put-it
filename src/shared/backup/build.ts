@@ -19,7 +19,7 @@ const byId = <T extends { id: string }>(a: T, b: T) =>
   a.id < b.id ? -1 : a.id > b.id ? 1 : 0;
 
 /** A place or record without its photo link. */
-function withoutPhotoLink<T extends object>(item: T, key: string): T {
+export function withoutPhotoLink<T extends object>(item: T, key: string): T {
   const { [key]: _removed, ...rest } = item as Record<string, unknown>;
 
   return rest as T;
