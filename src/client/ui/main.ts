@@ -8,7 +8,7 @@ import { toStorageError } from "../storage/errors";
 import { createIndexedDbRepository } from "../storage/indexeddb";
 import type { Repository } from "../storage/repository";
 import { browserFetch } from "../sync/browserFetch";
-import { restoreConnection } from "../sync/connect";
+import { restoreConnectionSafely } from "../sync/connect";
 import type { Connection } from "../sync/connection";
 import { createHttpSink } from "../sync/httpSink";
 import { takeLinkFromAddress, watchForPairingLinks } from "../sync/pairingLink";
@@ -59,7 +59,8 @@ async function start(): Promise<void> {
       fetch: browserFetch,
       sha256: (bytes) => sha256Hex(bytes, crypto.subtle),
     });
-  await restoreConnection(repo, sink, makeSink);
+  // Sending is an extra: if getting ready for it fails, the app still opens (settings says so).
+  const restored = await restoreConnectionSafely(repo, sink, makeSink);
 
   const syncer = createSyncer({
     repo,
@@ -102,6 +103,7 @@ async function start(): Promise<void> {
     fetch: browserFetch,
     makeSink,
     deviceName: sharedConfig.sync.pairing.defaultName,
+    sendingNotReady: restored === "failed",
     idle: () => syncer.idle(),
     onChanged: () => {
       void panel.refresh();

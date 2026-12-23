@@ -280,12 +280,18 @@ export function connectConfirmMessage(server: string): string {
 /** Which computer the phone is paired with. Only the host name is shown, never the token. */
 export function connectionStatusMessage(
   connection: Connection | undefined,
+  sendingNotReady = false,
 ): string {
   if (connection === undefined) {
     return "연결 안 됨. 컴퓨터에서 만든 링크를 붙여 넣으면 연결돼요.";
   }
 
-  return `연결됨: ${new URL(connection.server).hostname}`;
+  const connected = `연결됨: ${new URL(connection.server).hostname}`;
+
+  // The pairing is intact, but the app could not get ready to send at start (often a full phone).
+  return sendingNotReady
+    ? `${connected}. 보내기를 준비하지 못했어요. 저장 공간을 확인하고 앱을 다시 열어 주세요.`
+    : connected;
 }
 
 const DELIVERED_MESSAGES: Record<DeliveryResult, string> = {

@@ -22,6 +22,8 @@ export type ConnectionPanelDeps = {
   fetch: typeof globalThis.fetch;
   makeSink: (connection: Connection) => RemoteSink;
   deviceName: string;
+  /** True when getting ready to send failed at the start; settings then says so. */
+  sendingNotReady: boolean;
   /** Resolves when no send is going on. */
   idle: () => Promise<void>;
   /** Runs after the phone was paired or disconnected, so the sending status and the queue follow. */
@@ -46,6 +48,9 @@ export function setupConnectionPanel(deps: ConnectionPanelDeps): {
   const message = el<HTMLParagraphElement>("pair-message");
   const preview = el<HTMLParagraphElement>("pair-preview");
 
+  // True only until the phone is paired or disconnected: after either, sending was set up afresh.
+  let notReady = deps.sendingNotReady;
+
   /** Names the computer the link in the field points at, so it can be read before connecting. */
   function showPreview(): void {
     const text = field.value.trim();
@@ -60,7 +65,7 @@ export function setupConnectionPanel(deps: ConnectionPanelDeps): {
   async function refresh(): Promise<void> {
     const connection = await loadConnection(deps.repo);
 
-    status.textContent = connectionStatusMessage(connection);
+    status.textContent = connectionStatusMessage(connection, notReady);
     disconnectButton.hidden = connection === undefined;
   }
 
@@ -81,6 +86,7 @@ export function setupConnectionPanel(deps: ConnectionPanelDeps): {
       if (result.ok) {
         // The link is one-time: leaving it in the field would only invite a second, failing try.
         field.value = "";
+        notReady = false;
         showPreview();
         message.textContent = texts.paired;
         await refresh();
@@ -102,6 +108,7 @@ export function setupConnectionPanel(deps: ConnectionPanelDeps): {
 
     try {
       await disconnect(deps.repo, deps.sink);
+      notReady = false;
       message.textContent = texts.disconnected;
       await refresh();
       deps.onChanged();

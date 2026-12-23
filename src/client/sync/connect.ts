@@ -34,7 +34,12 @@ export type ConnectDeps = {
 async function queueForServer(repo: Repository, server: string): Promise<void> {
   const last = await repo.getMeta(clientConfig.sync.lastServerKey);
 
-  if (typeof last === "string" && last !== server) {
+  // The usual start of a paired phone: nothing to do, and so nothing written.
+  if (last === server) {
+    return;
+  }
+
+  if (typeof last === "string") {
     await queueEverything(repo);
   }
 
@@ -103,6 +108,30 @@ export async function disconnect(
 ): Promise<void> {
   await clearConnection(repo);
   sink.use(unconfiguredSink);
+}
+
+/** How the start of sending went: paired and sending, never paired, or could not be prepared. */
+export type RestoreResult = "connected" | "none" | "failed";
+
+/**
+ * `restoreConnection` for the start of the app: it never throws. Sending is an extra, so when the
+ * store cannot be read or written here (a full phone, for example) the app still opens, the
+ * sender stays "not configured", and the caller tells the person in settings. Finding, adding and
+ * backing up do not depend on it.
+ */
+export async function restoreConnectionSafely(
+  repo: Repository,
+  sink: SwitchableSink,
+  makeSink: (connection: Connection) => RemoteSink,
+): Promise<RestoreResult> {
+  try {
+    const connection = await restoreConnection(repo, sink, makeSink);
+
+    return connection ? "connected" : "none";
+  } catch {
+    // Nothing was switched on (the sink is changed only at the very end), so it stays off.
+    return "failed";
+  }
 }
 
 /**
