@@ -25,6 +25,20 @@
       <p class="tagline">둔 곳을 사진으로 기억해요</p>
     </header>
 
+    <!-- 설치 안내: shown only on a phone that has not added the app to its home screen yet. -->
+    <aside id="install-hint" class="notice" aria-live="polite" hidden>
+      <div class="notice-text">
+        <strong id="install-hint-title"></strong>
+        <p id="install-hint-body"></p>
+      </div>
+      <div class="notice-actions">
+        <button type="button" id="install-hint-install" hidden></button>
+        <button type="button" id="install-hint-later" class="secondary">
+          나중에
+        </button>
+      </div>
+    </aside>
+
     <main>
       <!-- 찾기: the moment this app is for, so it comes first. -->
       <section id="view-find" class="view" aria-labelledby="tab-find">
