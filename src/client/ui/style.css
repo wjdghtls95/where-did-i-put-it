@@ -541,7 +541,7 @@ fieldset img {
 
 /* Side gutters like the screens below it, and the same width limit. */
 .notice {
-  width: min(100% - 32px, 520px);
+  width: min(100% - 32px, calc(520px - 32px));
   margin: 8px auto 0;
   padding: 16px;
   border: 1px solid var(--accent);

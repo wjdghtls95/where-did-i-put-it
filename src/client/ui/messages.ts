@@ -315,8 +315,12 @@ const INSTALL_TEXTS: Record<
   },
   "install-button": {
     title: "앱으로 설치해서 쓰세요",
-    body: "홈 화면에서 앱처럼 바로 열려요. 인터넷이 없어도 열려요.",
+    body: "앱처럼 바로 열려요. 인터넷이 없어도 열려요.",
     action: "앱으로 설치",
+  },
+  "safari-dock": {
+    title: "Dock에 추가해서 쓰세요",
+    body: "화면 위쪽 메뉴 막대에서 “파일”을 누르고 “Dock에 추가”를 고르세요. 앱처럼 따로 열려요.",
   },
   "android-menu": {
     title: "Chrome 메뉴에서 앱으로 추가하세요",
@@ -328,18 +332,23 @@ const INSTALL_TEXTS: Record<
   },
 };
 
-/**
- * Said when the person has already saved things and is about to open the app somewhere new (the
- * home screen, or the phone's own browser). Those places keep their records apart.
- */
-const MOVE_RECORDS_NOTE =
+/** The same advice for an iPhone: the browser and the home-screen app keep their records apart. */
+const PHONE_MOVE_NOTE =
   "이미 저장한 기록이 있다면, 옮기기 전에 설정에서 “백업 만들기”를 하고 새로 연 곳의 설정에서 “백업 불러오기”를 하세요. 브라우저와 홈 화면 앱은 기록을 따로 저장해요.";
 
-/** The hints on an iPhone that send the person to a different place to use the app. */
-const HINTS_THAT_MOVE_THE_PERSON: readonly InstallHintShown[] = [
-  "ios-steps",
-  "open-in-browser",
-];
+/**
+ * Said when the person has already saved things and is about to open the app somewhere new, where
+ * the records start empty. Each place the person moves to is named in its own words. Chrome (the
+ * install button) is not here: it keeps one store for the tab and the app.
+ */
+const MOVE_RECORDS_NOTES: Partial<Record<InstallHintShown, string>> = {
+  "ios-steps": PHONE_MOVE_NOTE,
+  "open-in-browser": PHONE_MOVE_NOTE,
+  // Safari is believed to keep a Dock app's records apart from its own (general knowledge, not seen
+  // here), and the advice costs nothing if it turns out to be the same store.
+  "safari-dock":
+    "이미 저장한 기록이 있다면, Dock에 추가하기 전에 설정에서 “백업 만들기”를 하고 Dock에서 연 앱의 설정에서 “백업 불러오기”를 하세요. 사파리와 Dock 앱은 기록을 따로 저장할 수 있어요.",
+};
 
 /**
  * The words of one install hint. `action` is the label of a button, only for the one-tap install.
@@ -354,9 +363,10 @@ export function installHintTexts(
   action?: string;
 } {
   const texts = INSTALL_TEXTS[hint];
+  const note = MOVE_RECORDS_NOTES[hint];
 
-  return hasRecords && HINTS_THAT_MOVE_THE_PERSON.includes(hint)
-    ? { ...texts, body: `${texts.body} ${MOVE_RECORDS_NOTE}` }
+  return hasRecords && note !== undefined
+    ? { ...texts, body: `${texts.body} ${note}` }
     : texts;
 }
 

@@ -5,6 +5,7 @@ import {
   type InstallHintInput,
   installHintFor,
   isInAppBrowser,
+  isMacSafari,
   isStandalone,
   markDismissed,
   readDismissedAt,
@@ -27,6 +28,16 @@ const UA = {
     "Mozilla/5.0 (Linux; Android 14; SM-S918N) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Mobile Safari/537.36",
   macChrome:
     "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36",
+  macSafari:
+    "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.5 Safari/605.1.15",
+  windowsEdge:
+    "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36 Edg/126.0.0.0",
+  windowsFirefox:
+    "Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:127.0) Gecko/20100101 Firefox/127.0",
+  linuxChrome:
+    "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36",
+  chromebook:
+    "Mozilla/5.0 (X11; CrOS x86_64 14541.0.0) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36",
   windowsChrome:
     "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36",
   kakaoIos:
@@ -55,8 +66,14 @@ describe("detectPlatform", () => {
     ["an iPad", UA.ipadSafari, 5, "ios"],
     ["an iPad showing the desktop site", UA.ipadAsMac, 5, "ios"],
     ["an Android phone", UA.androidChrome, 5, "android"],
-    ["a Mac with no touch screen", UA.macChrome, 0, "other"],
-    ["a Windows computer", UA.windowsChrome, 0, "other"],
+    ["a Mac with no touch screen", UA.macChrome, 0, "desktop"],
+    ["a Mac in Safari", UA.macSafari, 0, "desktop"],
+    ["a Windows computer", UA.windowsChrome, 0, "desktop"],
+    ["a Windows computer in Edge", UA.windowsEdge, 0, "desktop"],
+    ["a Windows computer in Firefox", UA.windowsFirefox, 0, "desktop"],
+    ["a Linux computer", UA.linuxChrome, 0, "desktop"],
+    ["a Chromebook", UA.chromebook, 0, "desktop"],
+    ["a Windows laptop with a touch screen", UA.windowsChrome, 10, "desktop"],
   ] as const)("%s is %s", (_label, userAgent, maxTouchPoints, expected) => {
     expect(detectPlatform({ userAgent, maxTouchPoints })).toBe(expected);
   });
@@ -71,8 +88,30 @@ describe("detectPlatform", () => {
   test("a Mac that reports exactly one touch point is still a Mac", () => {
     // Only more than one point means a touch screen (the iPad); a trackpad can report one.
     expect(detectPlatform({ userAgent: UA.macChrome, maxTouchPoints: 1 })).toBe(
-      "other",
+      "desktop",
     );
+  });
+});
+
+describe("isMacSafari", () => {
+  test("is true for Safari on a Mac", () => {
+    expect(isMacSafari(UA.macSafari)).toBe(true);
+  });
+
+  test.each([
+    ["Chrome on a Mac", UA.macChrome],
+    ["Edge on Windows", UA.windowsEdge],
+    ["Firefox on Windows", UA.windowsFirefox],
+    ["Safari on an iPhone", UA.iphoneSafari],
+    ["Safari on an iPad", UA.ipadSafari],
+    ["Chrome on Android", UA.androidChrome],
+    [
+      "a web view inside a Mac app (it never says Safari)",
+      "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko)",
+    ],
+    ["nothing", ""],
+  ])("is false for %s", (_label, userAgent) => {
+    expect(isMacSafari(userAgent)).toBe(false);
   });
 });
 
@@ -164,6 +203,7 @@ describe("installHintFor", () => {
     standalone: false,
     platform: "ios",
     inApp: false,
+    macSafari: false,
     canPromptInstall: false,
     dismissedAt: undefined,
     now,
@@ -187,7 +227,7 @@ describe("installHintFor", () => {
   });
 
   test("an app already added to the home screen shows nothing, whatever else is true", () => {
-    for (const platform of ["ios", "android", "other"] as const) {
+    for (const platform of ["ios", "android", "desktop", "other"] as const) {
       expect(
         installHintFor({
           ...base,
@@ -207,11 +247,68 @@ describe("installHintFor", () => {
     );
   });
 
-  test("a computer gets no hint, in a tab or in a chat app", () => {
+  test("a computer whose browser offers an install is given the install button", () => {
+    expect(
+      installHintFor({ ...base, platform: "desktop", canPromptInstall: true }),
+    ).toBe("install-button");
+  });
+
+  test("Safari on a Mac, which offers no install, is told to add it to the Dock", () => {
+    expect(
+      installHintFor({ ...base, platform: "desktop", macSafari: true }),
+    ).toBe("safari-dock");
+  });
+
+  test("a computer browser that offers nothing and is not Safari gets no hint (Firefox, or already installed)", () => {
+    expect(installHintFor({ ...base, platform: "desktop" })).toBe("none");
+  });
+
+  test("the install button wins over the Dock steps if both could apply", () => {
+    expect(
+      installHintFor({
+        ...base,
+        platform: "desktop",
+        macSafari: true,
+        canPromptInstall: true,
+      }),
+    ).toBe("install-button");
+  });
+
+  test("a computer is never told about the home screen or about a chat app's browser", () => {
+    for (const hint of [
+      installHintFor({ ...base, platform: "desktop", inApp: true }),
+      installHintFor({
+        ...base,
+        platform: "desktop",
+        inApp: true,
+        macSafari: true,
+      }),
+    ]) {
+      expect(["ios-steps", "open-in-browser", "android-menu"]).not.toContain(
+        hint,
+      );
+    }
+  });
+
+  test("an unknown device gets no hint, with or without an offer", () => {
     expect(installHintFor({ ...base, platform: "other" })).toBe("none");
+    expect(
+      installHintFor({ ...base, platform: "other", canPromptInstall: true }),
+    ).toBe("none");
     expect(installHintFor({ ...base, platform: "other", inApp: true })).toBe(
       "none",
     );
+  });
+
+  test("a computer's hint can be put off like any other", () => {
+    expect(
+      installHintFor({
+        ...base,
+        platform: "desktop",
+        canPromptInstall: true,
+        dismissedAt: now - 1,
+      }),
+    ).toBe("none");
   });
 
   test("a hint that was dismissed stays away for the waiting time", () => {

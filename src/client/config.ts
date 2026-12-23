@@ -40,6 +40,10 @@ export type ClientConfig = {
     inAppMarkers: readonly string[];
     /** More touch points than this means a touch screen (an iPad that says it is a Mac). */
     touchPointsOfTouchScreen: number;
+    /** Texts in a browser's user agent that mean a computer (Windows, Mac, Linux, a Chromebook). */
+    desktopMarkers: readonly string[];
+    /** Other browsers also write "Safari" in their user agent; these tell them apart from Safari. */
+    notSafariMarkers: readonly string[];
   };
   /** The reminder to make a backup file. */
   backupReminder: {
@@ -99,6 +103,16 @@ export const clientConfig = {
       "DaumApps",
     ],
     touchPointsOfTouchScreen: 1,
+    desktopMarkers: ["Macintosh", "Windows", "X11", "CrOS", "Linux"],
+    notSafariMarkers: [
+      "Chrome",
+      "Chromium",
+      "CriOS",
+      "Edg",
+      "OPR",
+      "Firefox",
+      "FxiOS",
+    ],
   },
   backupReminder: {
     lastBackupKey: "lastBackupAt",
