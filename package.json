@@ -12,6 +12,10 @@
     "dev": "vite",
     "build": "vite build && vite build --config vite.sw.config.ts",
     "preview": "vite preview",
+    "server": "vite-node src/server/main.ts",
+    "server:pair": "vite-node src/server/main.ts pair",
+    "server:devices": "vite-node src/server/main.ts devices",
+    "server:revoke": "vite-node src/server/main.ts revoke",
     "test": "vitest run",
     "test:watch": "vitest",
     "test:hooks": "bash test/hooks/hooks.test.sh",
@@ -25,6 +29,7 @@
     "fake-indexeddb": "6.2.9",
     "typescript": "7.0.2",
     "vite": "8.4.4",
+    "vite-node": "3.2.4",
     "vitest": "3.2.7"
   }
 }
