@@ -239,6 +239,8 @@ const PAIRING_MESSAGES: Record<PairingLinkError | PairError, string> = {
   UNREACHABLE:
     "컴퓨터에 닿지 않았어요. 컴퓨터가 켜져 있고 같은 Tailscale에 연결돼 있는지 확인해 주세요.",
   BAD_ANSWER: "이 앱의 서버가 아닌 것 같아요. 링크의 주소를 확인해 주세요.",
+  VERSION_MISMATCH:
+    "서버와 앱의 버전이 맞지 않아요. 컴퓨터의 서버와 이 앱을 둘 다 최신으로 맞춘 뒤 다시 해 주세요.",
 };
 
 export function pairingErrorMessage(

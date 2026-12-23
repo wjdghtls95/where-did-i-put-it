@@ -28,6 +28,7 @@ function setup() {
     fetch,
     makeSink: () => ({ ...unconfiguredSink, isConfigured: () => true }),
     deviceName: "내 폰",
+    idle: async () => undefined,
   };
 
   return { repo, sink, fetch, deps };

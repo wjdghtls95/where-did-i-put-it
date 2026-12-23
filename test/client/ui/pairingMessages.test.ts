@@ -77,6 +77,7 @@ describe("pairingErrorMessage", () => {
       "TOO_MANY_TRIES",
       "UNREACHABLE",
       "BAD_ANSWER",
+      "VERSION_MISMATCH",
     ] as const;
 
     const messages = kinds.map(pairingErrorMessage);

@@ -22,6 +22,8 @@ export type ConnectionPanelDeps = {
   fetch: typeof globalThis.fetch;
   makeSink: (connection: Connection) => RemoteSink;
   deviceName: string;
+  /** Resolves when no send is going on. */
+  idle: () => Promise<void>;
   /** Runs after the phone was paired or disconnected, so the sending status and the queue follow. */
   onChanged: () => void;
 };

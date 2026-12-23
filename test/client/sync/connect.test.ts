@@ -45,6 +45,7 @@ function setup(
     fetch,
     makeSink: (c: { token: string }) => sinkFor(c.token),
     deviceName: "내 폰",
+    idle: async () => undefined,
   };
 
   return { repo, sink, fetch, deps };

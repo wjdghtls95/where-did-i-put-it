@@ -76,6 +76,40 @@ describe("pairWithServer", () => {
     },
   );
 
+  test("a server of another API version is reported on its own, and nothing is connected", async () => {
+    const fetch = async () =>
+      answer(201, { token: TOKEN, deviceId: "d-1", apiVersion: 2 });
+
+    expect(await pairWithServer({ fetch }, link, "x")).toEqual({
+      ok: false,
+      error: "VERSION_MISMATCH",
+    });
+  });
+
+  test("an older server (version 0) is told apart in the same way", async () => {
+    const fetch = async () =>
+      answer(201, { token: TOKEN, deviceId: "d-1", apiVersion: 0 });
+
+    expect(await pairWithServer({ fetch }, link, "x")).toEqual({
+      ok: false,
+      error: "VERSION_MISMATCH",
+    });
+  });
+
+  test.each([
+    ["missing", {}],
+    ["text", { apiVersion: "1" }],
+    ["null", { apiVersion: null }],
+  ])("an API version that is %s is a bad answer", async (_label, extra) => {
+    const fetch = async () =>
+      answer(201, { token: TOKEN, deviceId: "d-1", ...extra });
+
+    expect(await pairWithServer({ fetch }, link, "x")).toEqual({
+      ok: false,
+      error: "BAD_ANSWER",
+    });
+  });
+
   test("a wrong or used code is reported as rejected", async () => {
     const fetch = async () => answer(401, { error: "INVALID_CODE" });
 

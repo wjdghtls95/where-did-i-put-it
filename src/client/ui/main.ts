@@ -102,6 +102,7 @@ async function start(): Promise<void> {
     fetch: browserFetch,
     makeSink,
     deviceName: sharedConfig.sync.pairing.defaultName,
+    idle: () => syncer.idle(),
     onChanged: () => {
       void panel.refresh();
       void auto.ask();

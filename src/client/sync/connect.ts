@@ -21,12 +21,35 @@ export type ConnectDeps = {
   makeSink: (connection: Connection) => RemoteSink;
   /** The name this phone gets in the server's list of devices. */
   deviceName: string;
+  /** Resolves when no send is going on, so the switch cannot meet an answer from the old server. */
+  idle: () => Promise<void>;
 };
 
 /**
+ * Makes sure the queue holds everything for the server the phone is about to send to. If the
+ * server is not the one the phone last sent to, it has none of what the old one received, so all
+ * of it is queued again. Then the server is remembered, even after a disconnect, so a switch that
+ * was cut short is finished on the next start.
+ */
+async function queueForServer(repo: Repository, server: string): Promise<void> {
+  const last = await repo.getMeta(clientConfig.sync.lastServerKey);
+
+  if (typeof last === "string" && last !== server) {
+    await queueEverything(repo);
+  }
+
+  await repo.putMeta(clientConfig.sync.lastServerKey, server);
+}
+
+/**
  * Pairs with the server a pasted or opened link names, keeps the connection, and starts sending
- * to it. Nothing is changed unless every step before it worked: a bad link sends nothing, a
- * refused code keeps what was connected before, and sending starts only once the connection is saved.
+ * to it. Nothing is changed unless pairing worked: a bad link sends nothing, a refused code keeps
+ * what was connected before (and keeps sending to it).
+ *
+ * Once the server has accepted the code, sending is paused and any send in progress is waited
+ * for. Only then is the connection saved and the queue filled for the new server, because an
+ * answer from the old server that came in later would remove an entry just queued again. Sending
+ * resumes, to the new server, at the very end. If saving fails, the earlier connection goes on.
  */
 export async function connectWithLink(
   deps: ConnectDeps,
@@ -48,17 +71,23 @@ export async function connectWithLink(
     return paired;
   }
 
-  // Saved first: if this fails the phone has a token it cannot keep, so it must not look connected.
-  await saveConnection(deps.repo, paired.value);
+  const earlier = await loadConnection(deps.repo);
 
-  // A server the phone has not sent to before has none of what the old one received.
-  const lastServer = await deps.repo.getMeta(clientConfig.sync.lastServerKey);
+  deps.sink.use(unconfiguredSink);
 
-  if (typeof lastServer === "string" && lastServer !== paired.value.server) {
-    await queueEverything(deps.repo);
+  try {
+    await deps.idle();
+    // Saved first: if this fails the phone has a token it cannot keep, so it must not look connected.
+    await saveConnection(deps.repo, paired.value);
+    await queueForServer(deps.repo, paired.value.server);
+  } catch (error) {
+    if (earlier) {
+      deps.sink.use(deps.makeSink(earlier));
+    }
+
+    throw error;
   }
 
-  await deps.repo.putMeta(clientConfig.sync.lastServerKey, paired.value.server);
   deps.sink.use(deps.makeSink(paired.value));
 
   return paired;
@@ -76,7 +105,10 @@ export async function disconnect(
   sink.use(unconfiguredSink);
 }
 
-/** On start: if the phone was paired before, sends to that server again. */
+/**
+ * On start: if the phone was paired before, sends to that server again. A switch of server that
+ * was cut short (the connection saved, the queue not yet filled again) is finished first.
+ */
 export async function restoreConnection(
   repo: Repository,
   sink: SwitchableSink,
@@ -85,6 +117,7 @@ export async function restoreConnection(
   const connection = await loadConnection(repo);
 
   if (connection) {
+    await queueForServer(repo, connection.server);
     sink.use(makeSink(connection));
   }
 

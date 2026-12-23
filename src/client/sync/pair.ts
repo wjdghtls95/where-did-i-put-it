@@ -10,12 +10,15 @@ import type { PairingLink } from "./pairingLink";
  * - `TOO_MANY_TRIES`: the server is refusing for a while after many wrong codes.
  * - `UNREACHABLE`: no connection, a timeout, or the server is unwell. Trying again may work.
  * - `BAD_ANSWER`: something answered, but not like this app's server.
+ * - `VERSION_MISMATCH`: this app's server, but of another API version (the app or the server is
+     out of date). Nothing is connected, because what is sent might not be understood.
  */
 export type PairError =
   | "CODE_REJECTED"
   | "TOO_MANY_TRIES"
   | "UNREACHABLE"
-  | "BAD_ANSWER";
+  | "BAD_ANSWER"
+  | "VERSION_MISMATCH";
 
 export type PairDeps = {
   fetch: typeof globalThis.fetch;
@@ -98,7 +101,18 @@ export async function pairWithServer(
 
   const connection = connectionFrom(link.server, body);
 
-  return connection
+  if (connection === undefined) {
+    return { ok: false, error: "BAD_ANSWER" };
+  }
+
+  // Checked after the shape: an answer that names no version at all is not this app's server.
+  const { apiVersion } = body as Record<string, unknown>;
+
+  if (typeof apiVersion !== "number") {
+    return { ok: false, error: "BAD_ANSWER" };
+  }
+
+  return apiVersion === sharedConfig.sync.apiVersion
     ? { ok: true, value: connection }
-    : { ok: false, error: "BAD_ANSWER" };
+    : { ok: false, error: "VERSION_MISMATCH" };
 }
