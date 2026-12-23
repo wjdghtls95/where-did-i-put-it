@@ -21,6 +21,7 @@ import { setupAddForm } from "./addForm";
 import { setupBackupPanel } from "./backupPanel";
 import { setupConnectionPanel } from "./connectionPanel";
 import { el } from "./dom";
+import { setupInstallHint } from "./installHint";
 import { setupLightbox } from "./lightbox";
 import { storageMessage } from "./messages";
 import { pickPlacePhoto } from "./pickPlacePhoto";
@@ -73,6 +74,9 @@ async function start(): Promise<void> {
     void panel.refresh();
   });
   panel.onSendNow(() => void auto.ask());
+
+  // Asks a phone that has not added the app to its home screen to do so (not shown on a computer).
+  setupInstallHint(repo, { navigator, window, now: () => Date.now() });
 
   const lightbox = setupLightbox();
   let refreshResults: () => Promise<void> = async () => undefined;

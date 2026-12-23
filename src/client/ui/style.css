@@ -536,3 +536,42 @@ fieldset img {
 .camera-buttons button {
   flex: 1;
 }
+
+/* ---------- the hint to add the app to the home screen ---------- */
+
+/* Side gutters like the screens below it, and the same width limit. */
+.notice {
+  width: min(100% - 32px, 520px);
+  margin: 8px auto 0;
+  padding: 16px;
+  border: 1px solid var(--accent);
+  border-radius: var(--radius);
+  background: var(--tile);
+  display: grid;
+  gap: var(--gap);
+}
+
+/* `hidden` must win over the grid above. */
+.notice[hidden] {
+  display: none;
+}
+
+.notice-text {
+  display: grid;
+  gap: 4px;
+}
+
+.notice-text p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.9rem;
+  /* Korean breaks between words, not in the middle of one. */
+  word-break: keep-all;
+  overflow-wrap: break-word;
+}
+
+.notice-actions {
+  display: flex;
+  gap: var(--gap);
+  justify-content: flex-end;
+}

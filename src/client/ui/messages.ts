@@ -16,6 +16,7 @@ import {
 import type { Result } from "../../shared/domain/records";
 import type { ImportSummary } from "../app/backupRestore";
 import type { CameraError } from "../app/camera";
+import type { InstallHint } from "../app/installHint";
 import type { PersistenceResult } from "../app/persistence";
 import type { AddRecordError } from "../app/usecases";
 import type { StorageErrorKind } from "../storage/errors";
@@ -299,6 +300,40 @@ export function backupTooBigMessage(withPhotos: boolean): string {
   return withPhotos
     ? "백업이 너무 커서 만들지 않았어요. “사진도 담기”를 끄고 다시 해 보세요."
     : "백업이 너무 커서 만들지 않았어요. 물건이 아주 많아요. 나눠서 정리해 주세요.";
+}
+
+type InstallHintShown = Exclude<InstallHint, "none">;
+
+const INSTALL_TEXTS: Record<
+  InstallHintShown,
+  { title: string; body: string; action?: string }
+> = {
+  "ios-steps": {
+    title: "홈 화면에 추가해서 쓰세요",
+    body: "화면 아래(또는 위)의 공유 버튼, 네모에서 화살표가 나온 모양을 누르고 “홈 화면에 추가”를 고르세요. 앱처럼 열리고, 브라우저 탭으로만 쓸 때보다 기록이 지워질 가능성이 낮아져요.",
+  },
+  "install-button": {
+    title: "앱으로 설치해서 쓰세요",
+    body: "홈 화면에서 앱처럼 바로 열려요. 인터넷이 없어도 열려요.",
+    action: "앱으로 설치",
+  },
+  "android-menu": {
+    title: "Chrome 메뉴에서 앱으로 추가하세요",
+    body: "Chrome 오른쪽 위 메뉴(점 세 개)에서 “앱 설치” 또는 “홈 화면에 추가”를 누르세요.",
+  },
+  "open-in-browser": {
+    title: "브라우저에서 열어 주세요",
+    body: "지금 보는 곳(카카오톡 같은 앱 안의 화면)에서는 홈 화면에 추가할 수 없어요. 메뉴에서 “다른 브라우저로 열기”를 눌러 아이폰은 Safari, 안드로이드는 Chrome으로 열어 주세요.",
+  },
+};
+
+/** The words of one install hint. `action` is the label of a button, only for the one-tap install. */
+export function installHintTexts(hint: InstallHintShown): {
+  title: string;
+  body: string;
+  action?: string;
+} {
+  return INSTALL_TEXTS[hint];
 }
 
 const DELIVERED_MESSAGES: Record<DeliveryResult, string> = {

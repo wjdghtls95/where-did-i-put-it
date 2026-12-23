@@ -12,7 +12,7 @@ type Manifest = {
   scope?: string;
   theme_color?: string;
   background_color?: string;
-  icons?: { src: string; sizes: string; type: string }[];
+  icons?: { src: string; sizes: string; type: string; purpose?: string }[];
 };
 const manifest = (): Manifest =>
   JSON.parse(text("public/manifest.webmanifest"));
@@ -58,6 +58,34 @@ describe("web app manifest", () => {
       const path = `public/${icon?.src}`;
       expect(existsSync(root(path)), path).toBe(true);
       expect(pngSize(path)).toEqual({ width: size, height: size });
+    }
+  });
+
+  test("has a 512 icon declared for Android's round and rounded shapes, on its own entry", () => {
+    // Android cuts an icon to a shape of the phone's choice. An icon declared "maskable" fills the
+    // whole square and keeps its picture inside the middle 80%, so nothing important is cut off.
+    // (The pin in icon.svg stays within that middle circle.)
+    const icons = manifest().icons ?? [];
+    const maskable = icons.filter((i) => i.purpose === "maskable");
+
+    expect(maskable).toHaveLength(1);
+    expect(maskable[0]?.sizes).toBe("512x512");
+    expect(maskable[0]?.type).toBe("image/png");
+    expect(existsSync(root(`public/${maskable[0]?.src}`))).toBe(true);
+    expect(pngSize(`public/${maskable[0]?.src}`)).toEqual({
+      width: 512,
+      height: 512,
+    });
+  });
+
+  test("the ordinary icons are not also marked maskable, because a combined entry is cropped when it should not be", () => {
+    const ordinary = (manifest().icons ?? []).filter(
+      (i) => i.purpose !== "maskable",
+    );
+
+    expect(ordinary.length).toBeGreaterThanOrEqual(2);
+    for (const icon of ordinary) {
+      expect(icon.purpose ?? "any").toBe("any");
     }
   });
 });

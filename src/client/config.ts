@@ -30,6 +30,17 @@ export type ClientConfig = {
     /** How many recently used places are offered as quick choices when putting an item. */
     recentPlaceCount: number;
   };
+  /** The hint that asks a person to add the app to the home screen. */
+  install: {
+    /** The key under which the time of the last "later" is kept. */
+    dismissedKey: string;
+    /** How long a dismissed hint stays away, in milliseconds. */
+    reshowAfterMs: number;
+    /** Texts in a browser's user agent that mean it is the window inside a chat or social app. */
+    inAppMarkers: readonly string[];
+    /** More touch points than this means a touch screen (an iPad that says it is a Mac). */
+    touchPointsOfTouchScreen: number;
+  };
   /** The backup file the user makes and brings back. */
   backup: {
     /** The start of the file name; the date and the extension follow. */
@@ -68,6 +79,20 @@ export const clientConfig = {
     linkFields: { server: "server", code: "code" },
   },
   ui: { recentPlaceCount: 6 },
+  install: {
+    dismissedKey: "installHintDismissedAt",
+    reshowAfterMs: 14 * 24 * 60 * 60 * 1000,
+    inAppMarkers: [
+      "KAKAOTALK",
+      "Instagram",
+      "FBAN",
+      "FBAV",
+      "NAVER(",
+      "Line/",
+      "DaumApps",
+    ],
+    touchPointsOfTouchScreen: 1,
+  },
   backup: {
     fileNamePrefix: "where-did-i-put-it-backup",
     fileExtension: ".json",
