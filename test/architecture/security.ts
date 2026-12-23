@@ -35,37 +35,73 @@ const DANGEROUS: ReadonlyArray<{ pattern: RegExp; why: string }> = [
   { pattern: /\bdangerouslySet/, why: "turns text into markup" },
 ];
 
-/** The line without `//` comments and without text between quotes inside a `/* *\/` block. */
-function codeOf(rawLine: string, state: { inBlock: boolean }): string {
-  let line = rawLine;
+/** What carries over from one line to the next: an open block comment or an open template string. */
+type ScanState = { inBlock: boolean; inTemplate: boolean };
 
-  if (state.inBlock) {
-    const end = line.indexOf("*/");
+const newState = (): ScanState => ({ inBlock: false, inTemplate: false });
 
-    if (end === -1) {
-      return "";
+/**
+ * The line without its comments. A `//` or a `/*` inside text between quotes is text, not a
+ * comment, so the code after it on the same line is still read. This is a scanner, not a parser:
+ * a quote inside a regular expression can confuse it, and then more of the line is read than
+ * should be (which only ever finds more, never less).
+ */
+function codeOf(rawLine: string, state: ScanState): string {
+  let out = "";
+  let quote: string | undefined = state.inTemplate ? "`" : undefined;
+
+  for (let i = 0; i < rawLine.length; i++) {
+    const ch = rawLine[i] ?? "";
+    const next = rawLine[i + 1] ?? "";
+
+    if (state.inBlock) {
+      if (ch === "*" && next === "/") {
+        state.inBlock = false;
+        i++;
+      }
+
+      continue;
     }
 
-    line = line.slice(end + 2);
-    state.inBlock = false;
+    if (quote !== undefined) {
+      out += ch;
+
+      if (ch === "\\") {
+        out += next;
+        i++;
+      } else if (ch === quote) {
+        quote = undefined;
+        state.inTemplate = false;
+      }
+
+      continue;
+    }
+
+    if (ch === "/" && next === "/") {
+      break;
+    }
+
+    if (ch === "/" && next === "*") {
+      state.inBlock = true;
+      i++;
+      continue;
+    }
+
+    if (ch === '"' || ch === "'" || ch === "`") {
+      quote = ch;
+      state.inTemplate = ch === "`";
+    }
+
+    out += ch;
   }
 
-  line = line.replace(/\/\*.*?\*\//g, "");
-
-  const start = line.indexOf("/*");
-
-  if (start !== -1) {
-    line = line.slice(0, start);
-    state.inBlock = true;
-  }
-
-  return line.replace(/\/\/.*$/, "");
+  return out;
 }
 
 /** The dangerous calls in one source file. */
 export function findDangerous(path: string, source: string): Finding[] {
   const findings: Finding[] = [];
-  const state = { inBlock: false };
+  const state = newState();
 
   source.split("\n").forEach((raw, index) => {
     const line = codeOf(raw, state);
@@ -86,24 +122,27 @@ export function findDangerous(path: string, source: string): Finding[] {
  */
 export const JSON_READERS: readonly string[] = [
   "src/client/sync/connection.ts",
+  "src/client/sync/httpSink.ts",
+  "src/client/sync/pair.ts",
   "src/server/handlers.ts",
   "src/shared/backup/parse.ts",
 ];
 
-/** Files that call `JSON.parse` but are not in `allowed`. */
+/** Reading text as JSON: `JSON.parse(...)`, or `response.json()` / `request.json()` on a response or request. */
+export const READS_JSON = /\bJSON\.parse\s*\(|\.\s*json\s*\(/;
+
+/** Files that read outside text as JSON but are not in `allowed`. */
 export function findUnreviewedJsonReaders(
   files: ReadonlyArray<{ path: string; source: string }>,
   allowed: readonly string[],
 ): string[] {
   return files
     .filter(({ path, source }) => {
-      const state = { inBlock: false };
+      const state = newState();
 
       return (
         !allowed.includes(path) &&
-        source
-          .split("\n")
-          .some((raw) => /\bJSON\.parse\s*\(/.test(codeOf(raw, state)))
+        source.split("\n").some((raw) => READS_JSON.test(codeOf(raw, state)))
       );
     })
     .map(({ path }) => path);
