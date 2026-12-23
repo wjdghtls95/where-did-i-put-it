@@ -3,6 +3,7 @@
 import { sharedConfig } from "../../shared/config";
 import { createIdGenerator } from "../app/ids";
 import { createInstallOffer } from "../app/installOffer";
+import { runIndependently } from "../app/runIndependently";
 import { type App, createApp } from "../app/usecases";
 import { clientConfig } from "../config";
 import { toStorageError } from "../storage/errors";
@@ -118,9 +119,12 @@ async function start(): Promise<void> {
   const form = setupAddForm(app, repo, async () => {
     await search.refresh();
     // The first saved item changes what the install hint must say, and may call for a backup.
-    await intro.refresh();
-    await installHint.refresh();
-    await backupReminder.refresh();
+    // A card that fails to update must not keep the item from being sent.
+    await runIndependently([
+      () => intro.refresh(),
+      () => installHint.refresh(),
+      () => backupReminder.refresh(),
+    ]);
     void auto.ask();
   });
   // Data brought in from a backup shows in the lists and is queued to be sent like anything saved.
@@ -129,9 +133,11 @@ async function start(): Promise<void> {
     async () => {
       await search.refresh();
       await form.start();
-      await intro.refresh();
-      await installHint.refresh();
-      await backupReminder.refresh();
+      await runIndependently([
+        () => intro.refresh(),
+        () => installHint.refresh(),
+        () => backupReminder.refresh(),
+      ]);
       void auto.ask();
     },
     () => backupReminder.refresh(),
