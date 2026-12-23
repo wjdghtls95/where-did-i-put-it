@@ -14,6 +14,7 @@ import {
   megabytes,
 } from "../../shared/domain/photos";
 import type { Result } from "../../shared/domain/records";
+import { type BackupState, daysSince } from "../app/backupReminder";
 import type { ImportSummary } from "../app/backupRestore";
 import type { CameraError } from "../app/camera";
 import type { InstallHint } from "../app/installHint";
@@ -357,6 +358,44 @@ export function installHintTexts(
   return hasRecords && HINTS_THAT_MOVE_THE_PERSON.includes(hint)
     ? { ...texts, body: `${texts.body} ${MOVE_RECORDS_NOTE}` }
     : texts;
+}
+
+/** The line in the backup card about when the last backup was made. */
+export function lastBackupLine(
+  lastBackupAt: number | undefined,
+  now: number,
+): string {
+  // A time in the future (a clock that was wrong) cannot be shown as a date.
+  if (lastBackupAt === undefined || lastBackupAt > now) {
+    return "아직 백업한 적 없어요.";
+  }
+
+  const days = daysSince(lastBackupAt, now);
+
+  return days === 0 ? "마지막 백업: 오늘" : `마지막 백업: ${days}일 전`;
+}
+
+/** The card on the find screen that asks for a backup. `action` is the button's label. */
+export function backupReminderTexts(
+  state: Exclude<BackupState, { kind: "none" }>,
+): {
+  title: string;
+  body: string;
+  action: string;
+} {
+  const action = "백업하러 가기";
+
+  return state.kind === "never"
+    ? {
+        title: "아직 백업하지 않았어요",
+        body: "기록은 이 폰에만 있어서, 폰을 바꾸거나 브라우저가 데이터를 지우면 되살릴 수 없어요. 설정에서 백업 파일을 만들어 메일이나 파일 앱에 보관해 두세요.",
+        action,
+      }
+    : {
+        title: `백업한 지 ${state.days}일이 지났어요`,
+        body: "그사이 넣은 기록은 백업에 없어요. 설정에서 새 백업 파일을 만들어 보관해 두세요.",
+        action,
+      };
 }
 
 const DELIVERED_MESSAGES: Record<DeliveryResult, string> = {

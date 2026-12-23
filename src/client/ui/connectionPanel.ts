@@ -120,6 +120,8 @@ export function setupConnectionPanel(deps: ConnectionPanelDeps): {
   return {
     refresh,
     offer(link) {
+      // The field is inside the folded advanced part, so the part is opened.
+      el<HTMLDetailsElement>("advanced").open = true;
       field.value = link;
       showPreview();
       message.textContent = texts.checkLinkThenConnect;

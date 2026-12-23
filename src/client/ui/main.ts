@@ -20,6 +20,7 @@ import { createSyncer } from "../sync/syncer";
 import { wireAutoFlush } from "../sync/triggers";
 import { setupAddForm } from "./addForm";
 import { setupBackupPanel } from "./backupPanel";
+import { setupBackupReminder } from "./backupReminder";
 import { setupConnectionPanel } from "./connectionPanel";
 import { el } from "./dom";
 import { setupInstallHint } from "./installHint";
@@ -87,6 +88,14 @@ async function start(): Promise<void> {
     installOffer,
   );
 
+  // Asks for a backup file when items are saved and none is recent (the install hint comes first).
+  const backupReminder = setupBackupReminder({
+    repo,
+    syncStatus: () => syncer.status(),
+    goToSettings: () => tabs.select("settings"),
+    now: () => Date.now(),
+  });
+
   const lightbox = setupLightbox();
   let refreshResults: () => Promise<void> = async () => undefined;
   const search = setupSearch(
@@ -102,17 +111,23 @@ async function start(): Promise<void> {
   refreshResults = search.refresh;
   const form = setupAddForm(app, repo, async () => {
     await search.refresh();
-    // The first saved item changes what the install hint must say.
+    // The first saved item changes what the install hint must say, and may call for a backup.
     await installHint.refresh();
+    await backupReminder.refresh();
     void auto.ask();
   });
   // Data brought in from a backup shows in the lists and is queued to be sent like anything saved.
-  setupBackupPanel(repo, async () => {
-    await search.refresh();
-    await form.start();
-    await installHint.refresh();
-    void auto.ask();
-  });
+  setupBackupPanel(
+    repo,
+    async () => {
+      await search.refresh();
+      await form.start();
+      await installHint.refresh();
+      await backupReminder.refresh();
+      void auto.ask();
+    },
+    () => backupReminder.refresh(),
+  );
   const connection = setupConnectionPanel({
     repo,
     sink,
@@ -130,6 +145,8 @@ async function start(): Promise<void> {
     if (tab === "settings") {
       void panel.refresh();
       void connection.refresh();
+      // The "last backup" line is in this screen.
+      void backupReminder.refresh();
     }
   });
   tabs.select("find");
@@ -146,7 +163,12 @@ async function start(): Promise<void> {
     tabs.select("settings");
   }
   auto.listen();
-  await Promise.all([search.refresh(), form.start(), auto.start()]);
+  await Promise.all([
+    search.refresh(),
+    form.start(),
+    auto.start(),
+    backupReminder.refresh(),
+  ]);
 }
 
 void start();
