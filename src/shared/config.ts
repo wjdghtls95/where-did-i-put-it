@@ -14,6 +14,13 @@ export type SharedConfig = {
     /** The biggest picture file that is accepted, in bytes. */
     maxFileBytes: number;
   };
+  /** The backup file: how it is named and which layout it has. */
+  backup: {
+    /** Written in every backup, so a different JSON file is not mistaken for one. */
+    format: string;
+    /** Raised when the layout changes in a way an older app could not read. */
+    version: number;
+  };
   /** The agreement between the phone and a server (see `shared/contract`). */
   sync: {
     /** Bumped when the agreement changes in a way an older side cannot follow. */
@@ -56,6 +63,7 @@ export type SharedConfig = {
 export const sharedConfig = {
   limits: { nameMaxLength: 100 },
   photo: { maxSide: 1280, maxFileBytes: 30 * 1024 * 1024 },
+  backup: { format: "where-did-i-put-it-backup", version: 1 },
   sync: {
     apiVersion: 1,
     idPattern: /^[A-Za-z0-9-]+$/,
