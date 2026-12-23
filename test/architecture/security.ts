@@ -42,9 +42,11 @@ const newState = (): ScanState => ({ inBlock: false, inTemplate: false });
 
 /**
  * The line without its comments. A `//` or a `/*` inside text between quotes is text, not a
- * comment, so the code after it on the same line is still read. This is a scanner, not a parser:
- * a quote inside a regular expression can confuse it, and then more of the line is read than
- * should be (which only ever finds more, never less).
+ * comment, so the code after it on the same line is still read. This is a scanner, not a parser,
+ * and it can be wrong in rare cases in both directions: a quote inside a regular expression can
+ * make it read more than it should (a false alarm), and a regular expression that contains a block
+ * comment mark, or a single backtick, can make it skip code that follows (a miss). It is a second
+ * line of defence: the page's Content-Security-Policy and the reviews come first.
  */
 function codeOf(rawLine: string, state: ScanState): string {
   let out = "";

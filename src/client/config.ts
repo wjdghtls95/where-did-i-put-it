@@ -49,6 +49,22 @@ export type ClientConfig = {
     /** The name of that macOS version, shown to a person whose Safari lacks the menu entry. */
     dockMinMacOs: string;
   };
+  /** Passing the app on to a friend. */
+  share: {
+    /** The words that go with the link must fit in a chat bubble: at most this many characters. */
+    maxTextLength: number;
+    /** An address ending like this belongs to a private network (a friend cannot open it). */
+    unshareableHostSuffixes: readonly string[];
+    /**
+     * Private network addresses (home or office networks, the addresses Tailscale gives out), each
+     * as the first number and the range of the second: a friend cannot open them.
+     */
+    privateIpv4Ranges: ReadonlyArray<{
+      first: number;
+      secondFrom: number;
+      secondTo: number;
+    }>;
+  };
   /** The reminder to make a backup file. */
   backupReminder: {
     /** The key under which the time of the last backup is kept. */
@@ -119,6 +135,17 @@ export const clientConfig = {
     ],
     dockMinSafariVersion: 17,
     dockMinMacOs: "Sonoma 14",
+  },
+  share: {
+    maxTextLength: 120,
+    unshareableHostSuffixes: [".ts.net", ".local", ".internal", ".lan"],
+    privateIpv4Ranges: [
+      { first: 10, secondFrom: 0, secondTo: 255 },
+      { first: 172, secondFrom: 16, secondTo: 31 },
+      { first: 192, secondFrom: 168, secondTo: 168 },
+      { first: 169, secondFrom: 254, secondTo: 254 },
+      { first: 100, secondFrom: 64, secondTo: 127 },
+    ],
   },
   backupReminder: {
     lastBackupKey: "lastBackupAt",

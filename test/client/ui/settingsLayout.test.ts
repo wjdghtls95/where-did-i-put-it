@@ -40,6 +40,19 @@ describe("the settings screen", () => {
     }
   });
 
+  test("the card that passes the app on to a friend is in settings, open to everyone, with its link field", () => {
+    for (const id of [
+      "share-app-card",
+      "share-app-link",
+      "share-app-button",
+      "share-app-status",
+    ]) {
+      expect(html, id).toContain(`id="${id}"`);
+      expect(detailsHolding(id), id).toBeUndefined();
+    }
+    expect(html).toMatch(/<input[^>]*id="share-app-link"[^>]*\breadonly\b/);
+  });
+
   test("the card that asks for a backup is on the find screen, and starts hidden", () => {
     expect(html).toMatch(/<aside[^>]*id="backup-reminder"[^>]*\bhidden\b/);
     const find = html.slice(
