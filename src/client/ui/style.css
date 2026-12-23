@@ -575,3 +575,19 @@ fieldset img {
   gap: var(--gap);
   justify-content: flex-end;
 }
+
+/* ---------- the folded advanced part of settings ---------- */
+
+.fold > summary {
+  cursor: pointer;
+  font-weight: 600;
+  color: var(--muted);
+  /* A comfortable thumb target, like the buttons. */
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+}
+
+.fold[open] > summary {
+  color: var(--text);
+}

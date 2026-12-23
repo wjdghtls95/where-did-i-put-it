@@ -39,6 +39,17 @@
       </div>
     </aside>
 
+    <!-- 백업 알림: shown when there are saved items and no recent backup. -->
+    <aside id="backup-reminder" class="notice" aria-live="polite" hidden>
+      <div class="notice-text">
+        <strong id="backup-reminder-title"></strong>
+        <p id="backup-reminder-body"></p>
+      </div>
+      <div class="notice-actions">
+        <button type="button" id="backup-reminder-go"></button>
+      </div>
+    </aside>
+
     <main>
       <!-- 찾기: the moment this app is for, so it comes first. -->
       <section id="view-find" class="view" aria-labelledby="tab-find">
@@ -198,9 +209,12 @@
             </button>
           </div>
           <input type="file" id="backup-file" accept="application/json,.json" hidden />
+          <p id="backup-last" class="hint"></p>
           <p id="backup-status" class="hint" role="status"></p>
         </div>
-        <div class="card">
+        <!-- 고급: for people who run their own computer as a copy. Closed unless a link was opened. -->
+        <details id="advanced" class="card fold">
+          <summary>고급: 내 컴퓨터에 복사</summary>
           <h2>내 컴퓨터로 보내기</h2>
           <p id="connection-status" class="hint" role="status"></p>
           <label for="pair-link">연결 링크</label>
@@ -232,7 +246,7 @@
               거절된 것 다시 보내기
             </button>
           </div>
-        </div>
+        </details>
       </section>
     </main>
 

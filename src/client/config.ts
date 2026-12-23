@@ -41,6 +41,13 @@ export type ClientConfig = {
     /** More touch points than this means a touch screen (an iPad that says it is a Mac). */
     touchPointsOfTouchScreen: number;
   };
+  /** The reminder to make a backup file. */
+  backupReminder: {
+    /** The key under which the time of the last backup is kept. */
+    lastBackupKey: string;
+    /** A backup this old, in milliseconds, is no longer counted as recent. */
+    staleAfterMs: number;
+  };
   /** The backup file the user makes and brings back. */
   backup: {
     /** The start of the file name; the date and the extension follow. */
@@ -92,6 +99,10 @@ export const clientConfig = {
       "DaumApps",
     ],
     touchPointsOfTouchScreen: 1,
+  },
+  backupReminder: {
+    lastBackupKey: "lastBackupAt",
+    staleAfterMs: 7 * 24 * 60 * 60 * 1000,
   },
   backup: {
     fileNamePrefix: "where-did-i-put-it-backup",

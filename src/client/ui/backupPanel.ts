@@ -1,3 +1,4 @@
+import { recordDelivery } from "../app/backupReminder";
 import { toStorageError } from "../storage/errors";
 import type { Repository } from "../storage/repository";
 import { importFromFile, makeBackupFile } from "./backupFile";
@@ -20,6 +21,8 @@ import { deliverBackup, downloadFile } from "./shareBackup";
 export function setupBackupPanel(
   repo: Repository,
   onChanged: () => Promise<void>,
+  /** Runs after a backup was shared or downloaded, so the "last backup" line and the reminder follow. */
+  onBackedUp: () => Promise<void>,
 ): void {
   const makeButton = el<HTMLButtonElement>("backup-export");
   const loadButton = el<HTMLButtonElement>("backup-import");
@@ -57,6 +60,8 @@ export function setupBackupPanel(
       );
 
       status.textContent = deliveredMessage(result);
+      await recordDelivery(repo, result, Date.now());
+      await onBackedUp();
     } catch (err) {
       status.textContent = storageMessage(toStorageError(err).kind);
     } finally {
