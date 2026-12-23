@@ -1,5 +1,6 @@
 import {
   detectPlatform,
+  hasSavedRecords,
   installHintFor,
   isInAppBrowser,
   isStandalone,
@@ -31,7 +32,13 @@ export type InstallHintEnv = {
  * Shows a card that asks the person to add the app to the home screen, when that makes sense:
  * not on a computer, not when it already is on the home screen, and not for a while after "later".
  */
-export function setupInstallHint(repo: Repository, env: InstallHintEnv): void {
+export function setupInstallHint(
+  repo: Repository,
+  env: InstallHintEnv,
+): {
+  /** Looks at the saved records again, for when the first one is saved or a backup is loaded. */
+  refresh(): Promise<void>;
+} {
   const card = el<HTMLElement>("install-hint");
   const title = el<HTMLElement>("install-hint-title");
   const body = el<HTMLElement>("install-hint-body");
@@ -43,6 +50,7 @@ export function setupInstallHint(repo: Repository, env: InstallHintEnv): void {
   const inApp = isInAppBrowser(device.userAgent);
   let offered: InstallPromptEvent | undefined;
   let dismissedAt: number | undefined;
+  let hasRecords = false;
 
   function show(): void {
     const hint = installHintFor({
@@ -64,7 +72,7 @@ export function setupInstallHint(repo: Repository, env: InstallHintEnv): void {
       return;
     }
 
-    const texts = installHintTexts(hint);
+    const texts = installHintTexts(hint, hasRecords);
 
     title.textContent = texts.title;
     body.textContent = texts.body;
@@ -98,8 +106,15 @@ export function setupInstallHint(repo: Repository, env: InstallHintEnv): void {
     await markDismissed(repo, dismissedAt);
   });
 
-  void readDismissedAt(repo).then((value) => {
-    dismissedAt = value;
+  async function refresh(): Promise<void> {
+    hasRecords = await hasSavedRecords(repo);
     show();
+  }
+
+  void readDismissedAt(repo).then(async (value) => {
+    dismissedAt = value;
+    await refresh();
   });
+
+  return { refresh };
 }

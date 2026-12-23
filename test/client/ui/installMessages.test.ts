@@ -10,7 +10,7 @@ const SHOWN = [
 
 describe("installHintTexts", () => {
   test("every hint that is shown has a title and a body of its own", () => {
-    const all = SHOWN.map(installHintTexts);
+    const all = SHOWN.map((hint) => installHintTexts(hint));
 
     expect(new Set(all.map((t) => t.title)).size).toBe(SHOWN.length);
     expect(new Set(all.map((t) => t.body)).size).toBe(SHOWN.length);
@@ -36,6 +36,40 @@ describe("installHintTexts", () => {
   test("the chat-app hint says to open the link in another browser", () => {
     expect(installHintTexts("open-in-browser").body).toContain("브라우저");
   });
+
+  test.each(["ios-steps", "open-in-browser"] as const)(
+    "%s warns a person who already saved things: back up first, then load it in the new place",
+    (hint) => {
+      const { body } = installHintTexts(hint, true);
+
+      expect(body).toContain("백업");
+      expect(body).toContain("불러오");
+    },
+  );
+
+  test.each(["ios-steps", "open-in-browser"] as const)(
+    "%s says nothing about a backup to a person who has saved nothing yet",
+    (hint) => {
+      expect(installHintTexts(hint, false).body).not.toContain("백업");
+      expect(installHintTexts(hint).body).not.toContain("백업");
+    },
+  );
+
+  test("the warning says the records are kept apart, not that they are lost", () => {
+    const { body } = installHintTexts("ios-steps", true);
+
+    expect(body).toContain("따로");
+    expect(body).not.toMatch(/사라|지워져요\.? *$/);
+  });
+
+  test.each(["install-button", "android-menu"] as const)(
+    "%s is the same with or without saved records, because Chrome keeps one store for the tab and the app",
+    (hint) => {
+      expect(installHintTexts(hint, true)).toEqual(
+        installHintTexts(hint, false),
+      );
+    },
+  );
 
   test("the install button has its own label", () => {
     expect(installHintTexts("install-button").action).toBeDefined();

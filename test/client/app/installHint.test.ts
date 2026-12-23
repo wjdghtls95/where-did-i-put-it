@@ -1,6 +1,7 @@
 import { describe, expect, test } from "vitest";
 import {
   detectPlatform,
+  hasSavedRecords,
   type InstallHintInput,
   installHintFor,
   isInAppBrowser,
@@ -269,5 +270,49 @@ describe("remembering a dismissal", () => {
     await markDismissed(repo, 2);
 
     expect(await readDismissedAt(repo)).toBe(2);
+  });
+});
+
+describe("hasSavedRecords", () => {
+  const record = (id: string, extra: object = {}) => ({
+    id,
+    name: "볼펜",
+    placeId: "p1",
+    createdAt: 1,
+    updatedAt: 1,
+    ...extra,
+  });
+
+  test("is false for a phone with nothing saved", async () => {
+    expect(await hasSavedRecords(createMemoryRepository())).toBe(false);
+  });
+
+  test("is true once an item is saved", async () => {
+    const repo = createMemoryRepository();
+    await repo.putRecord(record("r1"));
+
+    expect(await hasSavedRecords(repo)).toBe(true);
+  });
+
+  test("a deleted item does not count: there is nothing a person would miss", async () => {
+    const repo = createMemoryRepository();
+    await repo.putRecord(record("r1", { deletedAt: 5, updatedAt: 5 }));
+
+    expect(await hasSavedRecords(repo)).toBe(false);
+  });
+
+  test("one live item among deleted ones counts", async () => {
+    const repo = createMemoryRepository();
+    await repo.putRecord(record("r1", { deletedAt: 5, updatedAt: 5 }));
+    await repo.putRecord(record("r2"));
+
+    expect(await hasSavedRecords(repo)).toBe(true);
+  });
+
+  test("a place with no item yet does not count", async () => {
+    const repo = createMemoryRepository();
+    await repo.putPlace({ id: "p1", name: "서랍", createdAt: 1, updatedAt: 1 });
+
+    expect(await hasSavedRecords(repo)).toBe(false);
   });
 });

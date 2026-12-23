@@ -76,7 +76,11 @@ async function start(): Promise<void> {
   panel.onSendNow(() => void auto.ask());
 
   // Asks a phone that has not added the app to its home screen to do so (not shown on a computer).
-  setupInstallHint(repo, { navigator, window, now: () => Date.now() });
+  const installHint = setupInstallHint(repo, {
+    navigator,
+    window,
+    now: () => Date.now(),
+  });
 
   const lightbox = setupLightbox();
   let refreshResults: () => Promise<void> = async () => undefined;
@@ -93,12 +97,15 @@ async function start(): Promise<void> {
   refreshResults = search.refresh;
   const form = setupAddForm(app, repo, async () => {
     await search.refresh();
+    // The first saved item changes what the install hint must say.
+    await installHint.refresh();
     void auto.ask();
   });
   // Data brought in from a backup shows in the lists and is queued to be sent like anything saved.
   setupBackupPanel(repo, async () => {
     await search.refresh();
     await form.start();
+    await installHint.refresh();
     void auto.ask();
   });
   const connection = setupConnectionPanel({
