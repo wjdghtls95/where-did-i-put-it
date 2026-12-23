@@ -30,6 +30,7 @@ import { pickPlacePhoto } from "./pickPlacePhoto";
 import { registerServiceWorker } from "./registerServiceWorker";
 import { createResults } from "./results";
 import { setupSearch } from "./search";
+import { setupShareApp } from "./shareApp";
 import { setupSyncPanel } from "./syncPanel";
 import { setupTabs } from "./tabs";
 
@@ -94,6 +95,8 @@ async function start(): Promise<void> {
     goToSettings: () => tabs.select("settings"),
     now: () => Date.now(),
   });
+
+  setupShareApp();
 
   const lightbox = setupLightbox();
   let refreshResults: () => Promise<void> = async () => undefined;

@@ -19,6 +19,7 @@ import type { ImportSummary } from "../app/backupRestore";
 import type { CameraError } from "../app/camera";
 import type { InstallHint } from "../app/installHint";
 import type { PersistenceResult } from "../app/persistence";
+import type { ShareResult } from "../app/shareApp";
 import type { AddRecordError } from "../app/usecases";
 import { clientConfig } from "../config";
 import type { StorageErrorKind } from "../storage/errors";
@@ -371,6 +372,25 @@ export function installHintTexts(
   return hasRecords && note !== undefined
     ? { ...texts, body: `${texts.body} ${note}` }
     : texts;
+}
+
+/** The words that go with the link when the app is passed on. Nothing of the sender is in them. */
+export function shareTexts(): { title: string; text: string } {
+  return {
+    title: "어디뒀지",
+    text: "물건을 어디에 뒀는지 사진으로 기억해 두는 앱이에요. 설치 없이 링크만 열면 돼요.",
+  };
+}
+
+const SHARE_RESULT_MESSAGES: Record<ShareResult, string> = {
+  shared: "링크를 보냈어요.",
+  copied: "링크를 복사했어요. 카카오톡이나 문자에 붙여 넣으세요.",
+  cancelled: "보내기를 취소했어요.",
+  failed: "보내지 못했어요. 아래 주소를 길게 눌러 복사해 주세요.",
+};
+
+export function shareResultMessage(result: ShareResult): string {
+  return SHARE_RESULT_MESSAGES[result];
 }
 
 /** The line in the backup card about when the last backup was made. */
