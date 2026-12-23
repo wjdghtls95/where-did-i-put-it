@@ -2,6 +2,7 @@
 
 import { sharedConfig } from "../../shared/config";
 import { createIdGenerator } from "../app/ids";
+import { createInstallOffer } from "../app/installOffer";
 import { type App, createApp } from "../app/usecases";
 import { clientConfig } from "../config";
 import { toStorageError } from "../storage/errors";
@@ -32,6 +33,10 @@ import { setupSyncPanel } from "./syncPanel";
 import { setupTabs } from "./tabs";
 
 async function start(): Promise<void> {
+  // Listening for Chrome's install offer comes before anything slow (opening the storage and so
+  // on), because an offer sent while nothing listens is lost.
+  const installOffer = createInstallOffer(window);
+
   // First of all: a pairing link in the address holds a one-time code, so it is taken out of the
   // address bar and the history before anything else can happen.
   const openedLink = takeLinkFromAddress(window);
@@ -76,11 +81,11 @@ async function start(): Promise<void> {
   panel.onSendNow(() => void auto.ask());
 
   // Asks a phone that has not added the app to its home screen to do so (not shown on a computer).
-  const installHint = setupInstallHint(repo, {
-    navigator,
-    window,
-    now: () => Date.now(),
-  });
+  const installHint = setupInstallHint(
+    repo,
+    { navigator, window, now: () => Date.now() },
+    installOffer,
+  );
 
   const lightbox = setupLightbox();
   let refreshResults: () => Promise<void> = async () => undefined;
