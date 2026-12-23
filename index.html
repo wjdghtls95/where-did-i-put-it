@@ -53,6 +53,12 @@
     <main>
       <!-- 찾기: the moment this app is for, so it comes first. -->
       <section id="view-find" class="view" aria-labelledby="tab-find">
+        <!-- 소개: shown once, to someone who has saved nothing. -->
+        <div id="intro-card" class="card" hidden>
+          <h2 id="intro-title"></h2>
+          <ol id="intro-steps" class="steps"></ol>
+          <button type="button" id="intro-start"></button>
+        </div>
         <fieldset class="mode">
           <legend class="visually-hidden">찾는 방법</legend>
           <button

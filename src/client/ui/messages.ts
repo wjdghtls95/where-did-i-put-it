@@ -374,6 +374,23 @@ export function installHintTexts(
     : texts;
 }
 
+/** The first-open card: what the app is, in three short steps, and the button that closes it. */
+export function introTexts(): {
+  title: string;
+  steps: readonly [string, string, string];
+  action: string;
+} {
+  return {
+    title: "어디뒀지는 이런 앱이에요",
+    steps: [
+      "물건을 둔 곳을 사진과 이름으로 적어 둬요.",
+      "나중에 이름으로 찾으면 둔 곳 사진이 나와요.",
+      "기록은 이 폰에 저장돼요. 백업 파일로 안전하게 보관하세요.",
+    ],
+    action: "시작하기",
+  };
+}
+
 /** The words that go with the link when the app is passed on. Nothing of the sender is in them. */
 export function shareTexts(): { title: string; text: string } {
   return {

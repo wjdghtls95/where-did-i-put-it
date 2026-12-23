@@ -591,3 +591,49 @@ fieldset img {
 .fold[open] > summary {
   color: var(--text);
 }
+
+/* ---------- the first-open card ---------- */
+
+/* The find screen is not a grid, so the card makes its own gap to the search choice below it. */
+#intro-card {
+  margin-bottom: var(--gap);
+}
+
+#intro-card[hidden] {
+  display: none;
+}
+
+.steps {
+  margin: 0;
+  padding-left: 1.4em;
+  display: grid;
+  gap: 6px;
+  color: var(--muted);
+  font-size: 0.95rem;
+  /* Korean breaks between words, not in the middle of one. */
+  word-break: keep-all;
+  overflow-wrap: break-word;
+}
+
+/* Every list item is styled as a boxed search result (a photo column, a border). These are plain
+   lines of text, so that look is taken back here. */
+.steps li {
+  display: list-item;
+  grid-template-columns: none;
+  gap: 0;
+  align-items: normal;
+  padding: 0;
+  background: none;
+  border: 0;
+  border-radius: 0;
+  cursor: default;
+}
+
+.steps li:active {
+  opacity: 1;
+}
+
+.steps li::marker {
+  color: var(--accent);
+  font-weight: 700;
+}
