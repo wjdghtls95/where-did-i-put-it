@@ -1,3 +1,4 @@
+import { isLive } from "../../shared/domain/lifecycle";
 import { clientConfig } from "../config";
 import type { Repository } from "../storage/repository";
 
@@ -108,6 +109,14 @@ export function installHintFor(input: InstallHintInput): InstallHint {
   }
 
   return input.canPromptInstall ? "install-button" : "android-menu";
+}
+
+/**
+ * True when at least one item is saved (and not deleted). A browser tab and the home-screen app
+ * keep their records apart on an iPhone, so such a person must carry them over by a backup.
+ */
+export async function hasSavedRecords(repo: Repository): Promise<boolean> {
+  return (await repo.listRecords()).some(isLive);
 }
 
 /** The time the hint was last put off, or nothing if it never was. */

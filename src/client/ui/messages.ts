@@ -327,13 +327,36 @@ const INSTALL_TEXTS: Record<
   },
 };
 
-/** The words of one install hint. `action` is the label of a button, only for the one-tap install. */
-export function installHintTexts(hint: InstallHintShown): {
+/**
+ * Said when the person has already saved things and is about to open the app somewhere new (the
+ * home screen, or the phone's own browser). Those places keep their records apart.
+ */
+const MOVE_RECORDS_NOTE =
+  "이미 저장한 기록이 있다면, 옮기기 전에 설정에서 “백업 만들기”를 하고 새로 연 곳의 설정에서 “백업 불러오기”를 하세요. 브라우저와 홈 화면 앱은 기록을 따로 저장해요.";
+
+/** The hints on an iPhone that send the person to a different place to use the app. */
+const HINTS_THAT_MOVE_THE_PERSON: readonly InstallHintShown[] = [
+  "ios-steps",
+  "open-in-browser",
+];
+
+/**
+ * The words of one install hint. `action` is the label of a button, only for the one-tap install.
+ * `hasRecords` adds the backup note to the hints that move the person somewhere else.
+ */
+export function installHintTexts(
+  hint: InstallHintShown,
+  hasRecords = false,
+): {
   title: string;
   body: string;
   action?: string;
 } {
-  return INSTALL_TEXTS[hint];
+  const texts = INSTALL_TEXTS[hint];
+
+  return hasRecords && HINTS_THAT_MOVE_THE_PERSON.includes(hint)
+    ? { ...texts, body: `${texts.body} ${MOVE_RECORDS_NOTE}` }
+    : texts;
 }
 
 const DELIVERED_MESSAGES: Record<DeliveryResult, string> = {
