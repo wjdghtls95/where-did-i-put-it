@@ -40,6 +40,13 @@ describe("shareResultMessage", () => {
     expect(shareResultMessage("failed")).toContain("복사");
   });
 
+  test("a failure points at the link field where it really is: above the message, not below", () => {
+    const message = shareResultMessage("failed");
+
+    expect(message).toContain("위");
+    expect(message).not.toContain("아래");
+  });
+
   test("a copy says that the link was copied, so the person knows to paste it", () => {
     expect(shareResultMessage("copied")).toContain("붙여");
   });

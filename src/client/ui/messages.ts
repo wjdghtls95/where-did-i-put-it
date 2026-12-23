@@ -386,7 +386,7 @@ const SHARE_RESULT_MESSAGES: Record<ShareResult, string> = {
   shared: "링크를 보냈어요.",
   copied: "링크를 복사했어요. 카카오톡이나 문자에 붙여 넣으세요.",
   cancelled: "보내기를 취소했어요.",
-  failed: "보내지 못했어요. 아래 주소를 길게 눌러 복사해 주세요.",
+  failed: "보내지 못했어요. 위 주소를 길게 눌러 복사해 주세요.",
 };
 
 export function shareResultMessage(result: ShareResult): string {

@@ -127,7 +127,7 @@ describe("appAddress", () => {
     ["a private tailnet name", "https://my-mac.example.ts.net:8443"],
     ["a name that only this network knows", "https://nas.local"],
     ["an internal name", "https://wiki.internal"],
-    ["a Tailscale address", "https://100.72.170.66"],
+    ["a Tailscale address", "https://100.64.0.1"],
   ])(
     "gives nothing for %s, which a friend could not open",
     (_label, origin) => {
@@ -198,7 +198,7 @@ describe("appAddress", () => {
 
   test("gives nothing for a private network address, which a friend could not open", () => {
     for (const origin of [
-      "https://192.168.1.3",
+      "https://192.168.0.10",
       "https://10.0.0.5",
       "https://172.16.0.1",
     ]) {
