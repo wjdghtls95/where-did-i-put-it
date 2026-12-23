@@ -71,6 +71,43 @@ describe("README", () => {
     expect(existsSync(root("LICENSE"))).toBe(true);
   });
 
+  test("does not say the data never leaves the device, now that a phone can send it to the user's own server", () => {
+    expect(readme).not.toMatch(/never leaves the device/i);
+    expect(readme).not.toMatch(/makes no network calls/i);
+    expect(readme).not.toMatch(/sends nothing anywhere/i);
+  });
+
+  test("says plainly where data can go: your own server once paired, and a backup file you share", () => {
+    expect(readme).toMatch(/your own (?:computer|server)/i);
+    expect(readme).toMatch(/backup file/i);
+  });
+
+  test("does not call things not built that are built", () => {
+    // Offline start (service worker), backup and sending to a server all exist now.
+    expect(readme).not.toMatch(/No service worker yet/i);
+    expect(readme).not.toMatch(/Start without internet\s*\|\s*not built/i);
+    expect(readme).not.toMatch(
+      /Export and import \(backup\)\s*\|\s*not built/i,
+    );
+  });
+
+  test("tells how to start the server and pair a phone, with scripts that exist", () => {
+    expect(readme).toMatch(/npm run server\b/);
+    expect(readme).toMatch(/npm run server:pair\b/);
+  });
+
+  test("names the settings that start the server, without any value that belongs to a person", () => {
+    for (const variable of [
+      "WDIP_DATA_DIR",
+      "WDIP_ALLOWED_ORIGIN",
+      "WDIP_PUBLIC_URL",
+    ]) {
+      expect(readme, variable).toContain(variable);
+    }
+    // The general form `https://*.ts.net` is fine; a real name such as `my-mac.example.ts.net` is not.
+    expect(readme).not.toMatch(/[a-z0-9-]+\.[a-z0-9-]+\.ts\.net/i);
+  });
+
   test("states what is not built yet, so nobody relies on it", () => {
     expect(readme).toMatch(/not built/i);
     expect(readme).toMatch(/back ?up/i);
