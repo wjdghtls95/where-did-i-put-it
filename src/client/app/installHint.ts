@@ -2,7 +2,7 @@ import { isLive } from "../../shared/domain/lifecycle";
 import { clientConfig } from "../config";
 import type { Repository } from "../storage/repository";
 
-export type Platform = "ios" | "android" | "other";
+export type Platform = "ios" | "android" | "desktop" | "other";
 
 /** What the hint says. `none` means nothing is shown. */
 export type InstallHint =
@@ -10,14 +10,16 @@ export type InstallHint =
   | "ios-steps"
   | "install-button"
   | "android-menu"
-  | "open-in-browser";
+  | "open-in-browser"
+  | "safari-dock";
 
 /** The parts of the browser that tell what device this is. */
 export type DeviceInfo = { userAgent: string; maxTouchPoints: number };
 
 /**
- * iPhone, iPad or Android phone, or something else. An iPad that shows the desktop site calls
- * itself a Mac, and only its touch screen gives it away.
+ * iPhone or iPad, an Android phone, a computer (Windows, Mac, Linux, a Chromebook), or something
+ * else that is not recognised. An iPad that shows the desktop site calls itself a Mac, and only
+ * its touch screen gives it away.
  */
 export function detectPlatform(device: DeviceInfo): Platform {
   const { userAgent, maxTouchPoints } = device;
@@ -32,7 +34,29 @@ export function detectPlatform(device: DeviceInfo): Platform {
 
   const touch = maxTouchPoints > clientConfig.install.touchPointsOfTouchScreen;
 
-  return /Macintosh/.test(userAgent) && touch ? "ios" : "other";
+  if (/Macintosh/.test(userAgent) && touch) {
+    return "ios";
+  }
+
+  return clientConfig.install.desktopMarkers.some((marker) =>
+    userAgent.includes(marker),
+  )
+    ? "desktop"
+    : "other";
+}
+
+/**
+ * True for Safari on a Mac. Safari has no install button; it adds an app through its File menu
+ * (the Dock). Other browsers write "Safari" in their user agent too, so they are ruled out.
+ */
+export function isMacSafari(userAgent: string): boolean {
+  return (
+    userAgent.includes("Macintosh") &&
+    userAgent.includes("Safari/") &&
+    !clientConfig.install.notSafariMarkers.some((marker) =>
+      userAgent.includes(marker),
+    )
+  );
 }
 
 /**
@@ -74,7 +98,9 @@ export type InstallHintInput = {
   standalone: boolean;
   platform: Platform;
   inApp: boolean;
-  /** True when the browser has offered a one-tap install (Chrome on Android). */
+  /** True for Safari on a Mac, which adds an app through its File menu. */
+  macSafari: boolean;
+  /** True when the browser has offered a one-tap install (Chrome on Android, Chrome and Edge on a computer). */
   canPromptInstall: boolean;
   /** When the person last chose "later", if ever. */
   dismissedAt: number | undefined;
@@ -98,6 +124,16 @@ export function installHintFor(input: InstallHintInput): InstallHint {
     if (input.now - dismissedAt < input.reshowAfterMs) {
       return "none";
     }
+  }
+
+  // A computer: the install button if the browser offers one, Safari's menu steps if it is Safari,
+  // and nothing otherwise (Firefox cannot install an app; an installed one needs nothing).
+  if (input.platform === "desktop") {
+    if (input.canPromptInstall) {
+      return "install-button";
+    }
+
+    return input.macSafari ? "safari-dock" : "none";
   }
 
   if (input.inApp) {

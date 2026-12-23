@@ -6,6 +6,7 @@ const SHOWN = [
   "install-button",
   "android-menu",
   "open-in-browser",
+  "safari-dock",
 ] as const;
 
 describe("installHintTexts", () => {
@@ -31,6 +32,27 @@ describe("installHintTexts", () => {
     expect(installHintTexts("android-menu").body).toMatch(
       /앱 설치|홈 화면에 추가/,
     );
+  });
+
+  test("the Safari hint names the menu and the Dock entry", () => {
+    const { body } = installHintTexts("safari-dock");
+
+    expect(body).toContain("Dock");
+    expect(body).toContain("파일");
+  });
+
+  test("the install button speaks of an app, not only of a phone's home screen, because it is also shown on computers", () => {
+    const { title, body } = installHintTexts("install-button");
+
+    expect(`${title}${body}`).not.toContain("홈 화면");
+  });
+
+  test("a computer's hints never warn about moving records: the tab and the app share one store there", () => {
+    for (const hint of ["install-button", "safari-dock"] as const) {
+      expect(installHintTexts(hint, true)).toEqual(
+        installHintTexts(hint, false),
+      );
+    }
   });
 
   test("the chat-app hint says to open the link in another browser", () => {

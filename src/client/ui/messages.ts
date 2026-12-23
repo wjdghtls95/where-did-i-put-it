@@ -315,8 +315,12 @@ const INSTALL_TEXTS: Record<
   },
   "install-button": {
     title: "앱으로 설치해서 쓰세요",
-    body: "홈 화면에서 앱처럼 바로 열려요. 인터넷이 없어도 열려요.",
+    body: "앱처럼 바로 열려요. 인터넷이 없어도 열려요.",
     action: "앱으로 설치",
+  },
+  "safari-dock": {
+    title: "Dock에 추가해서 쓰세요",
+    body: "화면 위쪽 메뉴 막대에서 “파일”을 누르고 “Dock에 추가”를 고르세요. 앱처럼 따로 열려요.",
   },
   "android-menu": {
     title: "Chrome 메뉴에서 앱으로 추가하세요",

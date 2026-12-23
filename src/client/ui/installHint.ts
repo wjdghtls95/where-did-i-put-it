@@ -3,6 +3,7 @@ import {
   hasSavedRecords,
   installHintFor,
   isInAppBrowser,
+  isMacSafari,
   isStandalone,
   markDismissed,
   readDismissedAt,
@@ -45,6 +46,7 @@ export function setupInstallHint(
   const device = env.navigator;
   const platform = detectPlatform(device);
   const inApp = isInAppBrowser(device.userAgent);
+  const macSafari = isMacSafari(device.userAgent);
   let dismissedAt: number | undefined;
   let hasRecords = false;
 
@@ -59,6 +61,7 @@ export function setupInstallHint(
         }),
       platform,
       inApp,
+      macSafari,
       canPromptInstall: offer.available(),
       dismissedAt,
       now: env.now(),
