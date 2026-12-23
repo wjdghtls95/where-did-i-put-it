@@ -7,15 +7,11 @@ import {
   markDismissed,
   readDismissedAt,
 } from "../app/installHint";
+import type { InstallOffer } from "../app/installOffer";
 import { clientConfig } from "../config";
 import type { Repository } from "../storage/repository";
 import { el } from "./dom";
 import { installHintTexts } from "./messages";
-
-/** The one-tap install that Chrome on Android offers, which the page may hold and use later. */
-type InstallPromptEvent = Event & {
-  prompt(): Promise<void>;
-};
 
 /** The parts of the browser this needs, passed in so nothing here reaches for a global. */
 export type InstallHintEnv = {
@@ -35,6 +31,7 @@ export type InstallHintEnv = {
 export function setupInstallHint(
   repo: Repository,
   env: InstallHintEnv,
+  offer: InstallOffer,
 ): {
   /** Looks at the saved records again, for when the first one is saved or a backup is loaded. */
   refresh(): Promise<void>;
@@ -48,19 +45,21 @@ export function setupInstallHint(
   const device = env.navigator;
   const platform = detectPlatform(device);
   const inApp = isInAppBrowser(device.userAgent);
-  let offered: InstallPromptEvent | undefined;
   let dismissedAt: number | undefined;
   let hasRecords = false;
 
   function show(): void {
     const hint = installHintFor({
-      standalone: isStandalone({
-        navigator: env.navigator,
-        matchMedia: (query) => env.window.matchMedia(query),
-      }),
+      // Installed during this visit counts too: the page is still the old tab until it is closed.
+      standalone:
+        offer.installed() ||
+        isStandalone({
+          navigator: env.navigator,
+          matchMedia: (query) => env.window.matchMedia(query),
+        }),
       platform,
       inApp,
-      canPromptInstall: offered !== undefined,
+      canPromptInstall: offer.available(),
       dismissedAt,
       now: env.now(),
       reshowAfterMs: clientConfig.install.reshowAfterMs,
@@ -81,22 +80,12 @@ export function setupInstallHint(
     card.hidden = false;
   }
 
-  // Chrome on Android offers a one-tap install by sending this event. Keep it for the button.
-  env.window.addEventListener("beforeinstallprompt", (event) => {
-    event.preventDefault();
-    offered = event as InstallPromptEvent;
-    show();
-  });
-
-  // Once installed, the card is not needed any more.
-  env.window.addEventListener("appinstalled", () => {
-    card.hidden = true;
-  });
+  // An offer that arrives, or an install that happens, changes what the card says.
+  offer.onChange(show);
 
   install.addEventListener("click", async () => {
-    await offered?.prompt();
-    // The event can be used once; if the person declined, the menu text is shown instead.
-    offered = undefined;
+    // The offer is used up by this; if the person declined, the menu text is shown instead.
+    await offer.prompt();
     show();
   });
 
