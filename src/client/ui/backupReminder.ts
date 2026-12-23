@@ -1,19 +1,12 @@
-import {
-  backupState,
-  isCopiedToServer,
-  readLastBackupAt,
-} from "../app/backupReminder";
+import { backupState, readLastBackupAt } from "../app/backupReminder";
 import { hasSavedRecords } from "../app/installHint";
 import { clientConfig } from "../config";
 import type { Repository } from "../storage/repository";
-import type { SyncStatus } from "../sync/status";
 import { el } from "./dom";
 import { backupReminderTexts, lastBackupLine } from "./messages";
 
 export type BackupReminderDeps = {
   repo: Repository;
-  /** What the sender says now, to know whether everything is already on the person's computer. */
-  syncStatus: () => Promise<SyncStatus>;
   /** Opens the settings screen, where the backup is made. */
   goToSettings: () => void;
   now: () => number;
@@ -46,7 +39,6 @@ export function setupBackupReminder(deps: BackupReminderDeps): {
       lastBackupAt,
       now,
       staleAfterMs: clientConfig.backupReminder.staleAfterMs,
-      copiedToServer: isCopiedToServer(await deps.syncStatus()),
     });
 
     // One notice at a time: the install hint comes first.

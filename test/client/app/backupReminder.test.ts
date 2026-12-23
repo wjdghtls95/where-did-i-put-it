@@ -3,14 +3,12 @@ import {
   type BackupStateInput,
   backupState,
   daysSince,
-  isCopiedToServer,
   markBackedUp,
   readLastBackupAt,
   recordDelivery,
 } from "../../../src/client/app/backupReminder";
 import { clientConfig } from "../../../src/client/config";
 import { createMemoryRepository } from "../../../src/client/storage/memory";
-import type { SyncStatus } from "../../../src/client/sync/status";
 
 const DAY = 24 * 60 * 60 * 1000;
 const now = 100 * DAY;
@@ -19,7 +17,6 @@ const base: BackupStateInput = {
   lastBackupAt: undefined,
   now,
   staleAfterMs: 7 * DAY,
-  copiedToServer: false,
 };
 
 describe("backupState", () => {
@@ -61,17 +58,16 @@ describe("backupState", () => {
     });
   });
 
-  test("everything already copied to the person's own computer needs no reminder", () => {
-    expect(backupState({ ...base, copiedToServer: true })).toEqual({
-      kind: "none",
-    });
-    expect(
-      backupState({
-        ...base,
-        copiedToServer: true,
-        lastBackupAt: now - 30 * DAY,
-      }),
-    ).toEqual({ kind: "none" });
+  test("a copy on the person's own computer does not stop the reminder: the app cannot restore from it", () => {
+    // The input has no such field on purpose. Until the app can load records back from the
+    // computer, the backup file is the only way to bring them back, so everyone is asked for one.
+    expect(Object.keys(base).sort()).toEqual([
+      "hasRecords",
+      "lastBackupAt",
+      "now",
+      "staleAfterMs",
+    ]);
+    expect(backupState(base)).toEqual({ kind: "never" });
   });
 
   test("a phone with nothing saved and a very old backup is still not reminded", () => {
@@ -90,38 +86,6 @@ describe("daysSince", () => {
 
   test("never goes below zero", () => {
     expect(daysSince(now + 5 * DAY, now)).toBe(0);
-  });
-});
-
-describe("isCopiedToServer", () => {
-  const status = (over: Partial<SyncStatus>): SyncStatus => ({
-    configured: true,
-    state: "idle",
-    pending: 0,
-    blocked: 0,
-    ...over,
-  });
-
-  test("is true when paired and nothing is waiting or refused", () => {
-    expect(isCopiedToServer(status({}))).toBe(true);
-  });
-
-  test("is false when not paired", () => {
-    expect(
-      isCopiedToServer(status({ configured: false, state: "not-configured" })),
-    ).toBe(false);
-  });
-
-  test("is false while anything waits to be sent", () => {
-    expect(isCopiedToServer(status({ pending: 1 }))).toBe(false);
-  });
-
-  test("is false when the server refused something", () => {
-    expect(isCopiedToServer(status({ blocked: 1 }))).toBe(false);
-  });
-
-  test("is false when the phone must be paired again, whatever the queue says", () => {
-    expect(isCopiedToServer(status({ state: "needs-pairing" }))).toBe(false);
   });
 });
 
