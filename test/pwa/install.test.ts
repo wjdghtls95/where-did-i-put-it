@@ -134,7 +134,22 @@ describe("security of the install files", () => {
     const withAddress = directives.filter((d) => /https?:\/\//.test(d));
 
     expect(withAddress).toEqual([
-      "connect-src 'self' https://*.ts.net ws://localhost:*",
+      "connect-src 'self' https://*.ts.net:* ws://localhost:*",
+    ]);
+  });
+
+  test("the tailnet address names any port, because a source without a port means port 443 only", () => {
+    // Port 443 of the computer is often taken by another service, so the server answers on another one.
+    expect(csp()).toMatch(/https:\/\/\*\.ts\.net:\*/);
+    expect(csp()).not.toMatch(/https:\/\/\*\.ts\.net(?!:)/);
+  });
+
+  test("the port wildcard is only for the tailnet, never for another address", () => {
+    const withPortWildcard = csp().match(/\S+:\*/g) ?? [];
+
+    expect(withPortWildcard.sort()).toEqual([
+      "https://*.ts.net:*",
+      "ws://localhost:*",
     ]);
   });
 
