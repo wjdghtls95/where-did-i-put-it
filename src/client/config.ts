@@ -44,6 +44,10 @@ export type ClientConfig = {
     desktopMarkers: readonly string[];
     /** Other browsers also write "Safari" in their user agent; these tell them apart from Safari. */
     notSafariMarkers: readonly string[];
+    /** The first Safari version that comes with a macOS that can add a web page to the Dock (macOS Sonoma 14). */
+    dockMinSafariVersion: number;
+    /** The name of that macOS version, shown to a person whose Safari lacks the menu entry. */
+    dockMinMacOs: string;
   };
   /** The reminder to make a backup file. */
   backupReminder: {
@@ -113,6 +117,8 @@ export const clientConfig = {
       "Firefox",
       "FxiOS",
     ],
+    dockMinSafariVersion: 17,
+    dockMinMacOs: "Sonoma 14",
   },
   backupReminder: {
     lastBackupKey: "lastBackupAt",
