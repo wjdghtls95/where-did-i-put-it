@@ -70,6 +70,12 @@ export function appAddress(address: AddressParts): string | undefined {
     return undefined;
   }
 
+  // An address written as numbers in the IPv6 way (in square brackets) is not worth passing on, and
+  // most of them, such as the ones Tailscale hands out, are private. Hiding all of them is simplest.
+  if (url.hostname.startsWith("[")) {
+    return undefined;
+  }
+
   const private_ =
     isPrivateAddress(url.hostname) ||
     clientConfig.share.unshareableHostSuffixes.some((suffix) =>

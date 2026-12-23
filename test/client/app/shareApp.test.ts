@@ -185,6 +185,34 @@ describe("appAddress", () => {
     expect(result !== undefined).toBe(passedOn);
   });
 
+  test.each([
+    [
+      "a private IPv6 address (Tailscale hands these out)",
+      "https://[fd7a:115c:a1e0::1]",
+    ],
+    ["a public-looking IPv6 address", "https://[2001:db8::1]"],
+    ["the IPv6 address of this computer", "https://[::1]"],
+    ["an IPv6 address with a port", "https://[2001:db8::1]:8443"],
+  ])(
+    "gives nothing for %s: a link made of numbers is not worth passing on, and no friend could open the private ones",
+    (_label, origin) => {
+      expect(
+        appAddress({ origin, pathname: "/", search: "", hash: "" }),
+      ).toBeUndefined();
+    },
+  );
+
+  test("even plain http to this computer over IPv6 gives nothing", () => {
+    expect(
+      appAddress({
+        origin: "http://[::1]:5173",
+        pathname: "/",
+        search: "",
+        hash: "",
+      }),
+    ).toBeUndefined();
+  });
+
   test("a name that only looks like an address is not taken for one", () => {
     expect(
       appAddress({
