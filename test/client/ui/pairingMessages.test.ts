@@ -1,8 +1,71 @@
 import { describe, expect, test } from "vitest";
 import {
+  connectConfirmMessage,
   connectionStatusMessage,
+  linkPreviewMessage,
   pairingErrorMessage,
 } from "../../../src/client/ui/messages";
+
+const SERVER = "https://my-mac.example.ts.net:8443";
+const CODE = "0123456789abcdef0123456789abcdef";
+
+describe("linkPreviewMessage", () => {
+  test("shows nothing while the field is empty", () => {
+    expect(linkPreviewMessage(undefined)).toBe("");
+  });
+
+  test("names the computer the link points at, in plain letters and not the encoded address", () => {
+    const message = linkPreviewMessage({
+      ok: true,
+      value: { server: SERVER, code: CODE },
+    });
+
+    expect(message).toContain("my-mac.example.ts.net:8443");
+    expect(message).not.toContain("https%3A");
+    expect(message).not.toContain("https://");
+  });
+
+  test("never shows the one-time code", () => {
+    const message = linkPreviewMessage({
+      ok: true,
+      value: { server: SERVER, code: CODE },
+    });
+
+    expect(message).not.toContain(CODE);
+  });
+
+  test("warns that only a link the person made themselves is safe", () => {
+    const message = linkPreviewMessage({
+      ok: true,
+      value: { server: SERVER, code: CODE },
+    });
+
+    expect(message).toContain("내가 만든 링크");
+  });
+
+  test("a link with a problem shows the problem instead of a computer", () => {
+    const message = linkPreviewMessage({ ok: false, error: "INVALID_SERVER" });
+
+    expect(message).toBe(pairingErrorMessage("INVALID_SERVER"));
+  });
+});
+
+describe("connectConfirmMessage", () => {
+  test("names the computer and says that items and photos will be sent there", () => {
+    const message = connectConfirmMessage(SERVER);
+
+    expect(message).toContain("my-mac.example.ts.net:8443");
+    expect(message).toContain("사진");
+  });
+
+  test("a look-alike name is shown whole, so it can be told apart", () => {
+    const message = connectConfirmMessage(
+      "https://my-mac.example.ts.net.evil.example",
+    );
+
+    expect(message).toContain("my-mac.example.ts.net.evil.example");
+  });
+});
 
 describe("pairingErrorMessage", () => {
   test("every kind of problem has its own plain message", () => {

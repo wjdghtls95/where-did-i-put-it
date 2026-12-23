@@ -3,11 +3,14 @@ import type { Repository } from "../storage/repository";
 import { connectWithLink, disconnect } from "../sync/connect";
 import type { Connection } from "../sync/connection";
 import { loadConnection } from "../sync/connection";
+import { parsePairingLink } from "../sync/pairingLink";
 import type { RemoteSink } from "../sync/sink";
 import type { SwitchableSink } from "../sync/switchableSink";
 import { el } from "./dom";
 import {
+  connectConfirmMessage,
   connectionStatusMessage,
+  linkPreviewMessage,
   pairingErrorMessage,
   storageMessage,
   texts,
@@ -39,6 +42,18 @@ export function setupConnectionPanel(deps: ConnectionPanelDeps): {
   const connect = el<HTMLButtonElement>("pair-connect");
   const disconnectButton = el<HTMLButtonElement>("pair-disconnect");
   const message = el<HTMLParagraphElement>("pair-message");
+  const preview = el<HTMLParagraphElement>("pair-preview");
+
+  /** Names the computer the link in the field points at, so it can be read before connecting. */
+  function showPreview(): void {
+    const text = field.value.trim();
+
+    preview.textContent = linkPreviewMessage(
+      text === "" ? undefined : parsePairingLink(text),
+    );
+  }
+
+  field.addEventListener("input", showPreview);
 
   async function refresh(): Promise<void> {
     const connection = await loadConnection(deps.repo);
@@ -48,6 +63,13 @@ export function setupConnectionPanel(deps: ConnectionPanelDeps): {
   }
 
   connect.addEventListener("click", async () => {
+    // The last look before anything is sent: which computer will get the items and photos.
+    const link = parsePairingLink(field.value);
+
+    if (link.ok && !window.confirm(connectConfirmMessage(link.value.server))) {
+      return;
+    }
+
     connect.disabled = true;
     message.textContent = texts.pairing;
 
@@ -57,6 +79,7 @@ export function setupConnectionPanel(deps: ConnectionPanelDeps): {
       if (result.ok) {
         // The link is one-time: leaving it in the field would only invite a second, failing try.
         field.value = "";
+        showPreview();
         message.textContent = texts.paired;
         await refresh();
         deps.onChanged();
@@ -89,6 +112,7 @@ export function setupConnectionPanel(deps: ConnectionPanelDeps): {
     refresh,
     offer(link) {
       field.value = link;
+      showPreview();
       message.textContent = texts.checkLinkThenConnect;
     },
   };

@@ -62,6 +62,34 @@ export type AddressWindow = {
   history: { replaceState(data: null, unused: string, url: string): void };
 };
 
+/** What watching the address needs from the window. */
+export type WatchedWindow = AddressWindow & {
+  addEventListener(type: "hashchange", listener: () => void): void;
+  removeEventListener(type: "hashchange", listener: () => void): void;
+};
+
+/**
+ * Hands over a pairing link that appears in the address while the app is already open (a link
+ * opened in the same tab only changes the part after "#", so the app does not start again). Each
+ * link is taken out of the address at once, like one found at the start. Returns a way to stop.
+ */
+export function watchForPairingLinks(
+  win: WatchedWindow,
+  onLink: (link: string) => void,
+): () => void {
+  const listener = () => {
+    const link = takeLinkFromAddress(win);
+
+    if (link !== undefined) {
+      onLink(link);
+    }
+  };
+
+  win.addEventListener("hashchange", listener);
+
+  return () => win.removeEventListener("hashchange", listener);
+}
+
 /**
  * Takes a pairing link out of the page's address. Opening the link starts the app with the link
  * after the "#"; it is removed from the address and the history at once, so the one-time code does

@@ -11,7 +11,7 @@ import { browserFetch } from "../sync/browserFetch";
 import { restoreConnection } from "../sync/connect";
 import type { Connection } from "../sync/connection";
 import { createHttpSink } from "../sync/httpSink";
-import { takeLinkFromAddress } from "../sync/pairingLink";
+import { takeLinkFromAddress, watchForPairingLinks } from "../sync/pairingLink";
 import { sha256Hex } from "../sync/sha256";
 import { unconfiguredSink } from "../sync/sink";
 import { createSwitchableSink } from "../sync/switchableSink";
@@ -114,6 +114,12 @@ async function start(): Promise<void> {
     }
   });
   tabs.select("find");
+
+  // The same for a link opened in the tab that is already open: only the "#" changes then.
+  watchForPairingLinks(window, (link) => {
+    connection.offer(link);
+    tabs.select("settings");
+  });
 
   // A link that was opened is only offered: a person checks the computer it names and taps "연결".
   if (openedLink !== undefined) {

@@ -19,8 +19,10 @@ export type ClientConfig = {
     sendTimeoutMs: number;
     /** How long pairing may take before it counts as "cannot reach the server", in milliseconds. */
     pairTimeoutMs: number;
-    /** The keys under which the connection to the server is kept in the store. */
-    connectionKeys: { server: string; token: string; deviceId: string };
+    /** The one key under which the whole connection to the server is kept, so it is written in one step. */
+    connectionKey: string;
+    /** The key that remembers which server the phone last sent to, even after disconnecting. */
+    lastServerKey: string;
     /** The names of the two parts of a pairing link, after the "#". */
     linkFields: { server: string; code: string };
   };
@@ -61,11 +63,8 @@ export const clientConfig = {
   sync: {
     sendTimeoutMs: 30_000,
     pairTimeoutMs: 15_000,
-    connectionKeys: {
-      server: "connection.server",
-      token: "connection.token",
-      deviceId: "connection.deviceId",
-    },
+    connectionKey: "connection",
+    lastServerKey: "lastServer",
     linkFields: { server: "server", code: "code" },
   },
   ui: { recentPlaceCount: 6 },

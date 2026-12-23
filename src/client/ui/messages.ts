@@ -13,6 +13,7 @@ import {
   type ImageError,
   megabytes,
 } from "../../shared/domain/photos";
+import type { Result } from "../../shared/domain/records";
 import type { ImportSummary } from "../app/backupRestore";
 import type { CameraError } from "../app/camera";
 import type { PersistenceResult } from "../app/persistence";
@@ -20,7 +21,7 @@ import type { AddRecordError } from "../app/usecases";
 import type { StorageErrorKind } from "../storage/errors";
 import type { Connection } from "../sync/connection";
 import type { PairError } from "../sync/pair";
-import type { PairingLinkError } from "../sync/pairingLink";
+import type { PairingLink, PairingLinkError } from "../sync/pairingLink";
 import type { SyncStatus } from "../sync/status";
 import type { ImportError } from "./backupFile";
 import type { DeliveryResult } from "./shareBackup";
@@ -244,6 +245,34 @@ export function pairingErrorMessage(
   error: PairingLinkError | PairError,
 ): string {
   return PAIRING_MESSAGES[error];
+}
+
+/** The computer a server address names, as a person reads it: the host name and the port. */
+const computerOf = (server: string): string => new URL(server).host;
+
+/**
+ * What is shown under the link field before connecting. The computer is named in plain letters
+ * (the address inside the link is encoded and may be cut off on a phone), because tapping
+ * "연결" sends the person's items and photos there. Nothing is shown for an empty field, and the
+ * one-time code is never shown.
+ */
+export function linkPreviewMessage(
+  parsed: Result<PairingLink, PairingLinkError> | undefined,
+): string {
+  if (parsed === undefined) {
+    return "";
+  }
+
+  if (!parsed.ok) {
+    return pairingErrorMessage(parsed.error);
+  }
+
+  return `연결할 컴퓨터: ${computerOf(parsed.value.server)}. 내가 만든 링크일 때만 연결하세요. 연결하면 물건과 사진을 이 컴퓨터로 보내요.`;
+}
+
+/** Asked right before connecting: the last chance to see which computer will get the data. */
+export function connectConfirmMessage(server: string): string {
+  return `${computerOf(server)} 컴퓨터에 연결해서 물건과 사진을 보낼까요? 내가 만든 링크가 아니면 취소하세요.`;
 }
 
 /** Which computer the phone is paired with. Only the host name is shown, never the token. */

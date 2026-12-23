@@ -1,4 +1,5 @@
 import type { Result } from "../../shared/domain/records";
+import { clientConfig } from "../config";
 import type { Repository } from "../storage/repository";
 import {
   type Connection,
@@ -8,6 +9,7 @@ import {
 } from "./connection";
 import { type PairError, pairWithServer } from "./pair";
 import { type PairingLinkError, parsePairingLink } from "./pairingLink";
+import { queueEverything } from "./requeue";
 import { type RemoteSink, unconfiguredSink } from "./sink";
 import type { SwitchableSink } from "./switchableSink";
 
@@ -48,6 +50,15 @@ export async function connectWithLink(
 
   // Saved first: if this fails the phone has a token it cannot keep, so it must not look connected.
   await saveConnection(deps.repo, paired.value);
+
+  // A server the phone has not sent to before has none of what the old one received.
+  const lastServer = await deps.repo.getMeta(clientConfig.sync.lastServerKey);
+
+  if (typeof lastServer === "string" && lastServer !== paired.value.server) {
+    await queueEverything(deps.repo);
+  }
+
+  await deps.repo.putMeta(clientConfig.sync.lastServerKey, paired.value.server);
   deps.sink.use(deps.makeSink(paired.value));
 
   return paired;
