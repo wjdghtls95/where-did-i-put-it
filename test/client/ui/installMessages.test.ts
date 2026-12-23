@@ -47,12 +47,31 @@ describe("installHintTexts", () => {
     expect(`${title}${body}`).not.toContain("홈 화면");
   });
 
-  test("a computer's hints never warn about moving records: the tab and the app share one store there", () => {
-    for (const hint of ["install-button", "safari-dock"] as const) {
-      expect(installHintTexts(hint, true)).toEqual(
-        installHintTexts(hint, false),
-      );
-    }
+  test("the install button does not warn about moving records: Chrome keeps one store for the tab and the app", () => {
+    expect(installHintTexts("install-button", true)).toEqual(
+      installHintTexts("install-button", false),
+    );
+  });
+
+  test("the Dock steps warn a person who already saved things: Safari keeps the Dock app's records apart", () => {
+    const { body } = installHintTexts("safari-dock", true);
+
+    expect(body).toContain("백업");
+    expect(body).toContain("불러오");
+    expect(body).toContain("Dock");
+    expect(body).toContain("따로");
+  });
+
+  test("the Dock steps say nothing about a backup to a person who has saved nothing yet", () => {
+    expect(installHintTexts("safari-dock", false).body).not.toContain("백업");
+  });
+
+  test("the note names the place the person goes to, so each hint says its own thing", () => {
+    const dock = installHintTexts("safari-dock", true).body;
+    const phone = installHintTexts("ios-steps", true).body;
+
+    expect(dock).not.toContain("홈 화면 앱");
+    expect(phone).not.toContain("Dock");
   });
 
   test("the chat-app hint says to open the link in another browser", () => {
