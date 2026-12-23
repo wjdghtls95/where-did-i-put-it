@@ -215,6 +215,13 @@ export function importSummaryMessage(summary: ImportSummary): string {
     .join(" · ");
 }
 
+/** Said when the backup is bigger than this app can load again, so it was not made. */
+export function backupTooBigMessage(withPhotos: boolean): string {
+  return withPhotos
+    ? "백업이 너무 커서 만들지 않았어요. “사진도 담기”를 끄고 다시 해 보세요."
+    : "백업이 너무 커서 만들지 않았어요. 물건이 아주 많아요. 나눠서 정리해 주세요.";
+}
+
 const DELIVERED_MESSAGES: Record<DeliveryResult, string> = {
   shared: "백업을 보냈어요.",
   downloaded: "백업 파일을 내려받았어요. 파일 앱에서 확인해 보세요.",
