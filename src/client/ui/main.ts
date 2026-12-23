@@ -9,6 +9,7 @@ import { unconfiguredSink } from "../sync/sink";
 import { createSyncer } from "../sync/syncer";
 import { wireAutoFlush } from "../sync/triggers";
 import { setupAddForm } from "./addForm";
+import { setupBackupPanel } from "./backupPanel";
 import { el } from "./dom";
 import { setupLightbox } from "./lightbox";
 import { storageMessage } from "./messages";
@@ -63,6 +64,12 @@ async function start(): Promise<void> {
   refreshResults = search.refresh;
   const form = setupAddForm(app, repo, async () => {
     await search.refresh();
+    void auto.ask();
+  });
+  // Data brought in from a backup shows in the lists and is queued to be sent like anything saved.
+  setupBackupPanel(repo, async () => {
+    await search.refresh();
+    await form.start();
     void auto.ask();
   });
   const tabs = setupTabs((tab) => {

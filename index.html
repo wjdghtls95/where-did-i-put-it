@@ -166,6 +166,27 @@
           <p id="persist-status" class="hint"></p>
         </div>
         <div class="card">
+          <h2>백업</h2>
+          <p class="hint">
+            물건과 장소를 파일 하나로 내보내요. 메일이나 파일 앱으로 보관해 두면
+            기기를 바꾸거나 지워졌을 때 되살릴 수 있어요.
+          </p>
+          <label class="check">
+            <input type="checkbox" id="backup-photos" checked />
+            사진도 담기 (끄면 파일이 훨씬 작아요)
+          </label>
+          <div class="photo-actions">
+            <button type="button" id="backup-export" class="secondary">
+              백업 만들기
+            </button>
+            <button type="button" id="backup-import" class="secondary">
+              백업 불러오기
+            </button>
+          </div>
+          <input type="file" id="backup-file" accept="application/json,.json" hidden />
+          <p id="backup-status" class="hint" role="status"></p>
+        </div>
+        <div class="card">
           <h2>내 컴퓨터로 보내기</h2>
           <p id="sync-status" class="hint" role="status"></p>
           <div class="photo-actions">

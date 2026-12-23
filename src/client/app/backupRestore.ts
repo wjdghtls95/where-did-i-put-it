@@ -24,10 +24,11 @@ export async function exportBackup(
   repo: Repository,
   options: ExportOptions,
 ): Promise<BackupFile> {
+  // Photos are the big part of the data: without them in the file, they are not even read.
   const [places, records, photos] = await Promise.all([
     repo.listPlaces(),
     repo.listRecords(),
-    repo.listPhotos(),
+    options.includePhotos ? repo.listPhotos() : Promise.resolve([]),
   ]);
 
   return buildBackup({

@@ -22,6 +22,15 @@ export type ClientConfig = {
     /** How many recently used places are offered as quick choices when putting an item. */
     recentPlaceCount: number;
   };
+  /** The backup file the user makes and brings back. */
+  backup: {
+    /** The start of the file name; the date and the extension follow. */
+    fileNamePrefix: string;
+    fileExtension: string;
+    mime: string;
+    /** A bigger file is refused before it is read, so reading it cannot use up the phone's memory. */
+    maxFileBytes: number;
+  };
   /** What the service worker (the part that lets the app open without internet) keeps and how. */
   serviceWorker: {
     /** The start of the names of this app's saved files, so its own older versions can be told from other apps'. */
@@ -45,6 +54,12 @@ export const clientConfig = {
   storage: { dbName: "where-did-i-put-it" },
   sync: { sendTimeoutMs: 30_000 },
   ui: { recentPlaceCount: 6 },
+  backup: {
+    fileNamePrefix: "where-did-i-put-it-backup",
+    fileExtension: ".json",
+    mime: "application/json",
+    maxFileBytes: 200 * 1024 * 1024,
+  },
   serviceWorker: {
     cachePrefix: "where-did-i-put-it-",
     cacheName: "where-did-i-put-it-v1",
