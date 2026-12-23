@@ -17,6 +17,14 @@ export type ClientConfig = {
   sync: {
     /** How long one send may take before it counts as "no connection", in milliseconds. */
     sendTimeoutMs: number;
+    /** How long pairing may take before it counts as "cannot reach the server", in milliseconds. */
+    pairTimeoutMs: number;
+    /** The one key under which the whole connection to the server is kept, so it is written in one step. */
+    connectionKey: string;
+    /** The key that remembers which server the phone last sent to, even after disconnecting. */
+    lastServerKey: string;
+    /** The names of the two parts of a pairing link, after the "#". */
+    linkFields: { server: string; code: string };
   };
   ui: {
     /** How many recently used places are offered as quick choices when putting an item. */
@@ -52,7 +60,13 @@ export const clientConfig = {
   camera: { facingMode: "environment", idealWidth: 1920, idealHeight: 1080 },
   image: { jpegQuality: 0.8 },
   storage: { dbName: "where-did-i-put-it" },
-  sync: { sendTimeoutMs: 30_000 },
+  sync: {
+    sendTimeoutMs: 30_000,
+    pairTimeoutMs: 15_000,
+    connectionKey: "connection",
+    lastServerKey: "lastServer",
+    linkFields: { server: "server", code: "code" },
+  },
   ui: { recentPlaceCount: 6 },
   backup: {
     fileNamePrefix: "where-did-i-put-it-backup",

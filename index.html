@@ -8,7 +8,7 @@
     />
     <meta
       http-equiv="Content-Security-Policy"
-      content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' blob:; media-src 'self' blob:; connect-src 'self' ws://localhost:*; base-uri 'none'; form-action 'none'"
+      content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' blob:; media-src 'self' blob:; connect-src 'self' https://*.ts.net ws://localhost:*; base-uri 'none'; form-action 'none'"
     />
     <meta name="theme-color" content="#5b6cff" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -188,6 +188,27 @@
         </div>
         <div class="card">
           <h2>내 컴퓨터로 보내기</h2>
+          <p id="connection-status" class="hint" role="status"></p>
+          <label for="pair-link">연결 링크</label>
+          <input
+            type="text"
+            id="pair-link"
+            inputmode="url"
+            autocomplete="off"
+            autocapitalize="off"
+            spellcheck="false"
+            placeholder="컴퓨터에서 만든 링크를 붙여 넣기"
+          />
+          <p id="pair-preview" class="hint" role="status"></p>
+          <div class="photo-actions">
+            <button type="button" id="pair-connect" class="secondary">
+              연결
+            </button>
+            <button type="button" id="pair-disconnect" class="secondary" hidden>
+              연결 끊기
+            </button>
+          </div>
+          <p id="pair-message" class="hint" role="status"></p>
           <p id="sync-status" class="hint" role="status"></p>
           <div class="photo-actions">
             <button type="button" id="sync-now" class="secondary">
