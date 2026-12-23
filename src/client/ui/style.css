@@ -603,6 +603,11 @@ fieldset img {
   display: none;
 }
 
+/* The title is a plain strong, like the one in the notices, and looks like the other card titles. */
+.card-title {
+  font-size: 1.05rem;
+}
+
 .steps {
   margin: 0;
   padding-left: 1.4em;
