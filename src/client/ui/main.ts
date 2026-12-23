@@ -1,15 +1,25 @@
 /** Starts the app: opens the storage, builds the parts and connects them to the page. */
+
+import { sharedConfig } from "../../shared/config";
 import { createIdGenerator } from "../app/ids";
 import { type App, createApp } from "../app/usecases";
 import { clientConfig } from "../config";
 import { toStorageError } from "../storage/errors";
 import { createIndexedDbRepository } from "../storage/indexeddb";
 import type { Repository } from "../storage/repository";
+import { browserFetch } from "../sync/browserFetch";
+import { restoreConnection } from "../sync/connect";
+import type { Connection } from "../sync/connection";
+import { createHttpSink } from "../sync/httpSink";
+import { takeLinkFromAddress } from "../sync/pairingLink";
+import { sha256Hex } from "../sync/sha256";
 import { unconfiguredSink } from "../sync/sink";
+import { createSwitchableSink } from "../sync/switchableSink";
 import { createSyncer } from "../sync/syncer";
 import { wireAutoFlush } from "../sync/triggers";
 import { setupAddForm } from "./addForm";
 import { setupBackupPanel } from "./backupPanel";
+import { setupConnectionPanel } from "./connectionPanel";
 import { el } from "./dom";
 import { setupLightbox } from "./lightbox";
 import { storageMessage } from "./messages";
@@ -21,6 +31,10 @@ import { setupSyncPanel } from "./syncPanel";
 import { setupTabs } from "./tabs";
 
 async function start(): Promise<void> {
+  // First of all: a pairing link in the address holds a one-time code, so it is taken out of the
+  // address bar and the history before anything else can happen.
+  const openedLink = takeLinkFromAddress(window);
+
   let repo: Repository;
   let app: App;
   try {
@@ -36,10 +50,20 @@ async function start(): Promise<void> {
     return;
   }
 
-  // No server can be paired yet, so the sink is "not configured": items queue up but nothing is sent.
+  // Until the phone is paired the sink is "not configured": items queue up but nothing is sent.
+  const sink = createSwitchableSink(unconfiguredSink);
+  const makeSink = (connection: Connection) =>
+    createHttpSink({
+      baseUrl: connection.server,
+      token: connection.token,
+      fetch: browserFetch,
+      sha256: (bytes) => sha256Hex(bytes, crypto.subtle),
+    });
+  await restoreConnection(repo, sink, makeSink);
+
   const syncer = createSyncer({
     repo,
-    sink: unconfiguredSink,
+    sink,
     now: () => Date.now(),
     delay: (ms) => new Promise((resolve) => setTimeout(resolve, ms)),
   });
@@ -72,12 +96,30 @@ async function start(): Promise<void> {
     await form.start();
     void auto.ask();
   });
+  const connection = setupConnectionPanel({
+    repo,
+    sink,
+    fetch: browserFetch,
+    makeSink,
+    deviceName: sharedConfig.sync.pairing.defaultName,
+    onChanged: () => {
+      void panel.refresh();
+      void auto.ask();
+    },
+  });
   const tabs = setupTabs((tab) => {
     if (tab === "settings") {
       void panel.refresh();
+      void connection.refresh();
     }
   });
   tabs.select("find");
+
+  // A link that was opened is only offered: a person checks the computer it names and taps "연결".
+  if (openedLink !== undefined) {
+    connection.offer(openedLink);
+    tabs.select("settings");
+  }
   auto.listen();
   await Promise.all([search.refresh(), form.start(), auto.start()]);
 }

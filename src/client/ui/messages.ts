@@ -18,6 +18,9 @@ import type { CameraError } from "../app/camera";
 import type { PersistenceResult } from "../app/persistence";
 import type { AddRecordError } from "../app/usecases";
 import type { StorageErrorKind } from "../storage/errors";
+import type { Connection } from "../sync/connection";
+import type { PairError } from "../sync/pair";
+import type { PairingLinkError } from "../sync/pairingLink";
 import type { SyncStatus } from "../sync/status";
 import type { ImportError } from "./backupFile";
 import type { DeliveryResult } from "./shareBackup";
@@ -35,6 +38,13 @@ export const texts = {
   placeMissing: "장소 없음",
   searchItem: "물건 이름으로 찾기",
   searchPlace: "장소 이름으로 찾기",
+  pairing: "연결하는 중…",
+  paired: "연결했어요. 저장해 둔 것부터 보내요.",
+  disconnected:
+    "연결을 끊었어요. 보낼 것은 그대로 남아 있어요. 컴퓨터에서도 이 폰을 막으려면 revoke 명령을 쓰세요.",
+  confirmDisconnect: "이 컴퓨터와의 연결을 끊을까요?",
+  checkLinkThenConnect:
+    "링크를 확인하고 아래 “연결”을 눌러 주세요. 내가 만든 링크일 때만 연결하세요.",
   backupMaking: "백업을 만드는 중…",
   backupLoading: "백업을 가져오는 중…",
   backupShareTitle: "어디뒀지 백업",
@@ -213,6 +223,38 @@ export function importSummaryMessage(summary: ImportSummary): string {
   ]
     .filter(Boolean)
     .join(" · ");
+}
+
+const PAIRING_MESSAGES: Record<PairingLinkError | PairError, string> = {
+  NOT_A_LINK:
+    "연결 링크가 아니에요. 컴퓨터에서 만든 링크를 통째로 붙여 넣어 주세요.",
+  INVALID_SERVER:
+    "링크 안의 서버 주소가 올바르지 않아요. https 주소만 쓸 수 있어요.",
+  INVALID_CODE: "링크 안의 코드가 올바르지 않아요. 링크를 새로 만들어 주세요.",
+  CODE_REJECTED:
+    "코드가 맞지 않거나 이미 썼거나 시간이 지났어요. 컴퓨터에서 링크를 새로 만들어 주세요.",
+  TOO_MANY_TRIES:
+    "틀린 시도가 너무 많아서 잠시 막혔어요. 1분쯤 뒤에 다시 해 주세요.",
+  UNREACHABLE:
+    "컴퓨터에 닿지 않았어요. 컴퓨터가 켜져 있고 같은 Tailscale에 연결돼 있는지 확인해 주세요.",
+  BAD_ANSWER: "이 앱의 서버가 아닌 것 같아요. 링크의 주소를 확인해 주세요.",
+};
+
+export function pairingErrorMessage(
+  error: PairingLinkError | PairError,
+): string {
+  return PAIRING_MESSAGES[error];
+}
+
+/** Which computer the phone is paired with. Only the host name is shown, never the token. */
+export function connectionStatusMessage(
+  connection: Connection | undefined,
+): string {
+  if (connection === undefined) {
+    return "연결 안 됨. 컴퓨터에서 만든 링크를 붙여 넣으면 연결돼요.";
+  }
+
+  return `연결됨: ${new URL(connection.server).hostname}`;
 }
 
 const DELIVERED_MESSAGES: Record<DeliveryResult, string> = {

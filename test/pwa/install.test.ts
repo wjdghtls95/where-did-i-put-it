@@ -126,8 +126,19 @@ describe("security of the install files", () => {
     expect(csp()).toContain("script-src 'self'");
   });
 
-  test("no external web address appears in the policy, the page or the manifest", () => {
-    expect(csp()).not.toMatch(/https?:\/\//);
+  test("the only outside address the policy allows is the user's own computer on the tailnet, for sending only", () => {
+    const directives = csp()
+      .split(";")
+      .map((d) => d.trim())
+      .filter(Boolean);
+    const withAddress = directives.filter((d) => /https?:\/\//.test(d));
+
+    expect(withAddress).toEqual([
+      "connect-src 'self' https://*.ts.net ws://localhost:*",
+    ]);
+  });
+
+  test("no external web address appears in the page or the manifest", () => {
     const page = text("index.html").replace(csp(), "");
     expect(page).not.toMatch(/https?:\/\//);
     expect(text("public/manifest.webmanifest")).not.toMatch(/https?:\/\//);
