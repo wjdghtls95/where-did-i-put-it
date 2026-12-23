@@ -22,3 +22,4 @@ backups/
 # local AI tool files
 .claude/settings.local.json
 .claude/worktrees/
+.wrangler/

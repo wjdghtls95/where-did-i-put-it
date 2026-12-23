@@ -1,0 +1,10 @@
+// Publishes the built app (the `dist` folder) as plain files. There is no program here: nothing
+// runs on Cloudflare's side except handing the files out. Keep it free of anything personal
+// (no account id, no route): a test checks which keys may appear.
+{
+  "name": "where-did-i-put-it",
+  "compatibility_date": "2026-12-23",
+  "assets": {
+    "directory": "./dist"
+  }
+}
