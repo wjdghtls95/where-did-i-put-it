@@ -1,6 +1,7 @@
 import { describe, expect, test } from "vitest";
 import {
   backupErrorMessage,
+  backupTooBigMessage,
   deliveredMessage,
   importSummaryMessage,
 } from "../../../src/client/ui/messages";
@@ -87,6 +88,17 @@ describe("importSummaryMessage", () => {
 
     expect(message).not.toContain("새로 가져올 것이 없어요");
     expect(message).toContain("2");
+  });
+});
+
+describe("backupTooBigMessage", () => {
+  test("with photos, it suggests leaving them out", () => {
+    expect(backupTooBigMessage(true)).toContain("사진");
+  });
+
+  test("without photos, it does not suggest leaving them out again", () => {
+    expect(backupTooBigMessage(false)).not.toBe(backupTooBigMessage(true));
+    expect(backupTooBigMessage(false)).not.toContain("빼고");
   });
 });
 

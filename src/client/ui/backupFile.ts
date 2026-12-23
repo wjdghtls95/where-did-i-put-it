@@ -1,7 +1,12 @@
 import type { BackupError, BackupFile } from "../../shared/backup/format";
 import { parseBackup } from "../../shared/backup/parse";
 import type { Result } from "../../shared/domain/records";
-import { type ImportSummary, importBackup } from "../app/backupRestore";
+import {
+  type ExportOptions,
+  exportBackup,
+  type ImportSummary,
+  importBackup,
+} from "../app/backupRestore";
 import { clientConfig } from "../config";
 import type { Repository } from "../storage/repository";
 
@@ -31,6 +36,30 @@ export function backupToText(file: BackupFile): string {
   return JSON.stringify(file);
 }
 
+/** The one rule for "too big", used both when making a backup and when loading one. */
+const isOverLimit = (size: number, limit: number) => size > limit;
+
+/**
+ * Makes the backup file, or says it is too big. A file bigger than the loading limit is not
+ * handed out, because this app would then refuse to load its own backup.
+ */
+export async function makeBackupFile(
+  repo: Repository,
+  options: ExportOptions,
+  limit: number = clientConfig.backup.maxFileBytes,
+): Promise<Result<File, { code: "BACKUP_TOO_BIG" }>> {
+  const backup = await exportBackup(repo, options);
+  const file = new File([backupToText(backup)], backupFileName(options.now), {
+    type: clientConfig.backup.mime,
+  });
+
+  if (isOverLimit(file.size, limit)) {
+    return { ok: false, error: { code: "BACKUP_TOO_BIG" } };
+  }
+
+  return { ok: true, value: file };
+}
+
 /**
  * Reads a chosen file and merges it into the stored data. Everything is checked before anything
  * is written, so a wrong file changes nothing.
@@ -40,7 +69,7 @@ export async function importFromFile(
   file: ReadableFile,
 ): Promise<Result<ImportSummary, ImportError>> {
   // The size is checked first: reading a huge file into memory is what must not happen.
-  if (file.size > clientConfig.backup.maxFileBytes) {
+  if (isOverLimit(file.size, clientConfig.backup.maxFileBytes)) {
     return { ok: false, error: { code: "FILE_TOO_BIG" } };
   }
 
