@@ -1,11 +1,10 @@
-import { exportBackup } from "../app/backupRestore";
-import { clientConfig } from "../config";
 import { toStorageError } from "../storage/errors";
 import type { Repository } from "../storage/repository";
-import { backupFileName, backupToText, importFromFile } from "./backupFile";
+import { importFromFile, makeBackupFile } from "./backupFile";
 import { el } from "./dom";
 import {
   backupErrorMessage,
+  backupTooBigMessage,
   deliveredMessage,
   importSummaryMessage,
   storageMessage,
@@ -39,16 +38,20 @@ export function setupBackupPanel(
     status.textContent = texts.backupMaking;
 
     try {
-      const now = Date.now();
-      const backup = await exportBackup(repo, {
+      const made = await makeBackupFile(repo, {
         includePhotos: withPhotos.checked,
-        now,
+        now: Date.now(),
       });
-      const file = new File([backupToText(backup)], backupFileName(now), {
-        type: clientConfig.backup.mime,
-      });
+
+      // Too big to load again: say so, instead of handing out a file this app would refuse.
+      if (!made.ok) {
+        status.textContent = backupTooBigMessage(withPhotos.checked);
+
+        return;
+      }
+
       const result = await deliverBackup(
-        file,
+        made.value,
         { navigator, download: (f) => downloadFile(f) },
         texts.backupShareTitle,
       );

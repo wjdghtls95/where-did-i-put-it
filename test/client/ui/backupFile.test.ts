@@ -5,6 +5,7 @@ import {
   backupFileName,
   backupToText,
   importFromFile,
+  makeBackupFile,
 } from "../../../src/client/ui/backupFile";
 import { sharedConfig } from "../../../src/shared/config";
 
@@ -132,5 +133,54 @@ describe("importFromFile", () => {
       error: { code: "BACKUP_INVALID", where: "records[0]" },
     });
     expect(await repo.listRecords()).toEqual([]);
+  });
+});
+
+describe("makeBackupFile", () => {
+  const madeAt = new Date(2026, 5, 15).getTime();
+  const options = { includePhotos: true, now: madeAt };
+
+  test("makes a named JSON file the app can read back", async () => {
+    const repo = createMemoryRepository();
+
+    const made = await makeBackupFile(repo, options);
+
+    expect(made.ok).toBe(true);
+    if (made.ok) {
+      expect(made.value.name).toBe(backupFileName(madeAt));
+      expect(made.value.type).toBe(clientConfig.backup.mime);
+      expect((await importFromFile(repo, made.value)).ok).toBe(true);
+    }
+  });
+
+  test("refuses a file the app itself would refuse to load, and says so", async () => {
+    const repo = createMemoryRepository();
+    const empty = await makeBackupFile(repo, options);
+    const size = empty.ok ? empty.value.size : 0;
+
+    // A limit one byte under the file's own size: the same file is now too big.
+    const made = await makeBackupFile(repo, options, size - 1);
+
+    expect(made).toEqual({ ok: false, error: { code: "BACKUP_TOO_BIG" } });
+  });
+
+  test("accepts a file of exactly the limit, as loading does", async () => {
+    const repo = createMemoryRepository();
+    const empty = await makeBackupFile(repo, options);
+    const size = empty.ok ? empty.value.size : 0;
+
+    const made = await makeBackupFile(repo, options, size);
+
+    expect(made.ok).toBe(true);
+  });
+
+  test("uses the same limit as loading by default", async () => {
+    const repo = createMemoryRepository();
+    const made = await makeBackupFile(repo, options);
+
+    // Whatever it makes passes the check that loading applies.
+    expect(made.ok && made.value.size <= clientConfig.backup.maxFileBytes).toBe(
+      true,
+    );
   });
 });
