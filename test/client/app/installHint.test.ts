@@ -1,5 +1,6 @@
 import { describe, expect, test } from "vitest";
 import {
+  canAddToDock,
   detectPlatform,
   hasSavedRecords,
   type InstallHintInput,
@@ -30,6 +31,14 @@ const UA = {
     "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36",
   macSafari:
     "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.5 Safari/605.1.15",
+  macSafari16:
+    "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/16.6 Safari/605.1.15",
+  macSafari17:
+    "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Safari/605.1.15",
+  macSafari18:
+    "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.2 Safari/605.1.15",
+  macSafariNoVersion:
+    "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Safari/605.1.15",
   windowsEdge:
     "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36 Edg/126.0.0.0",
   windowsFirefox:
@@ -112,6 +121,33 @@ describe("isMacSafari", () => {
     ["nothing", ""],
   ])("is false for %s", (_label, userAgent) => {
     expect(isMacSafari(userAgent)).toBe(false);
+  });
+});
+
+describe("canAddToDock", () => {
+  test.each([
+    ["Safari 17.5", UA.macSafari],
+    ["Safari 17.0, the first version that can", UA.macSafari17],
+    ["Safari 18", UA.macSafari18],
+  ])("is true for %s on a Mac", (_label, userAgent) => {
+    expect(canAddToDock(userAgent)).toBe(true);
+  });
+
+  test("is false for Safari 16, which cannot add a web page to the Dock", () => {
+    expect(canAddToDock(UA.macSafari16)).toBe(false);
+  });
+
+  test("is false when the Safari version cannot be read: a guess would send a person to a menu that is not there", () => {
+    expect(canAddToDock(UA.macSafariNoVersion)).toBe(false);
+  });
+
+  test.each([
+    ["Chrome on a Mac", UA.macChrome],
+    ["Edge on Windows", UA.windowsEdge],
+    ["Safari on an iPhone", UA.iphoneSafari],
+    ["nothing", ""],
+  ])("is false for %s", (_label, userAgent) => {
+    expect(canAddToDock(userAgent)).toBe(false);
   });
 });
 
@@ -203,7 +239,7 @@ describe("installHintFor", () => {
     standalone: false,
     platform: "ios",
     inApp: false,
-    macSafari: false,
+    canAddToDock: false,
     canPromptInstall: false,
     dismissedAt: undefined,
     now,
@@ -255,7 +291,7 @@ describe("installHintFor", () => {
 
   test("Safari on a Mac, which offers no install, is told to add it to the Dock", () => {
     expect(
-      installHintFor({ ...base, platform: "desktop", macSafari: true }),
+      installHintFor({ ...base, platform: "desktop", canAddToDock: true }),
     ).toBe("safari-dock");
   });
 
@@ -268,7 +304,7 @@ describe("installHintFor", () => {
       installHintFor({
         ...base,
         platform: "desktop",
-        macSafari: true,
+        canAddToDock: true,
         canPromptInstall: true,
       }),
     ).toBe("install-button");
@@ -281,7 +317,7 @@ describe("installHintFor", () => {
         ...base,
         platform: "desktop",
         inApp: true,
-        macSafari: true,
+        canAddToDock: true,
       }),
     ]) {
       expect(["ios-steps", "open-in-browser", "android-menu"]).not.toContain(

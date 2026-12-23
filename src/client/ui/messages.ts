@@ -20,6 +20,7 @@ import type { CameraError } from "../app/camera";
 import type { InstallHint } from "../app/installHint";
 import type { PersistenceResult } from "../app/persistence";
 import type { AddRecordError } from "../app/usecases";
+import { clientConfig } from "../config";
 import type { StorageErrorKind } from "../storage/errors";
 import type { Connection } from "../sync/connection";
 import type { PairError } from "../sync/pair";
@@ -320,7 +321,8 @@ const INSTALL_TEXTS: Record<
   },
   "safari-dock": {
     title: "Dock에 추가해서 쓰세요",
-    body: "화면 위쪽 메뉴 막대에서 “파일”을 누르고 “Dock에 추가”를 고르세요. 앱처럼 따로 열려요.",
+    // The macOS version comes from the settings, so the sentence cannot go out of date.
+    body: `화면 위쪽 메뉴 막대에서 “파일”을 누르고 “Dock에 추가”를 고르세요. 앱처럼 따로 열려요. 메뉴에 “Dock에 추가”가 없으면 이 맥에서는 쓸 수 없어요(macOS ${clientConfig.install.dockMinMacOs} 이상에서 돼요).`,
   },
   "android-menu": {
     title: "Chrome 메뉴에서 앱으로 추가하세요",
@@ -344,10 +346,11 @@ const PHONE_MOVE_NOTE =
 const MOVE_RECORDS_NOTES: Partial<Record<InstallHintShown, string>> = {
   "ios-steps": PHONE_MOVE_NOTE,
   "open-in-browser": PHONE_MOVE_NOTE,
-  // Safari is believed to keep a Dock app's records apart from its own (general knowledge, not seen
-  // here), and the advice costs nothing if it turns out to be the same store.
+  // Apple's page "Use Safari web apps on Mac" (https://support.apple.com/en-my/104996, read
+  // 2026-12-23) says a web app "shares no browsing history, cookies, website data or settings" with
+  // Safari. It does not name IndexedDB, which is read as part of the website data. Not seen on a Mac.
   "safari-dock":
-    "이미 저장한 기록이 있다면, Dock에 추가하기 전에 설정에서 “백업 만들기”를 하고 Dock에서 연 앱의 설정에서 “백업 불러오기”를 하세요. 사파리와 Dock 앱은 기록을 따로 저장할 수 있어요.",
+    "이미 저장한 기록이 있다면, Dock에 추가하기 전에 설정에서 “백업 만들기”를 하고 Dock에서 연 앱의 설정에서 “백업 불러오기”를 하세요. 사파리와 Dock 앱은 기록을 따로 저장해요.",
 };
 
 /**

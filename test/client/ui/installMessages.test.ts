@@ -62,6 +62,20 @@ describe("installHintTexts", () => {
     expect(body).toContain("따로");
   });
 
+  test("the Dock steps say what to do if the menu entry is not there: this Mac cannot do it", () => {
+    const { body } = installHintTexts("safari-dock");
+
+    expect(body).toContain("Sonoma");
+    expect(body).toContain("없으면");
+  });
+
+  test("the Dock note states that the two keep their records apart, which Apple's page says, not that they may", () => {
+    const { body } = installHintTexts("safari-dock", true);
+
+    expect(body).toContain("따로 저장해요");
+    expect(body).not.toContain("저장할 수 있어요");
+  });
+
   test("the Dock steps say nothing about a backup to a person who has saved nothing yet", () => {
     expect(installHintTexts("safari-dock", false).body).not.toContain("백업");
   });

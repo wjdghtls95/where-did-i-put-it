@@ -93,13 +93,32 @@ export function isStandalone(display: DisplayInfo): boolean {
   }
 }
 
+/** The version a Safari user agent gives, as in "Version/17.5", or nothing. */
+const SAFARI_VERSION = /\bVersion\/(\d+)/;
+
+/**
+ * True for Safari on a Mac that can add a web page to the Dock. That needs macOS Sonoma 14, and a
+ * Safari user agent always writes the Mac as 10_15_7, so the Safari version is what tells: 17 came
+ * with Sonoma. (Safari 17 also exists for the two macOS versions before, which cannot do it: the
+ * hint says what to do when the menu entry is missing.) With no readable version, the answer is no.
+ */
+export function canAddToDock(userAgent: string): boolean {
+  if (!isMacSafari(userAgent)) {
+    return false;
+  }
+
+  const version = Number(SAFARI_VERSION.exec(userAgent)?.[1]);
+
+  return version >= clientConfig.install.dockMinSafariVersion;
+}
+
 export type InstallHintInput = {
   /** True when the app is already opened from the home screen. */
   standalone: boolean;
   platform: Platform;
   inApp: boolean;
-  /** True for Safari on a Mac, which adds an app through its File menu. */
-  macSafari: boolean;
+  /** True for Safari on a Mac that can add a web page to the Dock (File menu). */
+  canAddToDock: boolean;
   /** True when the browser has offered a one-tap install (Chrome on Android, Chrome and Edge on a computer). */
   canPromptInstall: boolean;
   /** When the person last chose "later", if ever. */
@@ -133,7 +152,7 @@ export function installHintFor(input: InstallHintInput): InstallHint {
       return "install-button";
     }
 
-    return input.macSafari ? "safari-dock" : "none";
+    return input.canAddToDock ? "safari-dock" : "none";
   }
 
   if (input.inApp) {

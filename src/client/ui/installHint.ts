@@ -1,9 +1,9 @@
 import {
+  canAddToDock,
   detectPlatform,
   hasSavedRecords,
   installHintFor,
   isInAppBrowser,
-  isMacSafari,
   isStandalone,
   markDismissed,
   readDismissedAt,
@@ -46,7 +46,7 @@ export function setupInstallHint(
   const device = env.navigator;
   const platform = detectPlatform(device);
   const inApp = isInAppBrowser(device.userAgent);
-  const macSafari = isMacSafari(device.userAgent);
+  const canDock = canAddToDock(device.userAgent);
   let dismissedAt: number | undefined;
   let hasRecords = false;
 
@@ -61,7 +61,7 @@ export function setupInstallHint(
         }),
       platform,
       inApp,
-      macSafari,
+      canAddToDock: canDock,
       canPromptInstall: offer.available(),
       dismissedAt,
       now: env.now(),
