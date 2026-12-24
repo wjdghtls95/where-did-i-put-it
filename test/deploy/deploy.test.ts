@@ -50,7 +50,12 @@ describe("the Cloudflare settings", () => {
 
     // No `main`: nothing runs on Cloudflare's side, the files are only handed out.
     expect(config.main).toBeUndefined();
-    expect((config.assets as { directory: string }).directory).toBe("./dist");
+    expect(config.pages_build_output_dir).toBe("./dist");
+  });
+
+  test("are written for Pages, not for a Worker (a Worker would put an account name in the address)", () => {
+    // `assets` belongs to the Worker form of this file; Pages does not read it.
+    expect(wrangler().assets).toBeUndefined();
   });
 
   test("the folder published is the folder the build writes", () => {
@@ -65,9 +70,9 @@ describe("the Cloudflare settings", () => {
     // Only these keys are allowed; a new one must be argued, because most of the others
     // (account_id, routes, vars, kv_namespaces) would put a personal value in a public file.
     expect(Object.keys(wrangler()).sort()).toEqual([
-      "assets",
       "compatibility_date",
       "name",
+      "pages_build_output_dir",
     ]);
   });
 
