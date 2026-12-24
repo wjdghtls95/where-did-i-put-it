@@ -24,6 +24,10 @@ describe("introTexts", () => {
     }
   });
 
+  test("does not say 폰: the app also runs on a computer or tablet", () => {
+    expect(JSON.stringify(introTexts())).not.toContain("폰");
+  });
+
   test("uses plain words: no technical terms", () => {
     const all = JSON.stringify(introTexts());
 
