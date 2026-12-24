@@ -1,6 +1,7 @@
 /** Starts the app: opens the storage, builds the parts and connects them to the page. */
 
 import { sharedConfig } from "../../shared/config";
+import { readAppVersion } from "../app/appVersion";
 import { createIdGenerator } from "../app/ids";
 import { createInstallOffer } from "../app/installOffer";
 import { runIndependently } from "../app/runIndependently";
@@ -35,6 +36,7 @@ import { setupSearch } from "./search";
 import { setupShareApp } from "./shareApp";
 import { setupSyncPanel } from "./syncPanel";
 import { setupTabs } from "./tabs";
+import { setupVersion } from "./version";
 
 async function start(): Promise<void> {
   // Listening for Chrome's install offer comes before anything slow (opening the storage and so
@@ -99,6 +101,9 @@ async function start(): Promise<void> {
   });
 
   setupShareApp();
+
+  // Says this is a beta, and which version, so a person who reports a problem can name it.
+  setupVersion(readAppVersion(import.meta.env.VITE_APP_VERSION));
 
   // Says what the app is to someone who has saved nothing yet (gone after the first item).
   const intro = setupIntro(repo, () => Date.now());

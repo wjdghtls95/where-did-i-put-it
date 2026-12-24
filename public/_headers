@@ -11,6 +11,8 @@
   Cross-Origin-Opener-Policy: same-origin
   Cross-Origin-Resource-Policy: same-origin
   Strict-Transport-Security: max-age=31536000
+  # Cloudflare adds "any site may read this" by itself; take it away.
+  ! Access-Control-Allow-Origin
 
 # The page and the files that must be asked for again each time, so a new version or a fix
 # reaches people at once. (The worker file in particular must never be kept.)

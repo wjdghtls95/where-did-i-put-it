@@ -642,3 +642,27 @@ fieldset img {
   color: var(--accent);
   font-weight: 700;
 }
+
+/* ---------- beta mark ---------- */
+
+/* A small outlined pill by the title; the line at the end of settings names the version. */
+.badge {
+  display: inline-block;
+  vertical-align: middle;
+  padding: 2px 8px;
+  border: 1px solid var(--accent);
+  border-radius: 999px;
+  color: var(--accent);
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0;
+}
+
+.badge[hidden] {
+  display: none;
+}
+
+.version {
+  margin-top: var(--gap);
+  text-align: center;
+}

@@ -4,6 +4,19 @@
 
 Remember where you stored things you rarely touch: a photo and a name for the item, a photo and a name for the place. Search later and see where it is. (오래 안 건드릴 물건을 사진과 이름으로, 보관한 위치를 사진과 이름으로 기록해 두고, 나중에 검색하면 위치를 보여주는 웹앱.)
 
+## Use it now (beta)
+
+Open **https://where-did-i-put-it.pages.dev/** on your phone or computer. There is nothing to install or sign up for. The app is a **beta**: it works, but expect rough edges, and keep a backup file of anything you care about (Settings → Backup).
+
+To keep it like an app, add it to your home screen:
+
+- **iPhone (Safari):** Share → "Add to Home Screen". Other iPhone browsers cannot do this; open the link in Safari.
+- **Android (Chrome):** menu → "Install app" (or "Add to Home screen").
+- **Windows or Linux (Chrome, Edge):** the install icon at the right of the address bar.
+- **Mac:** Chrome or Edge as above; in Safari 17 or later, File → "Add to Dock".
+
+Your items and photos stay in the browser on that device; the app does not send them anywhere unless you pair it with your own computer (see below). If you move to another address or clear the site's data, they do not follow you: use the backup file. What was and was not tried on real devices is listed under Status. Found a problem? Open an issue on this repository and say the version shown at the end of Settings (see [CHANGELOG.md](CHANGELOG.md)).
+
 ## What it does
 
 - **Save:** an item name, an optional item photo, and where you put it (a place name and an optional place photo). A place that is already saved is reused without a new photo.
@@ -14,7 +27,7 @@ Remember where you stored things you rarely touch: a photo and a name for the it
 
 ## Status
 
-Early. It runs locally; it is **not deployed** yet, and most of it has not been confirmed on a real iPhone.
+Beta. It is published at the address above (Cloudflare Pages). Most of it has been confirmed only in desktop Chrome and by automated tests, not on a real iPhone, Android phone, Windows PC or Mac Safari.
 
 | Feature                       | State                                        | How it was checked                                                                                                                                     |
 | ----------------------------- | -------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
@@ -22,7 +35,7 @@ Early. It runs locally; it is **not deployed** yet, and most of it has not been 
 | Photos from the photo library | works                                        | automated tests and scripted runs in desktop Chrome; not yet confirmed on an iPhone                                                                    |
 | Photos from the camera        | works with a fake camera in headless Chrome  | needs https; a real iPhone camera is not verified                                                                                                      |
 | Search by place               | works                                        | automated tests and a scripted run in desktop Chrome; not yet confirmed on an iPhone                                                                   |
-| Install to the home screen    | manifest and icons exist                     | no deployed address yet, so installing has not been tried                                                                                              |
+| Install to the home screen    | manifest and icons exist                     | the page and its headers were opened over the real https address in a browser window; installing on a real phone or computer has not been tried        |
 | Start without internet        | built (a service worker keeps the app files) | scripted offline run in desktop Chrome; not verified on an iPhone or over https                                                                        |
 | Backup file (make and load)   | built                                        | automated tests and a scripted round trip in desktop Chrome (save, back up, erase, load); the share sheet needs https and is not verified on an iPhone |
 | Copy to your own computer     | built: pairing by link, sending, server      | automated tests, and a scripted run in desktop Chrome against a really running server; never run on an iPhone or over a real https address             |

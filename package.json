@@ -1,6 +1,6 @@
 {
   "name": "where-did-i-put-it",
-  "version": "0.0.0",
+  "version": "0.1.0-beta.1",
   "private": true,
   "type": "module",
   "description": "Remember where you stored things: photo + name for the item, photo + name for the place.",
