@@ -54,6 +54,13 @@ export type ClientConfig = {
     /** The key under which the time the card was seen is kept. */
     seenKey: string;
   };
+  /** How the build's version is read and shown. */
+  version: {
+    /** The word in the pre-release part ("0.1.0-beta.1") that marks a beta. */
+    betaWord: string;
+    /** A version longer than this is not a version; it is not shown. */
+    maxLength: number;
+  };
   /** Passing the app on to a friend. */
   share: {
     /** The words that go with the link must fit in a chat bubble: at most this many characters. */
@@ -142,6 +149,7 @@ export const clientConfig = {
     dockMinMacOs: "Sonoma 14",
   },
   intro: { seenKey: "introSeenAt" },
+  version: { betaWord: "beta", maxLength: 40 },
   share: {
     maxTextLength: 120,
     unshareableHostSuffixes: [".ts.net", ".local", ".internal", ".lan"],

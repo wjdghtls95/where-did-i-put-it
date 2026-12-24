@@ -14,6 +14,7 @@ import {
   megabytes,
 } from "../../shared/domain/photos";
 import type { Result } from "../../shared/domain/records";
+import type { AppVersion } from "../app/appVersion";
 import { type BackupState, daysSince } from "../app/backupReminder";
 import type { ImportSummary } from "../app/backupRestore";
 import type { CameraError } from "../app/camera";
@@ -389,6 +390,23 @@ export function introTexts(): {
     ],
     action: "시작하기",
   };
+}
+
+/** The "beta" badge by the title and the version line at the end of settings. */
+export function versionTexts(version: AppVersion): {
+  badge: string;
+  note: string;
+} {
+  if (version.label === "") {
+    return { badge: "", note: "" };
+  }
+
+  return version.beta
+    ? {
+        badge: "베타",
+        note: `버전 ${version.label} · 베타 버전이에요. 오류가 있을 수 있으니 백업을 해 두세요.`,
+      }
+    : { badge: "", note: `버전 ${version.label}` };
 }
 
 /** The words that go with the link when the app is passed on. Nothing of the sender is in them. */

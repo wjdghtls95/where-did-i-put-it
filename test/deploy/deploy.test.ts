@@ -139,6 +139,14 @@ describe("the headers every page gets", () => {
     }
   });
 
+  test("take away the 'any site may read this' header Cloudflare adds by itself", () => {
+    // The first real deploy answered with `access-control-allow-origin: *` although no rule asked
+    // for it. A line starting with "!" removes a header that is added before the rules run.
+    expect(Object.keys(everything())).toContain(
+      "! Access-Control-Allow-Origin",
+    );
+  });
+
   test("the policy in the header does not loosen the one in the page", () => {
     // Both apply and a page must pass both, so the header may only add; it must not name sources.
     const policy = everything()["Content-Security-Policy"] ?? "";
