@@ -118,6 +118,21 @@ async function start(): Promise<void> {
           await refreshResults();
           void auto.ask();
         }),
+      deleteItem: async (recordId) => {
+        try {
+          if (!(await app.deleteRecord(recordId)).ok) {
+            return false;
+          }
+        } catch {
+          // The store refused (full or blocked): the card says so and keeps the item.
+          return false;
+        }
+        await refreshResults();
+        // Sending the change must not wait for a card that fails to update.
+        await runIndependently([() => backupReminder.refresh()]);
+        void auto.ask();
+        return true;
+      },
     }),
   );
   refreshResults = search.refresh;

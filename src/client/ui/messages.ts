@@ -392,6 +392,23 @@ export function introTexts(): {
   };
 }
 
+/** Deleting an item from a result card: the button, the question that follows, and the failure line. */
+export function deleteTexts(title: string): {
+  label: string;
+  ask: string;
+  confirm: string;
+  cancel: string;
+  failed: string;
+} {
+  return {
+    label: "지우기",
+    ask: `“${title}”을(를) 지울까요? 장소와 사진은 그대로 남아요.`,
+    confirm: "지우기",
+    cancel: "취소",
+    failed: "지우지 못했어요. 잠시 뒤 다시 해 보세요.",
+  };
+}
+
 /** The "beta" badge by the title and the version line at the end of settings. */
 export function versionTexts(version: AppVersion): {
   badge: string;
