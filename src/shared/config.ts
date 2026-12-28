@@ -8,6 +8,13 @@ export type SharedConfig = {
     /** The most characters in an item name or a place name. */
     nameMaxLength: number;
   };
+  deleted: {
+    /**
+     * What a deleted item is called from then on. The real name is forgotten, but a record always
+     * has a name (the server refuses an empty one), so this stands in for it.
+     */
+    placeholderName: string;
+  };
   photo: {
     /** The longest side of a stored photo, in pixels. */
     maxSide: number;
@@ -62,6 +69,7 @@ export type SharedConfig = {
 
 export const sharedConfig = {
   limits: { nameMaxLength: 100 },
+  deleted: { placeholderName: "(지운 물건)" },
   photo: { maxSide: 1280, maxFileBytes: 30 * 1024 * 1024 },
   backup: { format: "where-did-i-put-it-backup", version: 1 },
   sync: {

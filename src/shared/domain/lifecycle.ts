@@ -17,3 +17,35 @@ export function withUpdatedAt<
 >(item: T): T & { updatedAt: number } {
   return { ...item, updatedAt: item.updatedAt ?? item.createdAt };
 }
+
+/**
+ * A deleted record keeps only what a later server needs to learn of the deletion (its id, place,
+ * times and deletion mark). What the item was, its name and its photo, is forgotten, so neither
+ * the device nor a backup file keeps it after the person deleted it.
+ */
+export type ForgettableRecord = {
+  name: string;
+  itemPhotoId?: string | undefined;
+  deletedAt?: number | undefined;
+};
+
+/** True for a deleted record that still holds its name or its photo link. */
+export function needsForgetting(
+  record: ForgettableRecord,
+  placeholderName: string,
+): boolean {
+  return (
+    !isLive(record) &&
+    (record.name !== placeholderName || record.itemPhotoId !== undefined)
+  );
+}
+
+/** The record as it is kept after deletion: the placeholder name, no photo link. Others untouched. */
+export function forgotten<T extends ForgettableRecord>(
+  record: T,
+  placeholderName: string,
+): Omit<T, "itemPhotoId"> {
+  const { itemPhotoId: _photo, ...rest } = record;
+
+  return { ...rest, name: placeholderName };
+}

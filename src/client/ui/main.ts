@@ -60,6 +60,10 @@ async function start(): Promise<void> {
     return;
   }
 
+  // Items an older version deleted whole forget their name and photo now, before anything exists
+  // that could send them. A store that refuses must not keep the app from opening.
+  await runIndependently([async () => void (await app.forgetDeleted())]);
+
   // Until the phone is paired the sink is "not configured": items queue up but nothing is sent.
   const sink = createSwitchableSink(unconfiguredSink);
   const makeSink = (connection: Connection) =>

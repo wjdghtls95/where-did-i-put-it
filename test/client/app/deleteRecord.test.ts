@@ -1,8 +1,10 @@
 import { describe, expect, test } from "vitest";
+import { exportBackup } from "../../../src/client/app/backupRestore";
 import { createApp } from "../../../src/client/app/usecases";
 import { StorageError } from "../../../src/client/storage/errors";
 import { createMemoryRepository } from "../../../src/client/storage/memory";
 import type { Repository } from "../../../src/client/storage/repository";
+import { sharedConfig } from "../../../src/shared/config";
 import type { PhotoInput } from "../../../src/shared/domain/photos";
 import type { Deps } from "../../../src/shared/domain/records";
 
@@ -43,7 +45,7 @@ describe("deleteRecord", () => {
     expect(await app.search("")).toEqual([]);
   });
 
-  test("keeps the record in the store with a deletion mark, and a newer update time", async () => {
+  test("keeps the record in the store with a deletion mark and a newer update time", async () => {
     const { app, repo, record } = await setup();
 
     await app.deleteRecord(record.id);
@@ -51,7 +53,43 @@ describe("deleteRecord", () => {
 
     expect(stored?.deletedAt).toBeDefined();
     expect(stored?.updatedAt).toBeGreaterThan(record.updatedAt);
-    expect(stored?.name).toBe("볼펜");
+  });
+
+  test("forgets what the item was: the name is replaced and the photo link is gone", async () => {
+    const { app, repo, record } = await setup();
+
+    await app.deleteRecord(record.id);
+    const stored = await repo.getRecord(record.id);
+
+    expect(stored?.name).toBe(sharedConfig.deleted.placeholderName);
+    expect(stored?.name).not.toContain("볼펜");
+    expect(stored?.itemPhotoId).toBeUndefined();
+    expect(stored?.createdAt).toBe(record.createdAt);
+    expect(stored?.placeId).toBe(record.placeId);
+  });
+
+  test("the item's own photo is removed from the device, together with its waiting send", async () => {
+    const { app, repo, record } = await setup();
+    const itemPhotoId = record.itemPhotoId as string;
+    expect(await repo.getPhoto(itemPhotoId)).toBeDefined();
+
+    await app.deleteRecord(record.id);
+
+    expect(await repo.getPhoto(itemPhotoId)).toBeUndefined();
+    expect((await repo.listOutbox()).map((e) => e.key)).not.toContain(
+      `photo:${itemPhotoId}`,
+    );
+  });
+
+  test("a backup made after the deletion has neither the name nor the photo", async () => {
+    const { app, repo, record } = await setup();
+
+    await app.deleteRecord(record.id);
+    const file = await exportBackup(repo, { includePhotos: true, now: 5000 });
+    const text = JSON.stringify(file);
+
+    expect(text).not.toContain("볼펜");
+    expect(file.photos.some((p) => p.id === record.itemPhotoId)).toBe(false);
   });
 
   test("the update time goes up even when the clock is behind the record", async () => {
@@ -78,15 +116,16 @@ describe("deleteRecord", () => {
     expect(entry?.state).toBe("pending");
   });
 
-  test("leaves the place and the photos alone", async () => {
+  test("leaves the place and the place's photo alone", async () => {
     const { app, repo, record } = await setup();
     const placesBefore = await repo.listPlaces();
-    const photosBefore = await repo.listPhotos();
+    const placePhotoId = placesBefore.find((p) => p.id === record.placeId)
+      ?.photoId as string;
 
     await app.deleteRecord(record.id);
 
     expect(await repo.listPlaces()).toEqual(placesBefore);
-    expect(await repo.listPhotos()).toEqual(photosBefore);
+    expect(await repo.getPhoto(placePhotoId)).toBeDefined();
   });
 
   test("another item in the same place stays", async () => {
@@ -132,17 +171,27 @@ describe("deleteRecord", () => {
     });
   });
 
-  test("when the store fails, the error reaches the caller and the item is unchanged", async () => {
+  test("when the store fails, the error reaches the caller and the item, its name and its photo are unchanged", async () => {
+    // The store works while the item is added, then starts refusing.
+    let failing = false;
     const { app, repo, record } = await setup((inner) => ({
       ...inner,
-      putRecord: async () => {
-        throw new StorageError("QUOTA");
+      saveBatch: async (batch) => {
+        if (failing) {
+          throw new StorageError("QUOTA");
+        }
+        return inner.saveBatch(batch);
       },
     }));
+    failing = true;
 
     await expect(app.deleteRecord(record.id)).rejects.toBeInstanceOf(
       StorageError,
     );
-    expect((await repo.getRecord(record.id))?.deletedAt).toBeUndefined();
+    const stored = await repo.getRecord(record.id);
+
+    expect(stored?.deletedAt).toBeUndefined();
+    expect(stored?.name).toBe("볼펜");
+    expect(await repo.getPhoto(record.itemPhotoId as string)).toBeDefined();
   });
 });
