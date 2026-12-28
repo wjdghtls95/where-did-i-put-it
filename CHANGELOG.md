@@ -4,7 +4,7 @@ Versions follow [Semantic Versioning](https://semver.org/). While the app is a b
 
 To make a release: update the version in `package.json` and `package-lock.json`, add a section here, merge, then tag the merge commit (`v0.1.0-beta.1`).
 
-## Unreleased — new first screen
+## 0.1.0-beta.4 — new first screen
 
 - The first screen shows places and recently saved things as pictures. One search box finds by item name or place name.
 - A screen for one thing (where it is, when it was saved, what else is there; move and delete are here now) and a screen for one place, with a button to put something there.
