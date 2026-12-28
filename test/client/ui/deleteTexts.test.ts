@@ -7,17 +7,31 @@ describe("deleteTexts", () => {
     expect(deleteTexts("아끼는 볼펜").ask).toContain("아끼는 볼펜");
   });
 
-  test("the question says what happens to the place and the photos", () => {
-    expect(deleteTexts("볼펜").ask).toContain("장소");
+  test("the question says the place stays, and does not promise anything about photos", () => {
+    // The item's own photo stays in the store but can no longer be seen, so "photos stay" would
+    // be read as "still visible in the app".
+    const { ask } = deleteTexts("볼펜");
+
+    expect(ask).toContain("장소");
+    expect(ask).not.toContain("사진");
   });
 
-  test("has a button to delete, one to stay, and a line for when it fails", () => {
-    const { label, confirm, cancel, failed } = deleteTexts("볼펜");
+  test("has a button to delete, one to stay, and lines for when it fails or the list is stale", () => {
+    const { label, confirm, cancel, failed, deletedNotRedrawn } =
+      deleteTexts("볼펜");
 
-    for (const text of [label, confirm, cancel, failed]) {
+    for (const text of [label, confirm, cancel, failed, deletedNotRedrawn]) {
       expect(text.length).toBeGreaterThan(0);
     }
     expect(cancel).not.toBe(confirm);
+  });
+
+  test("the line for a stale list says it was deleted and what to do, and does not say it failed", () => {
+    const { deletedNotRedrawn, failed } = deleteTexts("볼펜");
+
+    expect(deletedNotRedrawn).toContain("지웠어요");
+    expect(deletedNotRedrawn).not.toBe(failed);
+    expect(deletedNotRedrawn).not.toContain("못");
   });
 
   test("the name is shown as text, never read as markup", () => {

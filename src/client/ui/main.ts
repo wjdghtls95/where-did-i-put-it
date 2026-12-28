@@ -2,6 +2,7 @@
 
 import { sharedConfig } from "../../shared/config";
 import { readAppVersion } from "../app/appVersion";
+import { runDelete } from "../app/deleteFlow";
 import { createIdGenerator } from "../app/ids";
 import { createInstallOffer } from "../app/installOffer";
 import { runIndependently } from "../app/runIndependently";
@@ -118,21 +119,14 @@ async function start(): Promise<void> {
           await refreshResults();
           void auto.ask();
         }),
-      deleteItem: async (recordId) => {
-        try {
-          if (!(await app.deleteRecord(recordId)).ok) {
-            return false;
-          }
-        } catch {
-          // The store refused (full or blocked): the card says so and keeps the item.
-          return false;
-        }
-        await refreshResults();
-        // Sending the change must not wait for a card that fails to update.
-        await runIndependently([() => backupReminder.refresh()]);
-        void auto.ask();
-        return true;
-      },
+      // Once the deletion is saved, nothing after it may stop the change from being sent.
+      deleteItem: (recordId) =>
+        runDelete({
+          remove: async () => (await app.deleteRecord(recordId)).ok,
+          redraw: () => refreshResults(),
+          refreshCards: [() => backupReminder.refresh()],
+          askToSend: () => void auto.ask(),
+        }),
     }),
   );
   refreshResults = search.refresh;

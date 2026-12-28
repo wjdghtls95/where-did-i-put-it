@@ -399,13 +399,15 @@ export function deleteTexts(title: string): {
   confirm: string;
   cancel: string;
   failed: string;
+  deletedNotRedrawn: string;
 } {
   return {
     label: "지우기",
-    ask: `“${title}”을(를) 지울까요? 장소와 사진은 그대로 남아요.`,
+    ask: `“${title}”을(를) 지울까요? 장소는 그대로 남아요.`,
     confirm: "지우기",
     cancel: "취소",
     failed: "지우지 못했어요. 잠시 뒤 다시 해 보세요.",
+    deletedNotRedrawn: "지웠어요. 목록은 화면을 다시 열면 맞춰져요.",
   };
 }
 

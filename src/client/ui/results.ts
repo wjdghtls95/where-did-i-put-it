@@ -1,3 +1,4 @@
+import type { DeleteOutcome } from "../app/deleteFlow";
 import type { App } from "../app/usecases";
 import type { Repository } from "../storage/repository";
 import { el } from "./dom";
@@ -17,8 +18,8 @@ export type ResultActions = {
   openPhoto: (photo: { src: string; title: string; subtitle: string }) => void;
   /** Lets the user choose a photo for a place that has none, then redraws. */
   addPlacePhoto: (placeId: string) => void;
-  /** Deletes an item and redraws. True when it was deleted, false when that did not work. */
-  deleteItem: (recordId: string) => Promise<boolean>;
+  /** Deletes an item and redraws. Says whether it was deleted and whether the list was drawn again. */
+  deleteItem: (recordId: string) => Promise<DeleteOutcome>;
 };
 
 export type Results = {
@@ -33,7 +34,7 @@ export function createResults(
   actions: ResultActions = {
     openPhoto: () => undefined,
     addPlacePhoto: () => undefined,
-    deleteItem: async () => false,
+    deleteItem: async () => "not-deleted",
   },
 ): Results {
   const list = el<HTMLUListElement>("results");
@@ -134,14 +135,30 @@ export function createResults(
       stop(async () => {
         confirm.disabled = true;
         cancel.disabled = true;
-        const deleted = await actions.deleteItem(recordId);
 
-        // When it worked the list is drawn again without this card; only a failure stays here.
-        if (!deleted) {
-          confirm.disabled = false;
-          cancel.disabled = false;
-          failed.textContent = words.failed;
+        let outcome: DeleteOutcome = "not-deleted";
+
+        try {
+          outcome = await actions.deleteItem(recordId);
+        } catch {
+          // Treated as "not deleted": the buttons come back and the card says it did not work.
         }
+
+        if (outcome === "deleted") {
+          // The list is drawn again without this card.
+          return;
+        }
+
+        if (outcome === "deleted-not-redrawn") {
+          // It is deleted but the list could not be drawn again: say so, and leave no buttons.
+          ask.hidden = true;
+          failed.textContent = words.deletedNotRedrawn;
+          return;
+        }
+
+        confirm.disabled = false;
+        cancel.disabled = false;
+        failed.textContent = words.failed;
       }),
     );
 
