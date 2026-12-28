@@ -1,3 +1,4 @@
+import { samePlaceName } from "../../shared/domain/places";
 import { type AddStep, type ChosenPlace, stepToShow } from "../app/addFlow";
 import { placeChoices, type Screen } from "../app/browse";
 import { requestPersistence } from "../app/persistence";
@@ -30,8 +31,8 @@ export type AddForm = {
   start(): Promise<void>;
   /** Starts over from "where". */
   begin(): void;
-  /** Goes straight to "what", with this place chosen. */
-  choosePlace(name: string): void;
+  /** Starts over with this place already chosen, going straight to "what". */
+  beginAt(name: string, placeId: string): void;
   /** Draws a step that the router opened. */
   show(step: AddStep): void;
 };
@@ -130,7 +131,7 @@ export function setupAddForm(
     for (const place of placeChoices(places, records)) {
       rows.push(
         tile(
-          () => choosePlace(place.name),
+          () => choosePlace(place.name, place.id),
           await drawing.cover(place.photoId, place.name),
           line("strong", "", place.name),
           line("span", "sub", browseTexts.count(place.count)),
@@ -159,8 +160,10 @@ export function setupAddForm(
     chosenName.textContent = name;
     const drawing = createDrawing(repo);
     const places = await repo.listPlaces();
-    const saved = placeChoices(places, []).find(
-      (p) => p.name.trim().toLowerCase() === name.trim().toLowerCase(),
+    const saved = placeChoices(places, []).find((p) =>
+      chosen?.placeId === undefined
+        ? samePlaceName(p.name, name)
+        : p.id === chosen.placeId,
     );
     const taken = saved ? undefined : placeField.value();
     let picture: Node | string = Array.from(name)[0] ?? "";
@@ -217,17 +220,28 @@ export function setupAddForm(
     updateButtons();
   }
 
-  function choosePlace(name: string): void {
-    chosen = { placeName: name };
+  /** Chooses the place. What was typed for the thing stays. */
+  function choosePlace(name: string, placeId?: string): void {
+    chosen = { placeName: name, ...(placeId !== undefined && { placeId }) };
     nav.open({ screen: "add", step: "what" });
   }
 
-  function begin(): void {
+  /** Drops what an abandoned try left behind. */
+  function reset(): void {
     chosen = undefined;
     clearThing();
     placeInput.value = "";
     placeField.clear();
+  }
+
+  function begin(): void {
+    reset();
     nav.open({ screen: "add", step: "where" });
+  }
+
+  function beginAt(name: string, placeId: string): void {
+    reset();
+    choosePlace(name, placeId);
   }
 
   placeInput.addEventListener("input", () => {
@@ -252,6 +266,7 @@ export function setupAddForm(
   /** Saves the thing. With `again`, the place stays chosen for the next one. */
   async function save(again: boolean): Promise<void> {
     const placeName = chosen?.placeName ?? "";
+    const placeId = chosen?.placeId;
     saveButton.disabled = true;
     saveMoreButton.disabled = true;
     try {
@@ -260,6 +275,7 @@ export function setupAddForm(
       const result = await app.addRecord({
         name: nameInput.value,
         placeName,
+        ...(placeId !== undefined && { placeId }),
         ...(placePhoto && { placePhoto }),
         ...(itemPhoto && { itemPhoto }),
       });
@@ -271,6 +287,8 @@ export function setupAddForm(
       // The place is saved now, with its photo.
       placeField.clear();
       const note = savedMessage(result.value.name);
+      // The next one goes to the very place this one did.
+      chosen = { placeName, placeId: result.value.placeId };
       if (again) {
         message.textContent = note;
         void drawChosen();
@@ -294,5 +312,5 @@ export function setupAddForm(
   });
   saveMoreButton.addEventListener("click", () => void save(true));
 
-  return { start: showPersistence, begin, choosePlace, show };
+  return { start: showPersistence, begin, beginAt, show };
 }

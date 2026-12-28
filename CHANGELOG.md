@@ -4,6 +4,13 @@ Versions follow [Semantic Versioning](https://semver.org/). While the app is a b
 
 To make a release: update the version in `package.json` and `package-lock.json`, add a section here, merge, then tag the merge commit (`v0.1.0-beta.1`).
 
+## 0.1.0-beta.5 — fixes to the new screen
+
+- A refused move says why inside the sheet, where it can be seen.
+- The phone's back button closes a large photo first.
+- Putting into a place starts with empty fields; the picked place is the one used, even when two share a name; a saved place typed with other spacing shows its photo.
+- A place an old thing was moved into comes first on the first screen.
+
 ## 0.1.0-beta.4 — new first screen
 
 - The first screen shows places and recently saved things as pictures. One search box finds by item name or place name.

@@ -23,7 +23,7 @@ export type Navigation = {
   open: (screen: Screen) => void;
   back: () => void;
   /** Opens the form for putting something away, with this place filled in. */
-  putInto: (placeName: string) => void;
+  putInto: (placeName: string, placeId: string) => void;
 };
 
 export type Screens = {
@@ -268,6 +268,7 @@ export function createScreens(
     const choices = [];
     for (const place of moveChoices(data.places, data.records, view.id)) {
       choices.push({
+        id: place.id,
         name: place.name,
         cover: await drawing.cover(place.photoId, place.name),
         current: place.current,
@@ -304,7 +305,7 @@ export function createScreens(
     );
     const put = button(
       "fab",
-      () => nav.putInto(view.name),
+      () => nav.putInto(view.name, view.id),
       `+ ${browseTexts.putHere}`,
     );
 

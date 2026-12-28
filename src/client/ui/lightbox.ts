@@ -12,14 +12,30 @@ export function setupLightbox(): Lightbox {
   const title = el<HTMLElement>("lightbox-title");
   const subtitle = el<HTMLElement>("lightbox-subtitle");
 
-  function close(): void {
+  function hide(): void {
     box.hidden = true;
     image.removeAttribute("src");
   }
 
-  el<HTMLButtonElement>("lightbox-close").addEventListener("click", close);
+  /** Opening added a step to the history; closing takes it back. */
+  function close(): void {
+    // Hidden at once, so a second call before "back" has happened cannot go back twice.
+    if (box.hidden) {
+      return;
+    }
+    hide();
+    if (history.state?.photo) {
+      history.back();
+    }
+  }
+  window.addEventListener("popstate", (event) => {
+    if (!event.state?.photo) {
+      hide();
+    }
+  });
+
   box.addEventListener("click", (event) => {
-    // A tap on the picture itself keeps it open; a tap anywhere else closes it.
+    // A tap on the picture itself keeps it open; a tap anywhere else, the close button too, closes.
     if (event.target !== image) {
       close();
     }
@@ -37,6 +53,8 @@ export function setupLightbox(): Lightbox {
       title.textContent = heading;
       subtitle.textContent = line;
       box.hidden = false;
+      // The same screen with a mark: the router sees nothing to redraw when it is taken back.
+      history.pushState({ ...history.state, photo: true }, "");
       el<HTMLButtonElement>("lightbox-close").focus();
     },
   };

@@ -90,7 +90,8 @@ function placeCards(
       return {
         place,
         count: inside.length,
-        used: Math.max(place.createdAt, ...inside.map((r) => r.createdAt)),
+        // A move changes `updatedAt`, so a place an old thing was just moved into counts as used now.
+        used: Math.max(place.createdAt, ...inside.map((r) => r.updatedAt)),
       };
     })
     .sort((a, b) => b.used - a.used)
@@ -245,4 +246,13 @@ export function readDepth(state: unknown): number {
   return typeof depth === "number" && Number.isInteger(depth) && depth > 0
     ? depth
     : 0;
+}
+
+/** True when both are the same screen of the same thing, so there is nothing to draw anew. */
+export function sameScreen(a: Screen, b: Screen): boolean {
+  return (
+    a.screen === b.screen &&
+    ("id" in a ? a.id : "") === ("id" in b ? b.id : "") &&
+    ("step" in a ? a.step : "") === ("step" in b ? b.step : "")
+  );
 }

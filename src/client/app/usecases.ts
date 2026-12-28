@@ -35,6 +35,8 @@ export type Found = { record: ItemRecord; place: Place | undefined };
 export type AddRecordInput = {
   name: string;
   placeName: string;
+  /** The saved place that was picked. Two places may share a name; this says which one. */
+  placeId?: string;
   /** Used when the place is new, and ignored when it already exists. A place may have none. */
   placePhoto?: PhotoInput;
   itemPhoto?: PhotoInput;
@@ -65,6 +67,8 @@ export type App = {
   moveRecord(
     recordId: string,
     placeName: string,
+    /** The saved place that was picked, when one was. */
+    placeId?: string,
   ): Promise<Result<ItemRecord, MoveRecordError>>;
   /**
    * Cleans items that an older version deleted but left whole: each one forgets its name and loses
@@ -105,6 +109,16 @@ export function createApp(
     );
   }
 
+  /** The picked place when it is still there, or else the one with this name. */
+  async function findPlace(
+    name: string,
+    id: string | undefined,
+  ): Promise<Place | undefined> {
+    const picked = id === undefined ? undefined : await repo.getPlace(id);
+
+    return picked && isLive(picked) ? picked : findLivePlace(name);
+  }
+
   return {
     async addRecord(input) {
       // Check everything before writing, so a rejected input leaves nothing behind.
@@ -123,7 +137,7 @@ export function createApp(
         };
       }
 
-      const existing = await findLivePlace(placeName.value);
+      const existing = await findPlace(placeName.value, input.placeId);
 
       const photos: Photo[] = [];
       let newPlace: Place | undefined;
@@ -224,7 +238,7 @@ export function createApp(
       return stale.length;
     },
 
-    async moveRecord(recordId, rawPlaceName) {
+    async moveRecord(recordId, rawPlaceName, placeId) {
       const record = await repo.getRecord(recordId);
       if (!record || !isLive(record)) {
         return { ok: false, error: "RECORD_NOT_FOUND" };
@@ -240,7 +254,7 @@ export function createApp(
               : "PLACE_NAME_TOO_LONG",
         };
       }
-      const existing = await findLivePlace(placeName.value);
+      const existing = await findPlace(placeName.value, placeId);
       if (existing?.id === record.placeId) {
         return { ok: false, error: "SAME_PLACE" };
       }
