@@ -1,0 +1,206 @@
+// What the three reading screens show (first screen, one place, one thing), worked out from the
+// stored data. Nothing here touches the page.
+
+import { isLive } from "../../shared/domain/lifecycle";
+import type { Place } from "../../shared/domain/places";
+import {
+  type ItemRecord,
+  searchRecords,
+  squash,
+} from "../../shared/domain/records";
+
+/** One thing in a list or a grid. */
+export type ItemCard = {
+  id: string;
+  name: string;
+  /** Missing when the place it was put in is gone. */
+  placeName?: string;
+  /** Its own photo, or else the photo of its place. */
+  coverPhotoId?: string;
+};
+
+export type PlaceCard = {
+  id: string;
+  name: string;
+  photoId?: string;
+  count: number;
+};
+
+export type HomeView =
+  | { kind: "empty" }
+  | { kind: "browse"; places: PlaceCard[]; recent: ItemCard[] }
+  | { kind: "results"; items: ItemCard[] }
+  | { kind: "no-match" };
+
+export type ItemView = {
+  id: string;
+  name: string;
+  createdAt: number;
+  placeId?: string;
+  placeName?: string;
+  placePhotoId?: string;
+  itemPhotoId?: string;
+  /** The other things in the same place. */
+  others: ItemCard[];
+};
+
+export type PlaceView = {
+  id: string;
+  name: string;
+  photoId?: string;
+  items: ItemCard[];
+};
+
+/** Which reading screen is open. */
+export type Screen =
+  | { screen: "home" }
+  | { screen: "item"; id: string }
+  | { screen: "place"; id: string };
+
+function livePlaces(places: readonly Place[]): Map<string, Place> {
+  return new Map(places.filter(isLive).map((p) => [p.id, p]));
+}
+
+function toCard(record: ItemRecord, byId: Map<string, Place>): ItemCard {
+  const place = byId.get(record.placeId);
+  const cover = record.itemPhotoId ?? place?.photoId;
+
+  return {
+    id: record.id,
+    name: record.name,
+    ...(place !== undefined && { placeName: place.name }),
+    ...(cover !== undefined && { coverPhotoId: cover }),
+  };
+}
+
+/** Places, the one used most recently first. */
+function placeCards(
+  records: readonly ItemRecord[],
+  byId: Map<string, Place>,
+): PlaceCard[] {
+  const live = records.filter(isLive);
+
+  return [...byId.values()]
+    .map((place) => {
+      const inside = live.filter((r) => r.placeId === place.id);
+
+      return {
+        place,
+        count: inside.length,
+        used: Math.max(place.createdAt, ...inside.map((r) => r.createdAt)),
+      };
+    })
+    .sort((a, b) => b.used - a.used)
+    .map(({ place, count }) => ({
+      id: place.id,
+      name: place.name,
+      count,
+      ...(place.photoId !== undefined && { photoId: place.photoId }),
+    }));
+}
+
+/**
+ * The first screen. With nothing typed it browses (places and recent things); with words typed it
+ * lists the things whose own name or place name has them.
+ */
+export function homeView(
+  places: readonly Place[],
+  records: readonly ItemRecord[],
+  query: string,
+): HomeView {
+  const byId = livePlaces(places);
+  const newest = searchRecords(records, "");
+  const wanted = squash(query);
+
+  if (wanted === "") {
+    return byId.size === 0 && newest.length === 0
+      ? { kind: "empty" }
+      : {
+          kind: "browse",
+          places: placeCards(records, byId),
+          recent: newest.map((r) => toCard(r, byId)),
+        };
+  }
+
+  const items = newest
+    .filter(
+      (r) =>
+        squash(r.name).includes(wanted) ||
+        squash(byId.get(r.placeId)?.name ?? "").includes(wanted),
+    )
+    .map((r) => toCard(r, byId));
+
+  return items.length === 0
+    ? { kind: "no-match" }
+    : { kind: "results", items };
+}
+
+/** One thing, or nothing when it is unknown or deleted. */
+export function itemView(
+  places: readonly Place[],
+  records: readonly ItemRecord[],
+  id: string,
+): ItemView | undefined {
+  const byId = livePlaces(places);
+  const record = records.find((r) => r.id === id && isLive(r));
+  if (!record) {
+    return undefined;
+  }
+
+  const place = byId.get(record.placeId);
+  const others = place
+    ? searchRecords(records, "")
+        .filter((r) => r.placeId === place.id && r.id !== id)
+        .map((r) => toCard(r, byId))
+    : [];
+
+  return {
+    id: record.id,
+    name: record.name,
+    createdAt: record.createdAt,
+    ...(place !== undefined && { placeId: place.id, placeName: place.name }),
+    ...(place?.photoId !== undefined && { placePhotoId: place.photoId }),
+    ...(record.itemPhotoId !== undefined && {
+      itemPhotoId: record.itemPhotoId,
+    }),
+    others,
+  };
+}
+
+/** One place and what is in it, or nothing when it is unknown or deleted. */
+export function placeView(
+  places: readonly Place[],
+  records: readonly ItemRecord[],
+  id: string,
+): PlaceView | undefined {
+  const byId = livePlaces(places);
+  const place = byId.get(id);
+  if (!place) {
+    return undefined;
+  }
+
+  return {
+    id: place.id,
+    name: place.name,
+    ...(place.photoId !== undefined && { photoId: place.photoId }),
+    items: searchRecords(records, "")
+      .filter((r) => r.placeId === id)
+      .map((r) => toCard(r, byId)),
+  };
+}
+
+/** Reads the screen back from what the browser kept in its history; anything odd is the first one. */
+export function readScreen(state: unknown): Screen {
+  if (typeof state === "object" && state !== null) {
+    const { screen, id } = state as { screen?: unknown; id?: unknown };
+    if (
+      (screen === "item" || screen === "place") &&
+      typeof id === "string" &&
+      id !== ""
+    ) {
+      return { screen, id };
+    }
+  }
+
+  return { screen: "home" };
+}
