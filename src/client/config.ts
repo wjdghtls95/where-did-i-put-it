@@ -27,8 +27,8 @@ export type ClientConfig = {
     linkFields: { server: string; code: string };
   };
   ui: {
-    /** How many recently used places are offered as quick choices when putting an item. */
-    recentPlaceCount: number;
+    /** How long the note that something was saved stays on the screen. */
+    toastMs: number;
   };
   /** The hint that asks a person to add the app to the home screen. */
   install: {
@@ -116,7 +116,7 @@ export const clientConfig = {
     lastServerKey: "lastServer",
     linkFields: { server: "server", code: "code" },
   },
-  ui: { recentPlaceCount: 6 },
+  ui: { toastMs: 3000 },
   install: {
     dismissedKey: "installHintDismissedAt",
     reshowAfterMs: 14 * 24 * 60 * 60 * 1000,

@@ -2,6 +2,7 @@ import {
   homeView,
   type ItemCard,
   itemView,
+  moveChoices,
   placeView,
   type Screen,
 } from "../app/browse";
@@ -264,7 +265,15 @@ export function createScreens(
         node("ul", "small-grid", ...(await itemCards(view.others, drawing))),
       );
     }
-    sheet.append(...createItemControls(actions, view.id, view.name));
+    const choices = [];
+    for (const place of moveChoices(data.places, data.records, view.id)) {
+      choices.push({
+        name: place.name,
+        cover: await drawing.cover(place.photoId, place.name),
+        current: place.current,
+      });
+    }
+    sheet.append(...createItemControls(actions, view.id, view.name, choices));
 
     return node("div", "detail-body", top, sheet);
   }

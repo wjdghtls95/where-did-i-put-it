@@ -14,8 +14,13 @@ export type ItemActions = {
   moveItem: (recordId: string, placeName: string) => Promise<MoveResult>;
 };
 
-/** The id of the list of saved places that the "넣기" form fills in; the move field offers the same names. */
-const PLACE_LIST_ID = "place-list";
+/** One place a thing can be moved to. */
+export type MoveChoice = {
+  name: string;
+  cover: HTMLElement;
+  /** The place the thing is in now. */
+  current: boolean;
+};
 
 function button(label: string, className: string): HTMLButtonElement {
   const node = document.createElement("button");
@@ -27,23 +32,21 @@ function button(label: string, className: string): HTMLButtonElement {
 }
 
 /**
- * The two buttons of an item card, "옮기기" and "지우기", and the question each one opens. Nothing
- * changes on the first tap. The card itself opens a photo, so the whole block keeps every click
- * from reaching it: a tap on the move field, on a question or on the space between buttons must
- * not open the photo. Names go in with textContent only: a name typed by a person is never read
- * as markup.
+ * The two buttons of an item screen, "옮기기" and "지우기", and the question each one opens. Nothing
+ * changes on the first tap. Names go in with textContent only: a name typed by a person is never
+ * read as markup.
  */
 export function createItemControls(
   actions: ItemActions,
   recordId: string,
   title: string,
+  choices: MoveChoice[],
 ): HTMLElement[] {
   const moveWords = moveTexts(title);
   const deleteWords = deleteTexts(title);
 
   const wrapper = document.createElement("div");
   wrapper.className = "item-controls";
-  wrapper.addEventListener("click", (event) => event.stopPropagation());
 
   const move = button(moveWords.label, "secondary small move-item");
   const remove = button(deleteWords.label, "secondary small delete-item");
@@ -60,24 +63,86 @@ export function createItemControls(
     void handler();
   };
 
-  // ----- move -----
+  // ----- move: a sheet from the bottom with the places to choose from -----
   const moveAsk = document.createElement("div");
   moveAsk.className = "move-ask";
   moveAsk.hidden = true;
+  const drawer = document.createElement("div");
+  drawer.className = "drawer";
+  drawer.setAttribute("role", "dialog");
+  drawer.setAttribute("aria-label", moveWords.ask);
   const moveQuestion = document.createElement("p");
   moveQuestion.textContent = moveWords.ask;
+  const options = document.createElement("div");
+  options.className = "options";
   const placeField = document.createElement("input");
   placeField.type = "text";
-  placeField.setAttribute("list", PLACE_LIST_ID);
-  placeField.setAttribute("aria-label", moveWords.ask);
+  placeField.setAttribute("aria-label", moveWords.newPlace);
   placeField.placeholder = moveWords.placeholder;
   placeField.autocomplete = "off";
-  const moveConfirm = button(moveWords.confirm, "secondary small");
-  const moveCancel = button(moveWords.cancel, "secondary small");
-  const moveButtons = document.createElement("div");
-  moveButtons.className = "item-buttons";
-  moveButtons.append(moveConfirm, moveCancel);
-  moveAsk.append(moveQuestion, placeField, moveButtons);
+  placeField.hidden = true;
+  const moveConfirm = button(moveWords.confirm, "primary");
+  const moveCancel = button(moveWords.cancel, "ghost");
+
+  /** The name of the picked place; undefined while nothing is picked. */
+  let picked: string | undefined;
+  const optionButtons: HTMLButtonElement[] = [];
+
+  function pick(chosen: HTMLButtonElement, name: string | undefined): void {
+    for (const each of optionButtons) {
+      each.setAttribute("aria-pressed", String(each === chosen));
+    }
+    // No name means "a new place": it is typed in the field.
+    placeField.hidden = name !== undefined;
+    picked = name ?? placeField.value;
+    moveConfirm.textContent =
+      name === undefined ? moveWords.confirm : moveWords.confirmTo(name);
+    moveConfirm.disabled = picked.trim() === "";
+    status.textContent = "";
+    if (name === undefined) {
+      placeField.focus();
+    }
+  }
+
+  function option(cover: HTMLElement, label: string, note?: string) {
+    const made = button("", "option");
+    const name = document.createElement("strong");
+    name.textContent = label;
+    made.append(cover, name);
+    if (note !== undefined) {
+      const small = document.createElement("small");
+      small.textContent = note;
+      made.append(small);
+    }
+    made.setAttribute("aria-pressed", "false");
+    options.append(made);
+    optionButtons.push(made);
+
+    return made;
+  }
+
+  for (const choice of choices) {
+    const made = option(
+      choice.cover,
+      choice.name,
+      choice.current ? moveWords.nowHere : undefined,
+    );
+    made.disabled = choice.current;
+    made.addEventListener("click", () => pick(made, choice.name));
+  }
+  const plus = document.createElement("span");
+  plus.className = "cover";
+  plus.textContent = "+";
+  const fresh = option(plus, moveWords.newPlace);
+  fresh.addEventListener("click", () => pick(fresh, undefined));
+  placeField.addEventListener("input", () => {
+    picked = placeField.value;
+    moveConfirm.disabled = picked.trim() === "";
+  });
+  moveConfirm.disabled = true;
+
+  drawer.append(moveQuestion, options, placeField, moveConfirm, moveCancel);
+  moveAsk.append(drawer);
 
   // ----- delete -----
   const deleteAsk = document.createElement("div");
@@ -103,9 +168,7 @@ export function createItemControls(
     "click",
     run(() => {
       status.textContent = "";
-      row.hidden = true;
       moveAsk.hidden = false;
-      placeField.focus();
     }),
   );
   remove.addEventListener(
@@ -117,6 +180,12 @@ export function createItemControls(
     }),
   );
   moveCancel.addEventListener("click", run(closeQuestions));
+  // A tap outside the sheet closes it, like the button.
+  moveAsk.addEventListener("click", (event) => {
+    if (event.target === moveAsk && !moveCancel.disabled) {
+      closeQuestions();
+    }
+  });
   placeField.addEventListener("keydown", (event) => {
     if (isSubmitKey(event)) {
       event.preventDefault();
@@ -134,7 +203,7 @@ export function createItemControls(
       let result: MoveResult = { outcome: "not-changed" };
 
       try {
-        result = await actions.moveItem(recordId, placeField.value);
+        result = await actions.moveItem(recordId, picked ?? "");
       } catch {
         // Treated as "not moved": the buttons come back and the card says it did not work.
       }

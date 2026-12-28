@@ -8,6 +8,7 @@ import {
   searchRecords,
   squash,
 } from "../../shared/domain/records";
+import type { AddStep } from "./addFlow";
 
 /** One thing in a list or a grid. */
 export type ItemCard = {
@@ -54,7 +55,7 @@ export type PlaceView = {
 /** Which screen is open. */
 export type Screen =
   | { screen: "home" }
-  | { screen: "add" }
+  | { screen: "add"; step: AddStep }
   | { screen: "settings" }
   | { screen: "item"; id: string }
   | { screen: "place"; id: string };
@@ -193,8 +194,15 @@ export function placeView(
 export function readScreen(state: unknown): Screen {
   if (typeof state === "object" && state !== null) {
     const { screen, id } = state as { screen?: unknown; id?: unknown };
-    if (screen === "add" || screen === "settings") {
+    if (screen === "settings") {
       return { screen };
+    }
+    if (screen === "add") {
+      const { step } = state as { step?: unknown };
+      return {
+        screen,
+        step: step === "new" || step === "what" ? step : "where",
+      };
     }
     if (
       (screen === "item" || screen === "place") &&
@@ -206,4 +214,35 @@ export function readScreen(state: unknown): Screen {
   }
 
   return { screen: "home" };
+}
+
+/** The places to choose from, the one used most recently first. */
+export function placeChoices(
+  places: readonly Place[],
+  records: readonly ItemRecord[],
+): PlaceCard[] {
+  return placeCards(records, livePlaces(places));
+}
+
+/** The places a thing can be moved to, with the one it is in now marked. */
+export function moveChoices(
+  places: readonly Place[],
+  records: readonly ItemRecord[],
+  recordId: string,
+): (PlaceCard & { current: boolean })[] {
+  const now = records.find((r) => r.id === recordId && isLive(r))?.placeId;
+
+  return placeChoices(places, records).map((c) => ({
+    ...c,
+    current: c.id === now,
+  }));
+}
+
+/** How many screens were opened on top of the first one, as kept in the browser's history. */
+export function readDepth(state: unknown): number {
+  const depth = (state as { depth?: unknown } | null | undefined)?.depth;
+
+  return typeof depth === "number" && Number.isInteger(depth) && depth > 0
+    ? depth
+    : 0;
 }
