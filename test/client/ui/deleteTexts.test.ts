@@ -8,12 +8,16 @@ describe("deleteTexts", () => {
   });
 
   test("the question says the place stays, and does not promise anything about photos", () => {
-    // The item's own photo stays in the store but can no longer be seen, so "photos stay" would
-    // be read as "still visible in the app".
+    // The item's own photo goes with it, and the place's photo is not the question's business, so
+    // the line speaks only of the place.
     const { ask } = deleteTexts("볼펜");
 
     expect(ask).toContain("장소");
     expect(ask).not.toContain("사진");
+  });
+
+  test("the question says a deleted item cannot be brought back", () => {
+    expect(deleteTexts("볼펜").ask).toContain("되살릴 수 없");
   });
 
   test("has a button to delete, one to stay, and lines for when it fails or the list is stale", () => {

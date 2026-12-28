@@ -208,6 +208,9 @@ async function start(): Promise<void> {
     tabs.select("settings");
   }
   auto.listen();
+  // Items an older version deleted whole forget their name and photo now. A store that refuses
+  // must not keep the app from opening.
+  await runIndependently([async () => void (await app.forgetDeleted())]);
   await Promise.all([
     search.refresh(),
     form.start(),

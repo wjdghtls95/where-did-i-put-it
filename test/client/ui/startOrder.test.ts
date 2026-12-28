@@ -37,4 +37,16 @@ describe("what start() does first", () => {
   test("hands the same offer to the screen that shows the install hint", () => {
     expect(startBody).toMatch(/setupInstallHint\([\s\S]*installOffer/);
   });
+
+  test("cleans items an older version deleted whole, before sending starts, and a failure there does not stop the start", () => {
+    const cleaning = startBody.indexOf("forgetDeleted()");
+    const sending = startBody.indexOf("auto.start()");
+
+    expect(cleaning).toBeGreaterThan(-1);
+    expect(cleaning).toBeLessThan(sending);
+    // Inside runIndependently, so a store that refuses never keeps the app from opening.
+    expect(startBody.slice(cleaning - 120, cleaning)).toContain(
+      "runIndependently",
+    );
+  });
 });
