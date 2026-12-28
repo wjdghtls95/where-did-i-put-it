@@ -51,9 +51,11 @@ export type PlaceView = {
   items: ItemCard[];
 };
 
-/** Which reading screen is open. */
+/** Which screen is open. */
 export type Screen =
   | { screen: "home" }
+  | { screen: "add" }
+  | { screen: "settings" }
   | { screen: "item"; id: string }
   | { screen: "place"; id: string };
 
@@ -130,9 +132,7 @@ export function homeView(
     )
     .map((r) => toCard(r, byId));
 
-  return items.length === 0
-    ? { kind: "no-match" }
-    : { kind: "results", items };
+  return items.length === 0 ? { kind: "no-match" } : { kind: "results", items };
 }
 
 /** One thing, or nothing when it is unknown or deleted. */
@@ -193,6 +193,9 @@ export function placeView(
 export function readScreen(state: unknown): Screen {
   if (typeof state === "object" && state !== null) {
     const { screen, id } = state as { screen?: unknown; id?: unknown };
+    if (screen === "add" || screen === "settings") {
+      return { screen };
+    }
     if (
       (screen === "item" || screen === "place") &&
       typeof id === "string" &&

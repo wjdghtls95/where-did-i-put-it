@@ -33,7 +33,7 @@ Your items and photos stay in the browser on that device; the app does not send 
 ## What it does
 
 - **Save:** an item name, an optional item photo, and where you put it (a place name and an optional place photo). A place that is already saved is reused without a new photo.
-- **Find:** search by the item name, or by the place name when you remember where but not what. Results show the place photo.
+- **Find:** the first screen shows your places and the things put away lately. One search box finds things by their name or by the name of their place. Tapping a thing shows where it is, with the place photo large.
 - **Everything stays on the device by default.** The data lives in the browser's IndexedDB. There is no account and no tracking.
 - **Backup file:** one JSON file with your items (and, if you choose, photos) that you hand to the share sheet or download, and load again later.
 - **Optional copy on your own computer:** pair the phone with a small server you run yourself, and the phone sends new items and photos there.

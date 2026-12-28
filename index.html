@@ -10,7 +10,7 @@
       http-equiv="Content-Security-Policy"
       content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' blob:; media-src 'self' blob:; connect-src 'self' https://*.ts.net:* ws://localhost:*; base-uri 'none'; form-action 'none'"
     />
-    <meta name="theme-color" content="#5b6cff" />
+    <meta name="theme-color" content="#1f5c45" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
     <meta name="apple-mobile-web-app-title" content="어디뒀지" />
@@ -20,11 +20,17 @@
     <link rel="stylesheet" href="/src/client/ui/style.css" />
   </head>
   <body>
-    <header class="topbar">
-      <h1>어디뒀지 <span id="beta-badge" class="badge" hidden></span></h1>
-      <p class="tagline">둔 곳을 사진으로 기억해요</p>
+    <header id="topbar" class="topbar">
+      <div>
+        <h1>어디뒀지 <span id="beta-badge" class="badge" hidden></span></h1>
+        <p class="tagline">둔 곳을 사진으로 기억해요</p>
+      </div>
+      <button type="button" id="open-settings" class="round" aria-label="설정">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3" /><path d="M10.3 3h3.4l.5 2.4 1.7 1 2.3-.8 1.7 2.9-1.8 1.6v2l1.8 1.6-1.7 2.9-2.3-.8-1.7 1-.5 2.4h-3.4l-.5-2.4-1.7-1-2.3.8-1.7-2.9 1.8-1.6v-2L4.1 8.5l1.7-2.9 2.3.8 1.7-1z" /></svg>
+      </button>
     </header>
 
+    <div id="notices">
     <!-- 설치 안내: shown only on a phone that has not added the app to its home screen yet. -->
     <aside id="install-hint" class="notice" aria-live="polite" hidden>
       <div class="notice-text">
@@ -50,48 +56,55 @@
       </div>
     </aside>
 
+    </div>
+
     <main>
-      <!-- 찾기: the moment this app is for, so it comes first. -->
-      <section id="view-find" class="view" aria-labelledby="tab-find">
-        <!-- 소개: shown once, to someone who has saved nothing. -->
-        <div id="intro-card" class="card" hidden>
-          <strong id="intro-title" class="card-title"></strong>
-          <ol id="intro-steps" class="steps"></ol>
-          <button type="button" id="intro-start"></button>
+      <!-- 첫 화면: finding comes first, it is why the app exists. -->
+      <section id="view-find" class="view" aria-label="찾기">
+        <div id="search-box" class="search-box">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5" /><path d="m16 16 4.5 4.5" /></svg>
+          <input
+            id="query"
+            type="search"
+            placeholder="무엇을 찾으세요?"
+            aria-label="물건이나 장소 이름으로 찾기"
+            enterkeyhint="search"
+          />
         </div>
-        <fieldset class="mode">
-          <legend class="visually-hidden">찾는 방법</legend>
-          <button
-            type="button"
-            id="mode-item"
-            class="segment"
-            aria-pressed="true"
-          >
-            물건으로
-          </button>
-          <button
-            type="button"
-            id="mode-place"
-            class="segment"
-            aria-pressed="false"
-          >
-            장소로
-          </button>
-        </fieldset>
-        <input
-          id="query"
-          class="search"
-          type="search"
-          placeholder="물건 이름으로 찾기"
-          aria-label="물건 이름으로 찾기"
-          enterkeyhint="search"
-        />
+
+        <!-- 처음: shown while nothing is saved. -->
+        <div id="empty-home" class="empty-home" hidden>
+          <h2>아직 둔 것이 없어요</h2>
+          <p>물건과 둔 곳을 한 번 적어 두면<br />나중에 이름으로 찾을 수 있어요.</p>
+          <button type="button" id="first-add" class="primary">첫 물건 넣기</button>
+          <button type="button" id="first-restore" class="ghost">백업 파일 불러오기</button>
+          <small>기록은 이 기기에 저장돼요.</small>
+        </div>
+
+        <div id="browse" hidden>
+          <h2 class="section">장소</h2>
+          <ul id="places" class="places"></ul>
+          <div id="recent-section">
+            <h2 class="section">최근에 둔 것</h2>
+            <ul id="recent" class="grid"></ul>
+          </div>
+        </div>
+
         <p id="results-message" class="empty" role="status"></p>
-        <ul id="results"></ul>
+        <ul id="results" class="rows"></ul>
+        <button type="button" id="open-add" class="fab" hidden>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg><span>넣기</span>
+        </button>
       </section>
 
       <!-- 넣기 -->
-      <section id="view-add" class="view" aria-labelledby="tab-add" hidden>
+      <section id="view-add" class="view" aria-label="넣기" hidden>
+        <div class="screen-head">
+          <button type="button" class="round back" aria-label="뒤로">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14.5 5-7 7 7 7" /></svg>
+          </button>
+          <h2>넣기</h2>
+        </div>
         <form id="add-form" autocomplete="off">
           <div class="card">
             <label>
@@ -191,7 +204,13 @@
       </section>
 
       <!-- 설정: what most people do not need every day -->
-      <section id="view-settings" class="view" aria-labelledby="tab-settings" hidden>
+      <section id="view-settings" class="view" aria-label="설정" hidden>
+        <div class="screen-head">
+          <button type="button" class="round back" aria-label="뒤로">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14.5 5-7 7 7 7" /></svg>
+          </button>
+          <h2>설정</h2>
+        </div>
         <div class="card">
           <h2>이 기기에 보관</h2>
           <p id="persist-status" class="hint"></p>
@@ -277,38 +296,8 @@
       </section>
     </main>
 
-    <div class="tabbar" role="tablist" aria-label="화면 선택">
-      <button
-        type="button"
-        role="tab"
-        id="tab-find"
-        aria-controls="view-find"
-        aria-selected="true"
-      >
-        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5" /><path d="m16 16 4.5 4.5" /></svg>
-        <span>찾기</span>
-      </button>
-      <button
-        type="button"
-        role="tab"
-        id="tab-add"
-        aria-controls="view-add"
-        aria-selected="false"
-      >
-        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5" /><path d="M12 8v8M8 12h8" /></svg>
-        <span>넣기</span>
-      </button>
-      <button
-        type="button"
-        role="tab"
-        id="tab-settings"
-        aria-controls="view-settings"
-        aria-selected="false"
-      >
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M5 12h14M5 17h14" /></svg>
-        <span>설정</span>
-      </button>
-    </div>
+    <!-- 물건 하나, 장소 하나: filled in by script. -->
+    <div id="detail" class="detail" hidden></div>
 
     <div id="lightbox" role="dialog" aria-modal="true" aria-label="사진 크게 보기" hidden>
       <button type="button" id="lightbox-close" class="lightbox-close" aria-label="닫기">×</button>

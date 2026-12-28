@@ -4,6 +4,13 @@ Versions follow [Semantic Versioning](https://semver.org/). While the app is a b
 
 To make a release: update the version in `package.json` and `package-lock.json`, add a section here, merge, then tag the merge commit (`v0.1.0-beta.1`).
 
+## Unreleased — new first screen
+
+- The first screen shows places and recently saved things as pictures. One search box finds by item name or place name.
+- A screen for one thing (where it is, when it was saved, what else is there; move and delete are here now) and a screen for one place, with a button to put something there.
+- The bar at the bottom is gone: a button puts something away, the gear opens settings, and the phone's back button returns. The first-open card is replaced by the empty first screen.
+- Known limits: not confirmed on real phones; no edit of a name; moving still asks for the place name in a field.
+
 ## 0.1.0-beta.2 — delete and move an item
 
 - Each item card has "지우기" (with a question first) and "옮기기" (to a saved place, or a new one by typing its name). The place stays; its photo can be added from its card.
