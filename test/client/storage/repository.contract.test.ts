@@ -137,6 +137,60 @@ for (const factory of factories) {
       expect(await repo.getPhoto("ph1")).toBeUndefined();
     });
 
+    test("a batch can remove photos, saved with the record in one step", async () => {
+      const repo = await factory.create();
+      await repo.saveBatch({
+        place: place("p1"),
+        record: rec("r1"),
+        photos: [photo("ph1", [1]), photo("ph2", [2])],
+      });
+
+      await repo.saveBatch({
+        record: { ...rec("r1"), updatedAt: 2 },
+        removePhotoIds: ["ph1"],
+      });
+
+      expect(await repo.getPhoto("ph1")).toBeUndefined();
+      expect((await repo.getRecord("r1"))?.updatedAt).toBe(2);
+      // Only the named photo goes.
+      expect(await repo.getPhoto("ph2")).toBeDefined();
+    });
+
+    test("removing a photo also takes its waiting send off the list", async () => {
+      const repo = await factory.create();
+      await repo.saveBatch({ photos: [photo("ph1", [1]), photo("ph2", [2])] });
+
+      await repo.saveBatch({ removePhotoIds: ["ph1"] });
+
+      const keys = (await repo.listOutbox()).map((e) => e.key);
+      expect(keys).not.toContain("photo:ph1");
+      expect(keys).toContain("photo:ph2");
+    });
+
+    test("removing a photo that is not stored is not an error", async () => {
+      const repo = await factory.create();
+      await repo.saveBatch({ photos: [photo("ph1", [1])] });
+
+      await repo.saveBatch({ removePhotoIds: ["nope", ""] });
+
+      expect(await repo.getPhoto("ph1")).toBeDefined();
+    });
+
+    test("when a batch fails, a photo it meant to remove is still there", async () => {
+      const repo = await factory.create();
+      await repo.saveBatch({ photos: [photo("ph1", [1])] });
+      const broken = { ...rec("r1"), id: undefined } as unknown as ItemRecord;
+
+      await expect(
+        repo.saveBatch({ record: broken, removePhotoIds: ["ph1"] }),
+      ).rejects.toBeDefined();
+
+      expect(await repo.getPhoto("ph1")).toBeDefined();
+      expect((await repo.listOutbox()).map((e) => e.key)).toContain(
+        "photo:ph1",
+      );
+    });
+
     if (factory.reopen) {
       const reopen = factory.reopen;
       test("data is still there after closing and reopening", async () => {

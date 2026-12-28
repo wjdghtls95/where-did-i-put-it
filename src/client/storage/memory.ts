@@ -5,6 +5,7 @@ import {
   applyChange,
   newOutboxEntry,
   type OutboxEntry,
+  outboxKey,
   PHOTO_VERSION,
 } from "./outbox";
 import type { Repository } from "./repository";
@@ -52,7 +53,12 @@ export function createMemoryRepository(): Repository {
     async listPhotos() {
       return structuredClone([...photos.values()]);
     },
-    async saveBatch({ place, record, photos: batchPhotos = [] }) {
+    async saveBatch({
+      place,
+      record,
+      photos: batchPhotos = [],
+      removePhotoIds = [],
+    }) {
       // Check everything first, so a bad item leaves nothing half saved (like a transaction would).
       const all = [
         ...(record ? [record] : []),
@@ -73,6 +79,10 @@ export function createMemoryRepository(): Repository {
       if (record) {
         records.set(record.id, structuredClone(record));
         queue(newOutboxEntry("record", record.id, record.updatedAt));
+      }
+      for (const id of removePhotoIds) {
+        photos.delete(id);
+        outbox.delete(outboxKey("photo", id));
       }
     },
     async listOutbox() {

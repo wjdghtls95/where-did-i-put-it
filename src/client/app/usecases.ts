@@ -1,5 +1,9 @@
 import { type NameRules, sharedConfig } from "../../shared/config";
-import { isLive } from "../../shared/domain/lifecycle";
+import {
+  forgotten,
+  isLive,
+  needsForgetting,
+} from "../../shared/domain/lifecycle";
 import type { Photo, PhotoInput } from "../../shared/domain/photos";
 import { type PlaceFound, searchPlaces } from "../../shared/domain/placeSearch";
 import {
@@ -44,9 +48,10 @@ export type App = {
     photo: PhotoInput,
   ): Promise<Result<Place, SetPlacePhotoError>>;
   /**
-   * Deletes an item: it gets a deletion mark and stops showing, but stays in the store, and the
-   * change is queued to be sent. Its place and photos are not touched. An unknown or already
-   * deleted item is refused.
+   * Deletes an item: it gets a deletion mark and stops showing, and the change is queued to be
+   * sent. The record stays (a later server must learn of the deletion) but forgets what the item
+   * was: its name is replaced and its own photo is removed from the device. Its place and the
+   * place's photo are not touched. An unknown or already deleted item is refused.
    */
   deleteRecord(
     recordId: string,
@@ -61,6 +66,12 @@ export type App = {
     recordId: string,
     placeName: string,
   ): Promise<Result<ItemRecord, MoveRecordError>>;
+  /**
+   * Cleans items that an older version deleted but left whole: each one forgets its name and loses
+   * its photo, as a new deletion does. Live items are never touched, and a second run finds
+   * nothing to do. Returns how many were cleaned.
+   */
+  forgetDeleted(): Promise<number>;
   /** True when a place with this name (ignoring case and spacing) is already saved. */
   placeExists(name: string): Promise<boolean>;
   search(query: string): Promise<Found[]>;
@@ -180,9 +191,37 @@ export function createApp(
       }
       // The update time must go up, or a server that already has this record would call it old news.
       const now = Math.max(deps.now(), record.updatedAt + 1);
-      const deleted: ItemRecord = { ...record, deletedAt: now, updatedAt: now };
-      await repo.putRecord(deleted);
+      const deleted: ItemRecord = {
+        ...forgotten(record, sharedConfig.deleted.placeholderName),
+        deletedAt: now,
+        updatedAt: now,
+      };
+      // The record and the removal of its photo are saved in one step, or neither is.
+      await repo.saveBatch({
+        record: deleted,
+        removePhotoIds: record.itemPhotoId ? [record.itemPhotoId] : [],
+      });
       return { ok: true, value: deleted };
+    },
+
+    async forgetDeleted() {
+      const placeholder = sharedConfig.deleted.placeholderName;
+      const stale = (await repo.listRecords()).filter((r) =>
+        needsForgetting(r, placeholder),
+      );
+      for (const record of stale) {
+        // Each one is its own step, so an interruption leaves some cleaned and none half done.
+        const time = Math.max(
+          deps.now(),
+          (record.deletedAt ?? 0) + 1,
+          record.updatedAt + 1,
+        );
+        await repo.saveBatch({
+          record: { ...forgotten(record, placeholder), updatedAt: time },
+          removePhotoIds: record.itemPhotoId ? [record.itemPhotoId] : [],
+        });
+      }
+      return stale.length;
     },
 
     async moveRecord(recordId, rawPlaceName) {
