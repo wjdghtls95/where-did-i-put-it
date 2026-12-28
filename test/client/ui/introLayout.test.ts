@@ -44,7 +44,8 @@ describe("the first-open card", () => {
     );
     const rule = /#intro-card\s*\{([^}]*)\}/.exec(css)?.[1] ?? "";
 
-    expect(rule).toMatch(/margin-bottom:\s*var\(--gap\)/);
+    // A named space from the style sheet, never a loose number.
+    expect(rule).toMatch(/margin-bottom:\s*var\(--(gap|space-\d)\)/);
   });
 
   test("really disappears when hidden: a card style that sets `display` would otherwise keep it on screen", () => {

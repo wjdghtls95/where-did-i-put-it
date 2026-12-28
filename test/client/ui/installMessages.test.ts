@@ -1,5 +1,8 @@
 import { describe, expect, test } from "vitest";
-import { installHintTexts } from "../../../src/client/ui/messages";
+import {
+  installHintParts,
+  installHintTexts,
+} from "../../../src/client/ui/messages";
 
 const SHOWN = [
   "ios-steps",
@@ -130,4 +133,44 @@ describe("installHintTexts", () => {
     expect(installHintTexts("install-button").action).toBeDefined();
     expect(installHintTexts("ios-steps").action).toBeUndefined();
   });
+});
+
+describe("installHintParts", () => {
+  test.each(["ios-steps", "open-in-browser", "safari-dock"] as const)(
+    "%s keeps the backup note apart from the steps, for a person who has saved things",
+    (hint) => {
+      const { body, note } = installHintParts(hint, true);
+
+      expect(note).toContain("백업");
+      expect(body).not.toContain("백업");
+    },
+  );
+
+  test.each(SHOWN)(
+    "%s has no note for a person who has saved nothing",
+    (hint) => {
+      expect(installHintParts(hint, false).note).toBeUndefined();
+      expect(installHintParts(hint).note).toBeUndefined();
+    },
+  );
+
+  test.each(["install-button", "android-menu"] as const)(
+    "%s never has a note: nothing moves the person somewhere new",
+    (hint) => {
+      expect(installHintParts(hint, true).note).toBeUndefined();
+    },
+  );
+
+  test.each(SHOWN)(
+    "%s: the one text is the steps and the note joined, so nothing is lost by splitting",
+    (hint) => {
+      for (const saved of [false, true]) {
+        const { body, note } = installHintParts(hint, saved);
+
+        expect(installHintTexts(hint, saved).body).toBe(
+          note === undefined ? body : `${body} ${note}`,
+        );
+      }
+    },
+  );
 });

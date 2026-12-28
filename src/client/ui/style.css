@@ -1,35 +1,51 @@
-/* Colors and sizes live here once; everything below uses them. */
+/* Colors, sizes and spacing live here once; everything below uses them.
+   The look is quiet on purpose: warm paper, one ink color, one small accent, thin lines. The photos
+   are the only thing that brings color. */
 :root {
   color-scheme: light dark;
-  --bg: #f4f5fa;
-  --card: #ffffff;
-  --text: #14161f;
-  --muted: #6a6f80;
-  --line: #e1e4ee;
-  --accent: #5b6cff;
-  --accent-text: #ffffff;
-  --tile: #eceeff;
-  --ok: #1f9d55;
-  --danger: #c62828;
-  --radius: 16px;
+  --bg: #f4f1eb;
+  --surface: #fcfbf8;
+  --text: #1d1b18;
+  --muted: #6b665e;
+  --line: #e2ddd3;
+  --tile: #ebe7de;
+  --accent: #a4472a;
+  --ink: #1d1b18;
+  --on-ink: #f8f6f1;
+  --ok: #2b7549;
+  --danger: #b3261e;
+  --on-danger: #ffffff;
+  --radius: 20px;
+  --radius-photo: 14px;
   --radius-small: 12px;
   --gap: 12px;
-  --tabbar-height: 64px;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --tabbar-height: 60px;
   --field-height: 48px;
+  --thumb: 104px;
+  --column: 520px;
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --bg: #0e1015;
-    --card: #171a22;
-    --text: #eef0f6;
-    --muted: #9aa0b2;
-    --line: #272b38;
-    --accent: #7886ff;
-    --accent-text: #0e1015;
-    --tile: #212638;
-    --ok: #4ade80;
-    --danger: #ff8a80;
+    --bg: #121110;
+    --surface: #1b1a18;
+    --text: #efebe4;
+    --muted: #a39d93;
+    --line: #2b2925;
+    --tile: #24221f;
+    --accent: #e0916d;
+    --ink: #efebe4;
+    --on-ink: #141311;
+    --ok: #6fcf97;
+    --danger: #f2928a;
+    --on-danger: #2a0f0c;
   }
 }
 
@@ -37,12 +53,24 @@
   box-sizing: border-box;
 }
 
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
 body {
   margin: 0;
   background: var(--bg);
   color: var(--text);
-  font-family: -apple-system, system-ui, sans-serif;
-  line-height: 1.5;
+  font-family:
+    -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR",
+    "Malgun Gothic", system-ui, sans-serif;
+  font-size: 16px;
+  line-height: 1.55;
+  /* Korean breaks between words, not in the middle of one; a very long word still breaks. */
+  word-break: keep-all;
+  overflow-wrap: break-word;
+  -webkit-font-smoothing: antialiased;
   padding: env(safe-area-inset-top) env(safe-area-inset-right) 0
     env(safe-area-inset-left);
 }
@@ -50,88 +78,146 @@ body {
 /* ---------- top and bottom bars ---------- */
 
 .topbar {
-  max-width: 520px;
+  max-width: var(--column);
   margin: 0 auto;
-  padding: 20px 20px 4px;
+  padding: var(--space-5) var(--space-5) var(--space-2);
 }
 
 h1 {
-  font-size: 1.6rem;
-  letter-spacing: -0.02em;
+  font-size: 1.5rem;
+  font-weight: 700;
+  letter-spacing: -0.035em;
+  line-height: 1.2;
   margin: 0;
 }
 
 .tagline {
-  margin: 0;
+  margin: var(--space-1) 0 0;
   color: var(--muted);
-  font-size: 0.9rem;
+  font-size: 0.875rem;
 }
 
 main {
-  max-width: 520px;
+  max-width: var(--column);
   margin: 0 auto;
-  padding: 12px 16px
-    calc(var(--tabbar-height) + 32px + env(safe-area-inset-bottom));
+  padding: var(--space-3) var(--space-5)
+    calc(var(--tabbar-height) + var(--space-6) + env(safe-area-inset-bottom));
+}
+
+/* The mark of the app before its name: a place, and one thing in it. Same shape as the icon. */
+.mark {
+  width: 0.95em;
+  height: 0.95em;
+  margin-right: 0.3em;
+  vertical-align: -0.1em;
+}
+
+.mark rect {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 2.4;
+}
+
+.mark circle {
+  fill: var(--text);
+}
+
+/* A screen fades in when it is shown, so changing tabs feels like one motion and not a jump. */
+.view {
+  animation: view-in 180ms var(--ease);
+}
+
+@keyframes view-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
 }
 
 /* ---------- shared pieces ---------- */
 
 h2 {
-  font-size: 1.05rem;
-  margin: 0 0 6px;
+  font-size: 0.95rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  margin: 0;
 }
 
+/* A group of related things on a slightly lighter sheet, with no outline. */
 .card {
-  background: var(--card);
-  border: 1px solid var(--line);
+  background: var(--surface);
   border-radius: var(--radius);
-  padding: 16px;
+  padding: 20px var(--space-4);
   display: grid;
-  gap: var(--gap);
+  gap: var(--space-4);
+}
+
+fieldset p {
+  margin: 0;
 }
 
 form {
   display: grid;
-  gap: var(--gap);
+  gap: var(--space-3);
 }
 
 label {
   display: grid;
-  gap: 6px;
-  font-size: 0.95rem;
+  gap: var(--space-2);
+  font-size: 0.9375rem;
   font-weight: 600;
 }
 
 /* 16px or larger keeps iOS Safari from zooming into the field on focus. */
 input {
+  font: inherit;
   font-size: 16px;
   height: var(--field-height);
-  padding: 0 14px;
+  padding: 0 var(--space-4);
   border: 1px solid var(--line);
   border-radius: var(--radius-small);
   background: var(--bg);
   color: var(--text);
   width: 100%;
   font-weight: 400;
+  transition: border-color 120ms var(--ease);
 }
 
 input::placeholder {
   color: var(--muted);
+  opacity: 0.8;
 }
 
+input:focus {
+  border-color: var(--accent);
+}
+
+/* The main action: ink on paper. */
 button {
+  font: inherit;
   font-size: 16px;
   font-weight: 600;
   min-height: 44px;
-  padding: 0 16px;
+  padding: 0 var(--space-4);
   border: 0;
   border-radius: var(--radius-small);
-  background: var(--accent);
-  color: var(--accent-text);
+  background: var(--ink);
+  color: var(--on-ink);
+  cursor: pointer;
+  transition:
+    background-color 120ms var(--ease),
+    opacity 120ms var(--ease),
+    transform 120ms var(--ease);
 }
 
 input:focus-visible,
-button:focus-visible {
+button:focus-visible,
+summary:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
 }
@@ -147,72 +233,41 @@ label.check {
 label.check input {
   width: auto;
   height: auto;
+  accent-color: var(--ink);
 }
 
 button:active {
-  opacity: 0.85;
+  transform: scale(0.98);
 }
 
 button:disabled {
-  background: var(--line);
+  background: var(--tile);
   color: var(--muted);
+  cursor: default;
+  transform: none;
 }
 
+/* The quieter action: a neutral sheet, not a color. */
 button.secondary {
   background: var(--tile);
-  color: var(--accent);
+  color: var(--text);
 }
 
 button.small {
-  min-height: 36px;
+  min-height: 44px;
   font-size: 14px;
-}
-
-.tabbar {
-  position: fixed;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  height: calc(var(--tabbar-height) + env(safe-area-inset-bottom));
-  padding-bottom: env(safe-area-inset-bottom);
-  background: var(--card);
-  border-top: 1px solid var(--line);
-  z-index: 5;
-}
-
-.tabbar button {
-  display: grid;
-  justify-items: center;
-  align-content: center;
-  gap: 2px;
-  background: none;
-  color: var(--muted);
-  font-size: 12px;
-  font-weight: 600;
-  padding: 6px 0;
-  border-radius: 0;
-}
-
-.tabbar button[aria-selected="true"] {
-  color: var(--accent);
-}
-
-.tabbar svg {
-  width: 26px;
-  height: 26px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.8;
-  stroke-linecap: round;
-  stroke-linejoin: round;
 }
 
 .hint {
   margin: 0;
-  font-size: 0.85rem;
+  font-size: 0.875rem;
+  line-height: 1.5;
   color: var(--muted);
+}
+
+/* A line that has nothing to say yet takes no room (and no gap in the grid around it). */
+.hint:empty {
+  display: none;
 }
 
 .optional {
@@ -239,9 +294,9 @@ button.small {
 fieldset.mode {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 4px;
-  padding: 4px;
-  margin: 0 0 10px;
+  gap: 2px;
+  padding: 3px;
+  margin: 0 0 var(--space-3);
   border: 0;
   border-radius: var(--radius-small);
   background: var(--tile);
@@ -250,26 +305,27 @@ fieldset.mode {
 .segment {
   background: none;
   color: var(--muted);
-  min-height: 38px;
+  min-height: 44px;
   font-size: 15px;
+  border-radius: 9px;
 }
 
 .segment[aria-pressed="true"] {
-  background: var(--card);
-  color: var(--accent);
-  box-shadow: 0 1px 3px #0002;
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: 0 1px 2px #0000001a;
 }
 
 .search {
   height: 52px;
-  border-radius: var(--radius);
-  background: var(--card);
+  border-radius: 14px;
+  background: var(--surface);
   font-size: 17px;
-  margin-bottom: 14px;
+  margin-bottom: var(--space-2);
 }
 
 .empty {
-  margin: 28px 8px;
+  margin: var(--space-6) var(--space-2);
   text-align: center;
   color: var(--muted);
 }
@@ -278,39 +334,36 @@ ul {
   list-style: none;
   padding: 0;
   margin: 0;
-  display: grid;
-  gap: 10px;
 }
 
-/* One result: the place photo on the left, what and where on the right. */
+/* One result: the place photo on the left, what and where on the right, a thin line between rows. */
 li {
   display: grid;
-  grid-template-columns: 92px 1fr;
-  gap: 14px;
-  align-items: center;
-  padding: 10px;
-  background: var(--card);
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
+  grid-template-columns: var(--thumb) 1fr;
+  gap: var(--space-4);
+  align-items: start;
+  padding: var(--space-4) 0;
+  border-bottom: 1px solid var(--line);
   cursor: pointer;
 }
 
-li:active {
-  opacity: 0.85;
+li:last-child {
+  border-bottom: 0;
 }
 
 li .thumb {
   position: relative;
-  width: 92px;
-  height: 92px;
+  width: var(--thumb);
+  height: var(--thumb);
 }
 
 li img.place-photo {
-  width: 92px;
-  height: 92px;
+  width: var(--thumb);
+  height: var(--thumb);
   object-fit: cover;
-  border-radius: var(--radius-small);
+  border-radius: var(--radius-photo);
   display: block;
+  background: var(--tile);
 }
 
 /* The picture of the item itself sits on the corner of the place photo. */
@@ -318,52 +371,87 @@ li img.item-photo {
   position: absolute;
   right: -6px;
   bottom: -6px;
-  width: 38px;
-  height: 38px;
+  width: 40px;
+  height: 40px;
   object-fit: cover;
-  border-radius: 10px;
-  border: 2px solid var(--card);
+  border-radius: 12px;
+  border: 3px solid var(--bg);
+  background: var(--tile);
 }
 
+/* The name and the place take a full line each; the small actions follow on one line. */
 li .info {
-  display: grid;
-  gap: 2px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  align-content: start;
   min-width: 0;
 }
 
 li strong {
-  font-size: 1.05rem;
-  overflow-wrap: anywhere;
+  flex: 0 0 100%;
+  font-size: 1.0625rem;
+  font-weight: 650;
+  letter-spacing: -0.015em;
+  line-height: 1.35;
+  margin-top: var(--space-1);
 }
 
 li .place {
+  flex: 0 0 100%;
   color: var(--muted);
-  font-size: 0.9rem;
-  overflow-wrap: anywhere;
+  font-size: 0.875rem;
+  margin-bottom: var(--space-1);
 }
 
 .no-photo {
   display: grid;
   place-items: center;
-  width: 92px;
-  height: 92px;
-  border-radius: var(--radius-small);
+  width: var(--thumb);
+  height: var(--thumb);
+  border-radius: var(--radius-photo);
   background: var(--tile);
-  color: var(--accent);
-  font-size: 2rem;
-  font-weight: 700;
+  color: var(--muted);
+  font-size: 1.75rem;
+  font-weight: 600;
 }
 
-li .add-photo {
-  justify-self: start;
-  margin-top: 6px;
+/* Actions on a card are plain words, not buttons: the photo and the name stay the loudest things. */
+li .info button {
+  background: none;
+  color: var(--muted);
+  min-height: 44px;
+  /* No space on the left, so the first word lines up with the name above; the space on the right
+     is part of the thumb's target. */
+  padding: 0 var(--space-4) 0 0;
+  min-width: 44px;
+  font-size: 0.875rem;
+  font-weight: 600;
+  border-radius: 10px;
+}
+
+li .info button:hover {
+  color: var(--text);
+}
+
+li .info button:active {
+  transform: none;
+  opacity: 0.55;
+}
+
+li .info .add-photo {
+  color: var(--accent);
+}
+
+/* Its children sit in the card's own line, so the actions can share it with "사진 추가". */
+.item-controls {
+  display: contents;
 }
 
 /* The buttons on an item card ("옮기기", "지우기") and the question each one opens. */
 .item-actions {
   display: flex;
-  gap: 8px;
-  margin-top: 6px;
+  gap: 0;
 }
 
 .item-actions[hidden] {
@@ -372,9 +460,14 @@ li .add-photo {
 
 .move-ask,
 .delete-ask {
+  flex: 0 0 100%;
   display: grid;
-  gap: 8px;
-  margin-top: 6px;
+  gap: var(--space-3);
+  margin-top: var(--space-2);
+  padding: var(--space-4);
+  border-radius: var(--radius-small);
+  background: var(--surface);
+  border: 1px solid var(--line);
 }
 
 .move-ask[hidden],
@@ -385,24 +478,20 @@ li .add-photo {
 .move-ask p,
 .delete-ask p {
   margin: 0;
-  font-size: 0.9rem;
-  word-break: keep-all;
-  overflow-wrap: break-word;
+  font-size: 0.9375rem;
+  line-height: 1.5;
 }
 
 .item-buttons {
   display: flex;
-  gap: 8px;
-}
-
-button.danger {
-  color: var(--danger);
+  gap: var(--space-2);
 }
 
 .item-error {
-  margin: 0;
+  flex: 0 0 100%;
+  margin: var(--space-1) 0 0;
   color: var(--danger);
-  font-size: 0.85rem;
+  font-size: 0.875rem;
 }
 
 /* ---------- 넣기 ---------- */
@@ -410,16 +499,17 @@ button.danger {
 .chips {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: var(--space-2);
 }
 
 .chips button {
-  min-height: 36px;
-  padding: 0 14px;
+  min-height: 44px;
+  padding: 0 var(--space-4);
   border-radius: 999px;
   background: var(--tile);
-  color: var(--accent);
+  color: var(--text);
   font-size: 14px;
+  font-weight: 500;
 }
 
 fieldset {
@@ -433,36 +523,37 @@ fieldset {
 
 legend {
   padding: 0;
-  margin-bottom: 8px;
-  font-size: 0.95rem;
+  margin-bottom: var(--space-2);
+  font-size: 0.9375rem;
   font-weight: 600;
 }
 
 .photo-actions {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 10px;
+  gap: var(--space-2);
 }
 
+/* A place to put a photo: a quiet sheet, the same on both choices. */
 .tile,
 .button.tile {
   display: grid;
   gap: 0;
   place-items: center;
   position: relative;
-  height: 84px;
-  border: 2px dashed var(--line);
+  height: 72px;
+  border: 1px solid var(--line);
   border-radius: var(--radius-small);
-  background: var(--tile);
-  color: var(--accent);
+  background: var(--bg);
+  color: var(--text);
   font-size: 15px;
   font-weight: 600;
   text-align: center;
-  padding: 0 8px;
+  padding: 0 var(--space-2);
 }
 
-fieldset p {
-  margin: 0;
+.tile:active {
+  background: var(--tile);
 }
 
 #place-photo-message:empty,
@@ -472,15 +563,16 @@ fieldset p {
 
 fieldset img {
   width: 100%;
-  max-height: 220px;
+  max-height: 240px;
   object-fit: cover;
-  border-radius: var(--radius-small);
+  border-radius: var(--radius-photo);
 }
 
 #message {
   margin: 0;
   color: var(--ok);
   font-weight: 600;
+  font-size: 0.9375rem;
   text-align: center;
 }
 
@@ -492,24 +584,28 @@ fieldset img {
 /* The save button stays in reach above the tab bar while the form is long. */
 .save-bar {
   position: sticky;
-  bottom: calc(var(--tabbar-height) + env(safe-area-inset-bottom) + 8px);
+  bottom: calc(
+    var(--tabbar-height) +
+    env(safe-area-inset-bottom) +
+    var(--space-2)
+  );
   display: grid;
-  gap: 8px;
-  padding: 12px 0 4px;
+  gap: var(--space-2);
+  padding: var(--space-3) 0 var(--space-1);
   background: linear-gradient(to top, var(--bg) 70%, transparent);
 }
 
 #save {
-  height: 52px;
+  height: 54px;
   font-size: 17px;
-  border-radius: var(--radius);
+  border-radius: 14px;
 }
 
 /* ---------- 설정 ---------- */
 
 #view-settings {
   display: grid;
-  gap: var(--gap);
+  gap: var(--space-3);
 }
 
 /* ---------- full-size photo ---------- */
@@ -522,8 +618,8 @@ fieldset img {
   grid-template-rows: 1fr auto;
   justify-items: center;
   align-items: center;
-  gap: 12px;
-  padding: calc(16px + env(safe-area-inset-top)) 16px
+  gap: var(--space-3);
+  padding: calc(16px + env(safe-area-inset-top)) var(--space-4)
     calc(20px + env(safe-area-inset-bottom));
   background: #000;
   color: #fff;
@@ -543,17 +639,24 @@ fieldset img {
 }
 
 .lightbox-caption strong {
-  font-size: 1.15rem;
+  font-size: 1.125rem;
+  letter-spacing: -0.01em;
+}
+
+.lightbox-caption span {
+  color: #ffffffb3;
+  font-size: 0.875rem;
 }
 
 .lightbox-close {
   position: absolute;
   top: calc(10px + env(safe-area-inset-top));
-  right: 12px;
+  right: var(--space-3);
   width: 44px;
-  background: #fff3;
+  background: #ffffff26;
   color: #fff;
   font-size: 26px;
+  line-height: 1;
   padding: 0;
   border-radius: 999px;
 }
@@ -577,26 +680,33 @@ fieldset img {
 
 .camera-buttons {
   display: flex;
-  gap: 12px;
-  padding: 16px 16px calc(16px + env(safe-area-inset-bottom));
+  gap: var(--space-3);
+  padding: var(--space-4) var(--space-4)
+    calc(16px + env(safe-area-inset-bottom));
 }
 
 .camera-buttons button {
   flex: 1;
 }
 
-/* ---------- the hint to add the app to the home screen ---------- */
+.camera-buttons button.secondary {
+  background: #ffffff26;
+  color: #fff;
+}
 
-/* Side gutters like the screens below it, and the same width limit. */
+/* ---------- the notes above the screens: add to the home screen, make a backup ---------- */
+
+/* Side gutters like the screens below it, and the same width limit. A note is slim: it asks, it
+   does not shout. */
 .notice {
-  width: min(100% - 32px, calc(520px - 32px));
-  margin: 8px auto 0;
-  padding: 16px;
-  border: 1px solid var(--accent);
+  width: min(100% - 48px, calc(var(--column) - 48px));
+  margin: var(--space-2) auto 0;
+  padding: var(--space-4);
+  border: 1px solid var(--line);
   border-radius: var(--radius);
-  background: var(--tile);
+  background: var(--surface);
   display: grid;
-  gap: var(--gap);
+  gap: var(--space-3);
 }
 
 /* `hidden` must win over the grid above. */
@@ -606,29 +716,59 @@ fieldset img {
 
 .notice-text {
   display: grid;
-  gap: 4px;
+  gap: var(--space-1);
+}
+
+.notice-text strong {
+  font-size: 0.9375rem;
+  letter-spacing: -0.01em;
 }
 
 .notice-text p {
   margin: 0;
   color: var(--muted);
-  font-size: 0.9rem;
-  /* Korean breaks between words, not in the middle of one. */
-  word-break: keep-all;
-  overflow-wrap: break-word;
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+
+/* The note under the steps: set apart by a thin line, smaller, for the person who has things saved. */
+.notice-text .notice-note {
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--line);
+  font-size: 0.8125rem;
 }
 
 .notice-actions {
   display: flex;
-  gap: var(--gap);
+  gap: var(--space-2);
   justify-content: flex-end;
+}
+
+.notice button {
+  min-height: 44px;
+  font-size: 14px;
+}
+
+.notice button.secondary {
+  background: none;
+  color: var(--muted);
 }
 
 /* ---------- the folded advanced part of settings ---------- */
 
+.card.fold {
+  padding-top: var(--space-1);
+  padding-bottom: var(--space-1);
+}
+
+.fold[open] {
+  padding-bottom: 20px;
+}
+
 .fold > summary {
   cursor: pointer;
   font-weight: 600;
+  font-size: 0.9375rem;
   color: var(--muted);
   /* A comfortable thumb target, like the buttons. */
   min-height: 44px;
@@ -644,32 +784,30 @@ fieldset img {
 
 /* The find screen is not a grid, so the card makes its own gap to the search choice below it. */
 #intro-card {
-  margin-bottom: var(--gap);
+  margin-bottom: var(--space-4);
 }
 
 #intro-card[hidden] {
   display: none;
 }
 
-/* The title is a plain strong, like the one in the notices, and looks like the other card titles. */
 .card-title {
-  font-size: 1.05rem;
+  font-size: 1.125rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
 }
 
 .steps {
   margin: 0;
-  padding-left: 1.4em;
+  padding-left: 1.5em;
   display: grid;
-  gap: 6px;
+  gap: var(--space-2);
   color: var(--muted);
-  font-size: 0.95rem;
-  /* Korean breaks between words, not in the middle of one. */
-  word-break: keep-all;
-  overflow-wrap: break-word;
+  font-size: 0.9375rem;
 }
 
-/* Every list item is styled as a boxed search result (a photo column, a border). These are plain
-   lines of text, so that look is taken back here. */
+/* Every list item is a row of a results list (a photo column, a line below). These are plain lines
+   of text, so that look is taken back here. */
 .steps li {
   display: list-item;
   grid-template-columns: none;
@@ -682,28 +820,27 @@ fieldset img {
   cursor: default;
 }
 
-.steps li:active {
-  opacity: 1;
-}
-
 .steps li::marker {
   color: var(--accent);
   font-weight: 700;
+  font-variant-numeric: tabular-nums;
 }
 
 /* ---------- beta mark ---------- */
 
-/* A small outlined pill by the title; the line at the end of settings names the version. */
+/* A small quiet label by the title; the line at the end of settings names the version. */
 .badge {
   display: inline-block;
-  vertical-align: middle;
-  padding: 2px 8px;
-  border: 1px solid var(--accent);
-  border-radius: 999px;
-  color: var(--accent);
-  font-size: 0.7rem;
-  font-weight: 700;
-  letter-spacing: 0;
+  vertical-align: 0.25em;
+  margin-left: 2px;
+  padding: 1px 7px;
+  border-radius: 6px;
+  background: var(--tile);
+  color: var(--muted);
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  line-height: 1.6;
 }
 
 .badge[hidden] {
@@ -711,6 +848,147 @@ fieldset img {
 }
 
 .version {
-  margin-top: var(--gap);
+  margin-top: var(--space-3);
   text-align: center;
+}
+
+/* ---------- the tab bar ---------- */
+
+.tabbar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  height: calc(var(--tabbar-height) + env(safe-area-inset-bottom));
+  padding-bottom: env(safe-area-inset-bottom);
+  padding-left: max(0px, calc(50% - var(--column) / 2));
+  padding-right: max(0px, calc(50% - var(--column) / 2));
+  background: var(--surface);
+  border-top: 1px solid var(--line);
+  z-index: 5;
+}
+
+.tabbar button {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 3px;
+  background: none;
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  padding: 6px 0 4px;
+  border-radius: 0;
+}
+
+.tabbar button:active {
+  transform: none;
+  opacity: 0.6;
+}
+
+.tabbar button[aria-selected="true"] {
+  color: var(--text);
+}
+
+/* A short bar over the chosen tab says where you are without color. */
+.tabbar button[aria-selected="true"]::after {
+  content: "";
+  position: absolute;
+  top: -1px;
+  left: 50%;
+  width: 22px;
+  height: 3px;
+  margin-left: -11px;
+  border-radius: 0 0 3px 3px;
+  background: var(--accent);
+}
+
+.tabbar svg {
+  width: 24px;
+  height: 24px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* Where the browser can, the bar lets a little of the page show through. */
+@supports (background: color-mix(in srgb, red, blue)) {
+  .tabbar {
+    background: color-mix(in srgb, var(--surface) 88%, transparent);
+    -webkit-backdrop-filter: blur(14px);
+    backdrop-filter: blur(14px);
+  }
+}
+
+/* ---------- answers in a question on a card ---------- */
+
+/* In a question the first button is the answer, the second leaves it. */
+li .item-buttons button {
+  min-height: 44px;
+  padding: 0 var(--space-4);
+  border-radius: 10px;
+  font-size: 0.9375rem;
+}
+
+li .item-buttons button:first-child {
+  background: var(--ink);
+  color: var(--on-ink);
+}
+
+li .item-buttons button.danger:first-child {
+  background: var(--danger);
+  color: var(--on-danger);
+}
+
+button.danger {
+  color: var(--danger);
+}
+
+/* ---------- very narrow, or very large writing ---------- */
+
+/* When the page is zoomed far in, a screen is about this wide. Everything stacks, so nothing is cut
+   off at the side and nothing needs a sideways scroll. */
+@media (max-width: 300px) {
+  .topbar,
+  main {
+    padding-left: var(--space-3);
+    padding-right: var(--space-3);
+  }
+
+  .notice {
+    width: calc(100% - 24px);
+  }
+
+  li {
+    grid-template-columns: 1fr;
+    gap: var(--space-3);
+  }
+
+  .photo-actions,
+  fieldset.mode {
+    grid-template-columns: 1fr;
+  }
+
+  .item-actions,
+  .item-buttons,
+  .notice-actions {
+    flex-wrap: wrap;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .view {
+    animation: none;
+  }
+
+  button,
+  input {
+    transition: none;
+  }
 }

@@ -356,9 +356,26 @@ const MOVE_RECORDS_NOTES: Partial<Record<InstallHintShown, string>> = {
 };
 
 /**
- * The words of one install hint. `action` is the label of a button, only for the one-tap install.
- * `hasRecords` adds the backup note to the hints that move the person somewhere else.
+ * The words of one install hint in their own parts: the steps (`body`) and, apart from them, the
+ * backup `note` for a person who has saved things and is about to move somewhere new. `action` is
+ * the label of a button, only for the one-tap install.
  */
+export function installHintParts(
+  hint: InstallHintShown,
+  hasRecords = false,
+): {
+  title: string;
+  body: string;
+  note?: string;
+  action?: string;
+} {
+  const texts = INSTALL_TEXTS[hint];
+  const note = MOVE_RECORDS_NOTES[hint];
+
+  return hasRecords && note !== undefined ? { ...texts, note } : texts;
+}
+
+/** The same words with the note joined to the steps, for a place that has room for one text only. */
 export function installHintTexts(
   hint: InstallHintShown,
   hasRecords = false,
@@ -367,12 +384,11 @@ export function installHintTexts(
   body: string;
   action?: string;
 } {
-  const texts = INSTALL_TEXTS[hint];
-  const note = MOVE_RECORDS_NOTES[hint];
+  const { note, ...texts } = installHintParts(hint, hasRecords);
 
-  return hasRecords && note !== undefined
-    ? { ...texts, body: `${texts.body} ${note}` }
-    : texts;
+  return note === undefined
+    ? texts
+    : { ...texts, body: `${texts.body} ${note}` };
 }
 
 /** The first-open card: what the app is, in three short steps, and the button that closes it. */

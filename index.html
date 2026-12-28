@@ -10,7 +10,12 @@
       http-equiv="Content-Security-Policy"
       content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' blob:; media-src 'self' blob:; connect-src 'self' https://*.ts.net:* ws://localhost:*; base-uri 'none'; form-action 'none'"
     />
-    <meta name="theme-color" content="#5b6cff" />
+    <meta name="theme-color" content="#f4f1eb" />
+    <meta
+      name="theme-color"
+      content="#121110"
+      media="(prefers-color-scheme: dark)"
+    />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
     <meta name="apple-mobile-web-app-title" content="어디뒀지" />
@@ -21,7 +26,10 @@
   </head>
   <body>
     <header class="topbar">
-      <h1>어디뒀지 <span id="beta-badge" class="badge" hidden></span></h1>
+      <h1>
+        <svg class="mark" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5" /><circle cx="14.5" cy="14.5" r="2.6" /></svg>
+        어디뒀지 <span id="beta-badge" class="badge" hidden></span>
+      </h1>
       <p class="tagline">둔 곳을 사진으로 기억해요</p>
     </header>
 
@@ -30,6 +38,7 @@
       <div class="notice-text">
         <strong id="install-hint-title"></strong>
         <p id="install-hint-body"></p>
+        <p id="install-hint-note" class="notice-note" hidden></p>
       </div>
       <div class="notice-actions">
         <button type="button" id="install-hint-install" hidden></button>

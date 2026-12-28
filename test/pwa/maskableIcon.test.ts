@@ -9,6 +9,9 @@ const manifest = JSON.parse(
 /** Android keeps only the middle circle of a maskable icon, this share of the side from the centre. */
 const SAFE_RADIUS_SHARE = 0.4;
 
+/** A pixel this far from the background color counts as drawn. */
+const MIN_CONTRAST = 60;
+
 type Picture = { size: number; pixel: (x: number, y: number) => number[] };
 
 /** Four bytes of a PNG as a big-endian number, with no help from Node's Buffer. */
@@ -89,8 +92,13 @@ async function readPng(path: string): Promise<Picture> {
   };
 }
 
-const isWhite = ([r = 0, g = 0, b = 0]: number[]) =>
-  r > 200 && g > 200 && b > 200;
+/** How far apart two colors are (the largest difference in one channel). */
+const apart = (a: number[], b: number[]) =>
+  Math.max(...[0, 1, 2].map((i) => Math.abs((a[i] ?? 0) - (b[i] ?? 0))));
+
+/** A pixel is part of the picture when it clearly differs from the background in the corner. */
+const drawn = (picture: Picture, x: number, y: number) =>
+  apart(picture.pixel(x, y), picture.pixel(0, 0)) > MIN_CONTRAST;
 
 describe("the icon declared as maskable", () => {
   let picture: Picture;
@@ -100,16 +108,20 @@ describe("the icon declared as maskable", () => {
     picture = await readPng(`public/${entry?.src}`);
   });
 
-  test("is read correctly: a blue background and a white pin in the middle", () => {
+  test("is read correctly: a plain background with a frame and a dot drawn on it", () => {
     // This guards the reader itself, so the measurements below mean something.
-    expect(isWhite(picture.pixel(0, 0))).toBe(false);
     expect(picture.pixel(0, 0).slice(0, 3)).toEqual(
       picture.pixel(picture.size - 1, picture.size - 1).slice(0, 3),
     );
-    // Whole numbers only: a pixel has no fractional position.
+    // Whole numbers only: a pixel has no fractional position. The dot sits lower right of the
+    // middle, and the top edge of the frame is a little under a quarter of the way down.
+    const dot = Math.floor(picture.size * 0.566);
     const middle = Math.floor(picture.size / 2);
-    const upperPin = Math.floor(picture.size * 0.3);
-    expect(isWhite(picture.pixel(middle, upperPin))).toBe(true);
+    const frameTop = Math.floor(picture.size * 0.235);
+    expect(drawn(picture, dot, dot)).toBe(true);
+    expect(drawn(picture, middle, frameTop)).toBe(true);
+    // The empty inside of the frame is the background again.
+    expect(drawn(picture, middle - 40, middle - 40)).toBe(false);
   });
 
   test("fills the whole square, so the shape Android cuts out of it has no empty edge", () => {
@@ -124,13 +136,13 @@ describe("the icon declared as maskable", () => {
     }
   });
 
-  test("keeps the whole pin inside the middle circle that Android never cuts", () => {
+  test("keeps the whole picture inside the middle circle that Android never cuts", () => {
     const centre = picture.size / 2;
     let farthest = 0;
 
     for (let y = 0; y < picture.size; y++) {
       for (let x = 0; x < picture.size; x++) {
-        if (isWhite(picture.pixel(x, y))) {
+        if (drawn(picture, x, y)) {
           farthest = Math.max(
             farthest,
             Math.hypot(x + 0.5 - centre, y + 0.5 - centre),

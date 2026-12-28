@@ -12,7 +12,7 @@ import type { InstallOffer } from "../app/installOffer";
 import { clientConfig } from "../config";
 import type { Repository } from "../storage/repository";
 import { el } from "./dom";
-import { installHintTexts } from "./messages";
+import { installHintParts } from "./messages";
 
 /** The parts of the browser this needs, passed in so nothing here reaches for a global. */
 export type InstallHintEnv = {
@@ -40,6 +40,7 @@ export function setupInstallHint(
   const card = el<HTMLElement>("install-hint");
   const title = el<HTMLElement>("install-hint-title");
   const body = el<HTMLElement>("install-hint-body");
+  const note = el<HTMLElement>("install-hint-note");
   const install = el<HTMLButtonElement>("install-hint-install");
   const later = el<HTMLButtonElement>("install-hint-later");
 
@@ -74,10 +75,12 @@ export function setupInstallHint(
       return;
     }
 
-    const texts = installHintTexts(hint, hasRecords);
+    const texts = installHintParts(hint, hasRecords);
 
     title.textContent = texts.title;
     body.textContent = texts.body;
+    note.textContent = texts.note ?? "";
+    note.hidden = texts.note === undefined;
     install.hidden = texts.action === undefined;
     install.textContent = texts.action ?? "";
     card.hidden = false;
