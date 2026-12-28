@@ -10,6 +10,7 @@
   --accent-text: #ffffff;
   --tile: #eceeff;
   --ok: #1f9d55;
+  --danger: #c62828;
   --radius: 16px;
   --radius-small: 12px;
   --gap: 12px;
@@ -28,6 +29,7 @@
     --accent-text: #0e1015;
     --tile: #212638;
     --ok: #4ade80;
+    --danger: #ff8a80;
   }
 }
 
@@ -355,6 +357,44 @@ li .place {
 li .add-photo {
   justify-self: start;
   margin-top: 6px;
+}
+
+/* Deleting an item: a small button on the card, then a question with two choices. */
+li .delete-item {
+  justify-self: start;
+  margin-top: 6px;
+}
+
+.delete-ask {
+  display: grid;
+  gap: 8px;
+  margin-top: 6px;
+}
+
+.delete-ask[hidden] {
+  display: none;
+}
+
+.delete-ask p {
+  margin: 0;
+  font-size: 0.9rem;
+  word-break: keep-all;
+  overflow-wrap: break-word;
+}
+
+.delete-buttons {
+  display: flex;
+  gap: 8px;
+}
+
+button.danger {
+  color: var(--danger);
+}
+
+.delete-error {
+  margin: 0;
+  color: var(--danger);
+  font-size: 0.85rem;
 }
 
 /* ---------- 넣기 ---------- */

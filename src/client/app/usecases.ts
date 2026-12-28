@@ -20,6 +20,7 @@ import type { Repository } from "../storage/repository";
 
 export type AddRecordError = CreateRecordError | "PLACE_NAME_TOO_LONG";
 export type SetPlacePhotoError = "PLACE_NOT_FOUND";
+export type DeleteRecordError = "RECORD_NOT_FOUND";
 export type Found = { record: ItemRecord; place: Place | undefined };
 
 export type AddRecordInput = {
@@ -37,6 +38,14 @@ export type App = {
     placeId: string,
     photo: PhotoInput,
   ): Promise<Result<Place, SetPlacePhotoError>>;
+  /**
+   * Deletes an item: it gets a deletion mark and stops showing, but stays in the store, and the
+   * change is queued to be sent. Its place and photos are not touched. An unknown or already
+   * deleted item is refused.
+   */
+  deleteRecord(
+    recordId: string,
+  ): Promise<Result<ItemRecord, DeleteRecordError>>;
   /** True when a place with this name (ignoring case and spacing) is already saved. */
   placeExists(name: string): Promise<boolean>;
   search(query: string): Promise<Found[]>;
@@ -143,6 +152,18 @@ export function createApp(
       };
       await repo.saveBatch({ place: updated, photos: [photo] });
       return { ok: true, value: updated };
+    },
+
+    async deleteRecord(recordId) {
+      const record = await repo.getRecord(recordId);
+      if (!record || !isLive(record)) {
+        return { ok: false, error: "RECORD_NOT_FOUND" };
+      }
+      // The update time must go up, or a server that already has this record would call it old news.
+      const now = Math.max(deps.now(), record.updatedAt + 1);
+      const deleted: ItemRecord = { ...record, deletedAt: now, updatedAt: now };
+      await repo.putRecord(deleted);
+      return { ok: true, value: deleted };
     },
 
     async placeExists(name) {

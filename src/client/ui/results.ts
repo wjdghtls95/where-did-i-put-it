@@ -1,7 +1,8 @@
+import type { DeleteOutcome } from "../app/deleteFlow";
 import type { App } from "../app/usecases";
 import type { Repository } from "../storage/repository";
 import { el } from "./dom";
-import { photoAlt, texts } from "./messages";
+import { deleteTexts, photoAlt, texts } from "./messages";
 import {
   type PlaceResultItem,
   photoState,
@@ -17,6 +18,8 @@ export type ResultActions = {
   openPhoto: (photo: { src: string; title: string; subtitle: string }) => void;
   /** Lets the user choose a photo for a place that has none, then redraws. */
   addPlacePhoto: (placeId: string) => void;
+  /** Deletes an item and redraws. Says whether it was deleted and whether the list was drawn again. */
+  deleteItem: (recordId: string) => Promise<DeleteOutcome>;
 };
 
 export type Results = {
@@ -31,6 +34,7 @@ export function createResults(
   actions: ResultActions = {
     openPhoto: () => undefined,
     addPlacePhoto: () => undefined,
+    deleteItem: async () => "not-deleted",
   },
 ): Results {
   const list = el<HTMLUListElement>("results");
@@ -69,6 +73,99 @@ export function createResults(
   }
 
   /**
+   * The "delete" button of an item card and the question it opens ("delete X? keep / delete").
+   * Nothing is deleted by the first tap. The card itself opens a photo, so these taps stop there.
+   */
+  function deleteControls(recordId: string, title: string): HTMLElement[] {
+    const words = deleteTexts(title);
+
+    const open = document.createElement("button");
+    open.type = "button";
+    open.className = "secondary small delete-item";
+    open.textContent = words.label;
+
+    const ask = document.createElement("div");
+    ask.className = "delete-ask";
+    ask.hidden = true;
+
+    const question = document.createElement("p");
+    question.textContent = words.ask;
+
+    const confirm = document.createElement("button");
+    confirm.type = "button";
+    confirm.className = "secondary small danger";
+    confirm.textContent = words.confirm;
+
+    const cancel = document.createElement("button");
+    cancel.type = "button";
+    cancel.className = "secondary small";
+    cancel.textContent = words.cancel;
+
+    const failed = document.createElement("p");
+    failed.className = "delete-error";
+    failed.setAttribute("role", "status");
+
+    const buttons = document.createElement("div");
+    buttons.className = "delete-buttons";
+    buttons.append(confirm, cancel);
+    ask.append(question, buttons);
+
+    const stop = (handler: () => void | Promise<void>) => (event: Event) => {
+      event.stopPropagation();
+      void handler();
+    };
+
+    open.addEventListener(
+      "click",
+      stop(() => {
+        failed.textContent = "";
+        ask.hidden = false;
+        open.hidden = true;
+      }),
+    );
+    cancel.addEventListener(
+      "click",
+      stop(() => {
+        ask.hidden = true;
+        open.hidden = false;
+      }),
+    );
+    confirm.addEventListener(
+      "click",
+      stop(async () => {
+        confirm.disabled = true;
+        cancel.disabled = true;
+
+        let outcome: DeleteOutcome = "not-deleted";
+
+        try {
+          outcome = await actions.deleteItem(recordId);
+        } catch {
+          // Treated as "not deleted": the buttons come back and the card says it did not work.
+        }
+
+        if (outcome === "deleted") {
+          // The list is drawn again without this card.
+          return;
+        }
+
+        if (outcome === "deleted-not-redrawn") {
+          // It is deleted but the list could not be drawn again: say so, and leave no buttons.
+          ask.hidden = true;
+          failed.textContent = words.deletedNotRedrawn;
+          return;
+        }
+
+        confirm.disabled = false;
+        cancel.disabled = false;
+        failed.textContent = words.failed;
+      }),
+    );
+
+    return [open, ask, failed];
+  }
+
+  /**
    * One result: a thumbnail (the place photo, with the item photo on its corner) and the text.
    * Tapping it opens the place photo at full size.
    */
@@ -77,6 +174,7 @@ export function createResults(
     info: HTMLElement[],
     open: { title: string; subtitle: string },
     noPhoto?: { placeId: string; label: string },
+    removable?: { recordId: string; title: string },
   ): HTMLLIElement {
     const li = document.createElement("li");
     const thumbBox = document.createElement("div");
@@ -103,6 +201,9 @@ export function createResults(
         actions.addPlacePhoto(noPhoto.placeId);
       });
       infoBox.append(add);
+    }
+    if (removable) {
+      infoBox.append(...deleteControls(removable.recordId, removable.title));
     }
     li.append(thumbBox, infoBox);
     li.addEventListener("click", () => {
@@ -150,6 +251,7 @@ export function createResults(
           item.placeId !== undefined && item.placePhotoId === undefined
             ? { placeId: item.placeId, label: item.placeLabel }
             : undefined,
+          { recordId: item.id, title: item.title },
         ),
       );
     }

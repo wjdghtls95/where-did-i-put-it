@@ -2,6 +2,7 @@
 
 import { sharedConfig } from "../../shared/config";
 import { readAppVersion } from "../app/appVersion";
+import { runDelete } from "../app/deleteFlow";
 import { createIdGenerator } from "../app/ids";
 import { createInstallOffer } from "../app/installOffer";
 import { runIndependently } from "../app/runIndependently";
@@ -117,6 +118,14 @@ async function start(): Promise<void> {
         pickPlacePhoto(app, placeId, async () => {
           await refreshResults();
           void auto.ask();
+        }),
+      // Once the deletion is saved, nothing after it may stop the change from being sent.
+      deleteItem: (recordId) =>
+        runDelete({
+          remove: async () => (await app.deleteRecord(recordId)).ok,
+          redraw: () => refreshResults(),
+          refreshCards: [() => backupReminder.refresh()],
+          askToSend: () => void auto.ask(),
         }),
     }),
   );
