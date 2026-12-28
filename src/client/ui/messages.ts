@@ -33,17 +33,11 @@ import type { DeliveryResult } from "./shareBackup";
 
 /** Fixed texts used by the screen logic. */
 export const texts = {
-  noItemsYet:
-    "아직 저장한 물건이 없어요. 아래 “넣기”에서 첫 물건을 넣어 보세요.",
-  noItemFound: "찾는 물건이 없어요",
-  noPlacesYet: "아직 저장한 장소가 없어요.",
-  noPlaceFound: "찾는 장소가 없어요",
+  noItemFound: "찾는 것이 없어요",
   placeIsEmpty: "아직 넣은 물건이 없어요",
   photoMissing: "사진 없음",
   addPhoto: "사진 추가",
   placeMissing: "장소 없음",
-  searchItem: "물건 이름으로 찾기",
-  searchPlace: "장소 이름으로 찾기",
   pairing: "연결하는 중…",
   paired: "연결했어요. 저장해 둔 것부터 보내요.",
   disconnected:
@@ -375,21 +369,27 @@ export function installHintTexts(
     : texts;
 }
 
-/** The first-open card: what the app is, in three short steps, and the button that closes it. */
-export function introTexts(): {
-  title: string;
-  steps: readonly [string, string, string];
-  action: string;
-} {
-  return {
-    title: "어디뒀지는 이런 앱이에요",
-    steps: [
-      "물건을 둔 곳을 사진과 이름으로 적어 둬요.",
-      "나중에 이름으로 찾으면 둔 곳 사진이 나와요.",
-      "기록은 이 기기에 저장돼요. 백업 파일로 안전하게 보관하세요.",
-    ],
-    action: "시작하기",
-  };
+/** The words of the first screen and of the screen for one thing or one place. */
+export const browseTexts = {
+  back: "뒤로",
+  count: (n: number): string => `${n}개`,
+  found: (n: number): string => `${n}개를 찾았어요`,
+  others: (n: number): string => `같은 곳에 있는 것 ${n}`,
+  openPhoto: (name: string): string => `${name} 사진 크게 보기`,
+  putHere: "넣기",
+} as const;
+
+const ONE_BASED = 1;
+
+/** When a thing was put away. The year is said only when it is not this year. */
+export function savedOn(at: number, now: number): string {
+  const date = new Date(at);
+  const day = `${date.getMonth() + ONE_BASED}월 ${date.getDate()}일`;
+  const year = date.getFullYear();
+
+  return year === new Date(now).getFullYear()
+    ? `${day}에 넣었어요`
+    : `${year}년 ${day}에 넣었어요`;
 }
 
 /** Deleting an item from a result card: the button, the question that follows, and the failure line. */

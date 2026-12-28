@@ -27,16 +27,13 @@ import { setupBackupReminder } from "./backupReminder";
 import { setupConnectionPanel } from "./connectionPanel";
 import { el } from "./dom";
 import { setupInstallHint } from "./installHint";
-import { setupIntro } from "./intro";
-import { setupLightbox } from "./lightbox";
 import { storageMessage } from "./messages";
 import { pickPlacePhoto } from "./pickPlacePhoto";
 import { registerServiceWorker } from "./registerServiceWorker";
-import { createResults } from "./results";
-import { setupSearch } from "./search";
+import { setupRouter } from "./router";
+import { createScreens } from "./screens";
 import { setupShareApp } from "./shareApp";
 import { setupSyncPanel } from "./syncPanel";
-import { setupTabs } from "./tabs";
 import { setupVersion } from "./version";
 
 async function start(): Promise<void> {
@@ -101,7 +98,7 @@ async function start(): Promise<void> {
   // Asks for a backup file when items are saved and none is recent (the install hint comes first).
   const backupReminder = setupBackupReminder({
     repo,
-    goToSettings: () => tabs.select("settings"),
+    goToSettings: () => router.open({ screen: "settings" }),
     now: () => Date.now(),
   });
 
@@ -110,14 +107,10 @@ async function start(): Promise<void> {
   // Says this is a beta, and which version, so a person who reports a problem can name it.
   setupVersion(readAppVersion(import.meta.env.VITE_APP_VERSION));
 
-  // Says what the app is to someone who has saved nothing yet (gone after the first item).
-  const intro = setupIntro(repo, () => Date.now());
-
-  const lightbox = setupLightbox();
   let refreshResults: () => Promise<void> = async () => undefined;
-  const search = setupSearch(
-    createResults(app, repo, {
-      openPhoto: (photo) => lightbox.open(photo),
+  const screens = createScreens(
+    repo,
+    {
       addPlacePhoto: (placeId) =>
         pickPlacePhoto(app, placeId, async () => {
           await refreshResults();
@@ -148,15 +141,22 @@ async function start(): Promise<void> {
 
         return error === undefined ? { outcome } : { outcome, error };
       },
-    }),
+    },
+    {
+      open: (screen) => router.open(screen),
+      back: () => router.back(),
+      putInto: (placeName) => {
+        form.choosePlace(placeName);
+        router.open({ screen: "add" });
+      },
+    },
   );
-  refreshResults = search.refresh;
+  refreshResults = () => screens.refresh();
   const form = setupAddForm(app, repo, async () => {
-    await search.refresh();
+    await screens.refresh();
     // The first saved item changes what the install hint must say, and may call for a backup.
     // A card that fails to update must not keep the item from being sent.
     await runIndependently([
-      () => intro.refresh(),
       () => installHint.refresh(),
       () => backupReminder.refresh(),
     ]);
@@ -166,10 +166,9 @@ async function start(): Promise<void> {
   setupBackupPanel(
     repo,
     async () => {
-      await search.refresh();
+      await screens.refresh();
       await form.start();
       await runIndependently([
-        () => intro.refresh(),
         () => installHint.refresh(),
         () => backupReminder.refresh(),
       ]);
@@ -190,35 +189,30 @@ async function start(): Promise<void> {
       void auto.ask();
     },
   });
-  const tabs = setupTabs((tab) => {
-    if (tab === "settings") {
+  const router = setupRouter((screen) => {
+    screens.show(screen);
+    if (screen.screen === "settings") {
       void panel.refresh();
       void connection.refresh();
       // The "last backup" line is in this screen.
       void backupReminder.refresh();
     }
   });
-  tabs.select("find");
+  router.start();
 
   // The same for a link opened in the tab that is already open: only the "#" changes then.
   watchForPairingLinks(window, (link) => {
     connection.offer(link);
-    tabs.select("settings");
+    router.open({ screen: "settings" });
   });
 
   // A link that was opened is only offered: a person checks the computer it names and taps "연결".
   if (openedLink !== undefined) {
     connection.offer(openedLink);
-    tabs.select("settings");
+    router.open({ screen: "settings" });
   }
   auto.listen();
-  await Promise.all([
-    search.refresh(),
-    form.start(),
-    auto.start(),
-    backupReminder.refresh(),
-    intro.refresh(),
-  ]);
+  await Promise.all([form.start(), auto.start(), backupReminder.refresh()]);
 }
 
 void start();

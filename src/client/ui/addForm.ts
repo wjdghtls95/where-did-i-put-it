@@ -19,7 +19,7 @@ export function setupAddForm(
   app: App,
   repo: Repository,
   onSaved: () => Promise<void>,
-): { start(): Promise<void> } {
+): { start(): Promise<void>; choosePlace(name: string): void } {
   const form = el<HTMLFormElement>("add-form");
   const nameInput = el<HTMLInputElement>("item-name");
   const placeInput = el<HTMLInputElement>("place-name");
@@ -67,10 +67,7 @@ export function setupAddForm(
         const chip = document.createElement("button");
         chip.type = "button";
         chip.textContent = place.name;
-        chip.addEventListener("click", () => {
-          placeInput.value = place.name;
-          placeInput.dispatchEvent(new Event("input"));
-        });
+        chip.addEventListener("click", () => choosePlace(place.name));
         return chip;
       }),
     );
@@ -136,7 +133,14 @@ export function setupAddForm(
     }
   });
 
+  /** Fills in the place, as if it had been typed. */
+  function choosePlace(name: string): void {
+    placeInput.value = name;
+    placeInput.dispatchEvent(new Event("input"));
+  }
+
   return {
+    choosePlace,
     async start() {
       await refreshPlaceSuggestions();
       await refreshRecentPlaces();

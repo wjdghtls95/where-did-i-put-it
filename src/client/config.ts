@@ -49,11 +49,6 @@ export type ClientConfig = {
     /** The name of that macOS version, shown to a person whose Safari lacks the menu entry. */
     dockMinMacOs: string;
   };
-  /** The card that says what the app is, shown the first time. */
-  intro: {
-    /** The key under which the time the card was seen is kept. */
-    seenKey: string;
-  };
   /** How the build's version is read and shown. */
   version: {
     /** The word in the pre-release part ("0.1.0-beta.1") that marks a beta. */
@@ -148,7 +143,6 @@ export const clientConfig = {
     dockMinSafariVersion: 17,
     dockMinMacOs: "Sonoma 14",
   },
-  intro: { seenKey: "introSeenAt" },
   version: { betaWord: "beta", maxLength: 40 },
   share: {
     maxTextLength: 120,

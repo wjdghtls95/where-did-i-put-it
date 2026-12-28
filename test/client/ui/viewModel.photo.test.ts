@@ -1,18 +1,13 @@
 import { describe, expect, test } from "vitest";
 import type { CameraError } from "../../../src/client/app/camera";
 import type { PersistenceResult } from "../../../src/client/app/persistence";
-import type { Found } from "../../../src/client/app/usecases";
 import {
   cameraMessage,
   fileErrorMessage,
   imageErrorMessage,
   persistenceMessage,
 } from "../../../src/client/ui/messages";
-import {
-  canSave,
-  photoState,
-  resultsView,
-} from "../../../src/client/ui/viewModel";
+import { canSave, photoState } from "../../../src/client/ui/viewModel";
 import type { FileError, ImageError } from "../../../src/shared/domain/photos";
 
 const distinctAndNonEmpty = (messages: string[]) => {
@@ -31,33 +26,6 @@ describe("canSave", () => {
     expect(canSave("", "서랍")).toBe(false);
     expect(canSave("볼펜", " ")).toBe(false);
     expect(canSave("  ", "  ")).toBe(false);
-  });
-});
-
-describe("resultsView with photos", () => {
-  test("each result carries the place photo id and the item photo id", () => {
-    const found: Found = {
-      record: {
-        id: "r1",
-        name: "볼펜",
-        placeId: "p1",
-        itemPhotoId: "item-photo",
-        createdAt: 1,
-        updatedAt: 1,
-      },
-      place: {
-        id: "p1",
-        name: "서랍",
-        createdAt: 1,
-        updatedAt: 1,
-        photoId: "place-photo",
-      },
-    };
-    const view = resultsView([found], 1);
-    expect(view.kind === "list" && view.items[0]).toMatchObject({
-      placePhotoId: "place-photo",
-      itemPhotoId: "item-photo",
-    });
   });
 });
 
