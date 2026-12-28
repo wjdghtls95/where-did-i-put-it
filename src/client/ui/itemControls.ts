@@ -1,6 +1,7 @@
 import type { ChangeOutcome } from "../app/changeFlow";
 import type { MoveRecordError } from "../app/usecases";
 import { deleteTexts, moveErrorMessage, moveTexts } from "./messages";
+import { isSubmitKey } from "./submitKey";
 
 /** What a move reports: what happened to the list, and why it was refused when it was. */
 export type MoveResult = { outcome: ChangeOutcome; error?: MoveRecordError };
@@ -27,8 +28,10 @@ function button(label: string, className: string): HTMLButtonElement {
 
 /**
  * The two buttons of an item card, "옮기기" and "지우기", and the question each one opens. Nothing
- * changes on the first tap. The card itself opens a photo, so every tap here stops at the card.
- * Names go in with textContent only: a name typed by a person is never read as markup.
+ * changes on the first tap. The card itself opens a photo, so the whole block keeps every click
+ * from reaching it: a tap on the move field, on a question or on the space between buttons must
+ * not open the photo. Names go in with textContent only: a name typed by a person is never read
+ * as markup.
  */
 export function createItemControls(
   actions: ItemActions,
@@ -37,6 +40,10 @@ export function createItemControls(
 ): HTMLElement[] {
   const moveWords = moveTexts(title);
   const deleteWords = deleteTexts(title);
+
+  const wrapper = document.createElement("div");
+  wrapper.className = "item-controls";
+  wrapper.addEventListener("click", (event) => event.stopPropagation());
 
   const move = button(moveWords.label, "secondary small move-item");
   const remove = button(deleteWords.label, "secondary small delete-item");
@@ -49,8 +56,7 @@ export function createItemControls(
   status.className = "item-error";
   status.setAttribute("role", "status");
 
-  const stop = (handler: () => void | Promise<void>) => (event: Event) => {
-    event.stopPropagation();
+  const run = (handler: () => void | Promise<void>) => () => {
     void handler();
   };
 
@@ -95,7 +101,7 @@ export function createItemControls(
 
   move.addEventListener(
     "click",
-    stop(() => {
+    run(() => {
       status.textContent = "";
       row.hidden = true;
       moveAsk.hidden = false;
@@ -104,18 +110,24 @@ export function createItemControls(
   );
   remove.addEventListener(
     "click",
-    stop(() => {
+    run(() => {
       status.textContent = "";
       row.hidden = true;
       deleteAsk.hidden = false;
     }),
   );
-  moveCancel.addEventListener("click", stop(closeQuestions));
-  deleteCancel.addEventListener("click", stop(closeQuestions));
+  moveCancel.addEventListener("click", run(closeQuestions));
+  placeField.addEventListener("keydown", (event) => {
+    if (isSubmitKey(event)) {
+      event.preventDefault();
+      moveConfirm.click();
+    }
+  });
+  deleteCancel.addEventListener("click", run(closeQuestions));
 
   moveConfirm.addEventListener(
     "click",
-    stop(async () => {
+    run(async () => {
       moveConfirm.disabled = true;
       moveCancel.disabled = true;
 
@@ -151,7 +163,7 @@ export function createItemControls(
 
   deleteConfirm.addEventListener(
     "click",
-    stop(async () => {
+    run(async () => {
       deleteConfirm.disabled = true;
       deleteCancel.disabled = true;
 
@@ -181,5 +193,7 @@ export function createItemControls(
     }),
   );
 
-  return [row, moveAsk, deleteAsk, status];
+  wrapper.append(row, moveAsk, deleteAsk, status);
+
+  return [wrapper];
 }
