@@ -197,7 +197,7 @@ describe("readScreen", () => {
     });
   });
 
-  test.each(["add", "settings"])("reads the %s screen", (screen) => {
+  test.each(["settings"])("reads the %s screen", (screen) => {
     expect(readScreen({ screen })).toEqual({ screen });
   });
 

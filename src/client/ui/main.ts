@@ -2,6 +2,7 @@
 
 import { sharedConfig } from "../../shared/config";
 import { readAppVersion } from "../app/appVersion";
+import type { Screen } from "../app/browse";
 import { runChange } from "../app/changeFlow";
 import { createIdGenerator } from "../app/ids";
 import { createInstallOffer } from "../app/installOffer";
@@ -34,6 +35,7 @@ import { setupRouter } from "./router";
 import { createScreens } from "./screens";
 import { setupShareApp } from "./shareApp";
 import { setupSyncPanel } from "./syncPanel";
+import { setupToast } from "./toast";
 import { setupVersion } from "./version";
 
 async function start(): Promise<void> {
@@ -145,14 +147,16 @@ async function start(): Promise<void> {
     {
       open: (screen) => router.open(screen),
       back: () => router.back(),
-      putInto: (placeName) => {
-        form.choosePlace(placeName);
-        router.open({ screen: "add" });
-      },
+      putInto: (placeName) => form.choosePlace(placeName),
     },
   );
   refreshResults = () => screens.refresh();
-  const form = setupAddForm(app, repo, async () => {
+  const addNav = {
+    open: (screen: Screen) => router.open(screen),
+    home: () => router.home(),
+    notify: setupToast(),
+  };
+  const form = setupAddForm(app, repo, addNav, async () => {
     await screens.refresh();
     // The first saved item changes what the install hint must say, and may call for a backup.
     // A card that fails to update must not keep the item from being sent.
@@ -191,6 +195,9 @@ async function start(): Promise<void> {
   });
   const router = setupRouter((screen) => {
     screens.show(screen);
+    if (screen.screen === "add") {
+      form.show(screen.step);
+    }
     if (screen.screen === "settings") {
       void panel.refresh();
       void connection.refresh();
@@ -199,6 +206,9 @@ async function start(): Promise<void> {
     }
   });
   router.start();
+  for (const id of ["open-add", "first-add"]) {
+    el<HTMLButtonElement>(id).addEventListener("click", () => form.begin());
+  }
 
   // The same for a link opened in the tab that is already open: only the "#" changes then.
   watchForPairingLinks(window, (link) => {

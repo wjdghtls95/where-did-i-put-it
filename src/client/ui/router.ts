@@ -1,4 +1,4 @@
-import { readScreen, type Screen } from "../app/browse";
+import { readDepth, readScreen, type Screen } from "../app/browse";
 import { el } from "./dom";
 
 export type Router = {
@@ -8,6 +8,8 @@ export type Router = {
   open(screen: Screen): void;
   /** Returns to the screen before. */
   back(): void;
+  /** Returns to the first screen, however many are open. */
+  home(): void;
 };
 
 /**
@@ -47,7 +49,7 @@ export function setupRouter(onShow: (screen: Screen) => void): Router {
   }
 
   function open(screen: Screen): void {
-    history.pushState(screen, "");
+    history.pushState({ ...screen, depth: readDepth(history.state) + 1 }, "");
     render(screen);
   }
 
@@ -59,17 +61,21 @@ export function setupRouter(onShow: (screen: Screen) => void): Router {
     }
   }
 
+  function home(): void {
+    const depth = readDepth(history.state);
+    if (depth === 0) {
+      render({ screen: "home" });
+    } else {
+      history.go(-depth);
+    }
+  }
+
   window.addEventListener("popstate", (event) => {
     render(readScreen(event.state));
   });
   el<HTMLButtonElement>("open-settings").addEventListener("click", () =>
     open({ screen: "settings" }),
   );
-  for (const id of ["open-add", "first-add"]) {
-    el<HTMLButtonElement>(id).addEventListener("click", () =>
-      open({ screen: "add" }),
-    );
-  }
   el<HTMLButtonElement>("first-restore").addEventListener("click", () => {
     open({ screen: "settings" });
     // The file chooser opens only from a tap, so it is asked for here, in the same one.
@@ -83,5 +89,6 @@ export function setupRouter(onShow: (screen: Screen) => void): Router {
     start: () => render(readScreen(history.state)),
     open,
     back,
+    home,
   };
 }

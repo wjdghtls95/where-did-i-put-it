@@ -379,6 +379,31 @@ export const browseTexts = {
   putHere: "넣기",
 } as const;
 
+/** The words of the steps of putting something away. */
+export const addTexts = {
+  title: { where: "어디에 뒀나요", new: "새 장소", what: "무엇을 뒀나요" },
+  newPlace: "새 장소",
+  exists: "이미 있는 장소예요. 그 장소에 넣어요.",
+} as const;
+
+const HANGUL_FIRST = 0xac00;
+const HANGUL_LAST = 0xd7a3;
+/** How many syllables share one first consonant and vowel: the remainder is the final consonant. */
+const FINALS = 28;
+/** The final consonant ㄹ takes "로" like a syllable with none. */
+const FINAL_RIEUL = 8;
+
+/** A place name with "to" after it: 로 or 으로, or both when the last letter is not Korean. */
+export function toward(name: string): string {
+  const code = name.charCodeAt(name.length - 1);
+  if (!(code >= HANGUL_FIRST && code <= HANGUL_LAST)) {
+    return `${name}(으)로`;
+  }
+  const final = (code - HANGUL_FIRST) % FINALS;
+
+  return final === 0 || final === FINAL_RIEUL ? `${name}로` : `${name}으로`;
+}
+
 const ONE_BASED = 1;
 
 /** When a thing was put away. The year is said only when it is not this year. */
@@ -420,6 +445,9 @@ export function moveTexts(title: string): {
   cancel: string;
   failed: string;
   changedNotRedrawn: string;
+  nowHere: string;
+  newPlace: string;
+  confirmTo: (place: string) => string;
 } {
   return {
     label: "옮기기",
@@ -429,6 +457,9 @@ export function moveTexts(title: string): {
     cancel: "취소",
     failed: "옮기지 못했어요. 잠시 뒤 다시 해 보세요.",
     changedNotRedrawn: "옮겼어요. 목록은 화면을 다시 열면 맞춰져요.",
+    nowHere: "지금 여기",
+    newPlace: addTexts.newPlace,
+    confirmTo: (place: string) => `${toward(place)} 옮기기`,
   };
 }
 

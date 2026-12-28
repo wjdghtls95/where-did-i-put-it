@@ -1,10 +1,14 @@
+import { type AddStep, type ChosenPlace, stepToShow } from "../app/addFlow";
+import { placeChoices, type Screen } from "../app/browse";
 import { requestPersistence } from "../app/persistence";
 import type { App } from "../app/usecases";
-import { clientConfig } from "../config";
 import { toStorageError } from "../storage/errors";
 import type { Repository } from "../storage/repository";
+import { createDrawing, type Drawing } from "./covers";
 import { el } from "./dom";
 import {
+  addTexts,
+  browseTexts,
   errorMessage,
   persistenceMessage,
   placeNeedsPhotoHint,
@@ -14,32 +18,63 @@ import {
 import { setupPhotoField } from "./photoField";
 import { canSave } from "./viewModel";
 
-/** The "put an item" form: name, place, photos, save. `onSaved` runs after a record was saved. */
+export type AddNavigation = {
+  open: (screen: Screen) => void;
+  /** Returns to the first screen. */
+  home: () => void;
+  /** Says for a moment that something happened. */
+  notify: (text: string) => void;
+};
+
+export type AddForm = {
+  start(): Promise<void>;
+  /** Starts over from "where". */
+  begin(): void;
+  /** Goes straight to "what", with this place chosen. */
+  choosePlace(name: string): void;
+  /** Draws a step that the router opened. */
+  show(step: AddStep): void;
+};
+
+/** Putting something away: where, then what. `onSaved` runs after a record was saved. */
 export function setupAddForm(
   app: App,
   repo: Repository,
+  nav: AddNavigation,
   onSaved: () => Promise<void>,
-): { start(): Promise<void>; choosePlace(name: string): void } {
-  const form = el<HTMLFormElement>("add-form");
-  const nameInput = el<HTMLInputElement>("item-name");
+): AddForm {
+  const title = el<HTMLElement>("add-title");
+  const whereStep = el<HTMLElement>("step-where");
+  const newStep = el<HTMLFormElement>("step-new");
+  const whatStep = el<HTMLElement>("step-what");
+  const whatForm = el<HTMLFormElement>("add-form");
+  const tiles = el<HTMLUListElement>("where-places");
   const placeInput = el<HTMLInputElement>("place-name");
   const placeList = el<HTMLDataListElement>("place-list");
-  const placePhotoSection = el<HTMLFieldSetElement>("place-photo-field");
   const placePhotoHint = el<HTMLParagraphElement>("place-photo-hint");
+  const nextButton = el<HTMLButtonElement>("next");
+  const chosenCover = el<HTMLElement>("chosen-cover");
+  const chosenName = el<HTMLElement>("chosen-name");
+  const nameInput = el<HTMLInputElement>("item-name");
   const saveButton = el<HTMLButtonElement>("save");
+  const saveMoreButton = el<HTMLButtonElement>("save-more");
   const message = el<HTMLParagraphElement>("message");
   const persistStatus = el<HTMLParagraphElement>("persist-status");
-  const recentPlaces = el<HTMLDivElement>("recent-places");
 
-  /** True when the typed place is not saved yet, so it needs a photo. */
-  let needsPlacePhoto = false;
+  let chosen: ChosenPlace | undefined;
+  let tileDrawing: Drawing | undefined;
+  let chosenDrawing: Drawing | undefined;
+  let drawTicket = 0;
 
-  function updateSaveButton(): void {
-    saveButton.disabled = !canSave(nameInput.value, placeInput.value);
+  function updateButtons(): void {
+    const ready = canSave(nameInput.value, chosen?.placeName ?? "");
+    saveButton.disabled = !ready;
+    saveMoreButton.disabled = !ready;
+    nextButton.disabled = placeInput.value.trim() === "";
   }
 
-  const placeField = setupPhotoField("place-photo", updateSaveButton);
-  const itemField = setupPhotoField("item-photo", updateSaveButton);
+  const placeField = setupPhotoField("place-photo", updateButtons);
+  const itemField = setupPhotoField("item-photo", updateButtons);
 
   async function showPersistence(): Promise<void> {
     persistStatus.textContent = persistenceMessage(
@@ -47,9 +82,68 @@ export function setupAddForm(
     );
   }
 
-  /** Offers the names of places that are already saved while typing. */
-  async function refreshPlaceSuggestions(): Promise<void> {
-    const places = await repo.listPlaces();
+  function tile(
+    onClick: () => void,
+    ...children: (Node | string)[]
+  ): HTMLLIElement {
+    const item = document.createElement("li");
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "card-button";
+    button.addEventListener("click", onClick);
+    // Strings become text nodes, so a name is never read as markup.
+    button.append(...children);
+    item.append(button);
+
+    return item;
+  }
+
+  function line(tag: "strong" | "span", className: string, value: string) {
+    const made = document.createElement(tag);
+    made.className = className;
+    made.textContent = value;
+
+    return made;
+  }
+
+  /** The tile for a new place, then one tile for each saved place. */
+  async function drawWhere(): Promise<void> {
+    const ticket = ++drawTicket;
+    const drawing = createDrawing(repo);
+    const [places, records] = await Promise.all([
+      repo.listPlaces(),
+      repo.listRecords(),
+    ]);
+    const rows = [
+      tile(
+        () => {
+          placeInput.value = "";
+          placeField.clear();
+          void refreshPlaceHint();
+          updateButtons();
+          nav.open({ screen: "add", step: "new" });
+        },
+        line("span", "cover new", "+"),
+        line("strong", "", addTexts.newPlace),
+      ),
+    ];
+    for (const place of placeChoices(places, records)) {
+      rows.push(
+        tile(
+          () => choosePlace(place.name),
+          await drawing.cover(place.photoId, place.name),
+          line("strong", "", place.name),
+          line("span", "sub", browseTexts.count(place.count)),
+        ),
+      );
+    }
+    if (ticket !== drawTicket) {
+      drawing.release();
+      return;
+    }
+    tileDrawing?.release();
+    tileDrawing = drawing;
+    tiles.replaceChildren(...rows);
     placeList.replaceChildren(
       ...places.map((p) => {
         const option = document.createElement("option");
@@ -59,56 +153,113 @@ export function setupAddForm(
     );
   }
 
-  /** Shows the places used lately as buttons; pressing one fills in the place. */
-  async function refreshRecentPlaces(): Promise<void> {
-    const recent = await app.recentPlaces(clientConfig.ui.recentPlaceCount);
-    recentPlaces.replaceChildren(
-      ...recent.map((place) => {
-        const chip = document.createElement("button");
-        chip.type = "button";
-        chip.textContent = place.name;
-        chip.addEventListener("click", () => choosePlace(place.name));
-        return chip;
-      }),
+  /** The chosen place, with its saved photo or the one just taken for it. */
+  async function drawChosen(): Promise<void> {
+    const name = chosen?.placeName ?? "";
+    chosenName.textContent = name;
+    const drawing = createDrawing(repo);
+    const places = await repo.listPlaces();
+    const saved = placeChoices(places, []).find(
+      (p) => p.name.trim().toLowerCase() === name.trim().toLowerCase(),
     );
-    recentPlaces.hidden = recent.length === 0;
-  }
-
-  let placeTicket = 0;
-  async function refreshPlaceState(): Promise<void> {
-    const ticket = ++placeTicket;
-    const typed = placeInput.value;
-    const filled = typed.trim() !== "";
-    const exists = filled && (await app.placeExists(typed));
-    if (ticket !== placeTicket) {
+    const taken = saved ? undefined : placeField.value();
+    let picture: Node | string = Array.from(name)[0] ?? "";
+    if (saved?.photoId !== undefined) {
+      picture = (await drawing.image(saved.photoId, name)) ?? picture;
+    } else if (taken) {
+      const img = document.createElement("img");
+      const url = URL.createObjectURL(
+        new Blob([taken.data], { type: taken.mime }),
+      );
+      img.onload = () => URL.revokeObjectURL(url);
+      img.alt = "";
+      img.src = url;
+      picture = img;
+    }
+    if (chosen?.placeName !== name) {
+      drawing.release();
       return;
     }
-    needsPlacePhoto = filled && !exists;
-    placePhotoSection.hidden = !needsPlacePhoto;
-    placePhotoHint.textContent = placeNeedsPhotoHint(needsPlacePhoto);
-    updateSaveButton();
+    chosenDrawing?.release();
+    chosenDrawing = drawing;
+    chosenCover.replaceChildren(picture);
   }
 
+  let hintTicket = 0;
+  async function refreshPlaceHint(): Promise<void> {
+    const ticket = ++hintTicket;
+    const typed = placeInput.value;
+    const exists = typed.trim() !== "" && (await app.placeExists(typed));
+    if (ticket === hintTicket) {
+      placePhotoHint.textContent = exists
+        ? addTexts.exists
+        : placeNeedsPhotoHint(typed.trim() !== "");
+    }
+  }
+
+  function clearThing(): void {
+    nameInput.value = "";
+    itemField.clear();
+    message.textContent = "";
+  }
+
+  function show(asked: AddStep): void {
+    const step = stepToShow(asked, chosen);
+    title.textContent = addTexts.title[step];
+    whereStep.hidden = step !== "where";
+    newStep.hidden = step !== "new";
+    whatStep.hidden = step !== "what";
+    if (step === "where") {
+      void drawWhere();
+    } else if (step === "what") {
+      void drawChosen();
+    }
+    updateButtons();
+  }
+
+  function choosePlace(name: string): void {
+    chosen = { placeName: name };
+    nav.open({ screen: "add", step: "what" });
+  }
+
+  function begin(): void {
+    chosen = undefined;
+    clearThing();
+    placeInput.value = "";
+    placeField.clear();
+    nav.open({ screen: "add", step: "where" });
+  }
+
+  placeInput.addEventListener("input", () => {
+    updateButtons();
+    void refreshPlaceHint();
+  });
   // The "saved" note belongs to the last save; starting the next one clears it.
   nameInput.addEventListener("input", () => {
     message.textContent = "";
-    updateSaveButton();
+    updateButtons();
   });
-  placeInput.addEventListener("input", () => {
-    message.textContent = "";
-    updateSaveButton();
-    void refreshPlaceState();
-  });
-
-  form.addEventListener("submit", async (event) => {
+  newStep.addEventListener("submit", (event) => {
     event.preventDefault();
+    if (placeInput.value.trim() !== "") {
+      choosePlace(placeInput.value.trim());
+    }
+  });
+  el<HTMLButtonElement>("chosen-change").addEventListener("click", () =>
+    nav.open({ screen: "add", step: "where" }),
+  );
+
+  /** Saves the thing. With `again`, the place stays chosen for the next one. */
+  async function save(again: boolean): Promise<void> {
+    const placeName = chosen?.placeName ?? "";
     saveButton.disabled = true;
+    saveMoreButton.disabled = true;
     try {
       const placePhoto = placeField.value();
       const itemPhoto = itemField.value();
       const result = await app.addRecord({
         name: nameInput.value,
-        placeName: placeInput.value,
+        placeName,
         ...(placePhoto && { placePhoto }),
         ...(itemPhoto && { itemPhoto }),
       });
@@ -116,35 +267,32 @@ export function setupAddForm(
         message.textContent = errorMessage(result.error);
         return;
       }
-      // Keep the place name: several things are often put in the same place in a row.
-      nameInput.value = "";
-      itemField.clear();
+      clearThing();
+      // The place is saved now, with its photo.
       placeField.clear();
-      message.textContent = savedMessage(result.value.name);
-      await refreshPlaceState();
-      await refreshPlaceSuggestions();
-      await refreshRecentPlaces();
+      const note = savedMessage(result.value.name);
+      if (again) {
+        message.textContent = note;
+        void drawChosen();
+      } else {
+        chosen = undefined;
+        nav.home();
+        nav.notify(note);
+      }
       await onSaved();
       await showPersistence();
     } catch (err) {
       message.textContent = storageMessage(toStorageError(err).kind);
     } finally {
-      updateSaveButton();
+      updateButtons();
     }
-  });
-
-  /** Fills in the place, as if it had been typed. */
-  function choosePlace(name: string): void {
-    placeInput.value = name;
-    placeInput.dispatchEvent(new Event("input"));
   }
 
-  return {
-    choosePlace,
-    async start() {
-      await refreshPlaceSuggestions();
-      await refreshRecentPlaces();
-      await showPersistence();
-    },
-  };
+  whatForm.addEventListener("submit", (event) => {
+    event.preventDefault();
+    void save(false);
+  });
+  saveMoreButton.addEventListener("click", () => void save(true));
+
+  return { start: showPersistence, begin, choosePlace, show };
 }

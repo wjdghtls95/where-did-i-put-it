@@ -103,41 +103,30 @@
           <button type="button" class="round back" aria-label="뒤로">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14.5 5-7 7 7 7" /></svg>
           </button>
-          <h2>넣기</h2>
+          <h2 id="add-title">어디에 뒀나요</h2>
         </div>
-        <form id="add-form" autocomplete="off">
-          <div class="card">
-            <label>
-              무엇을 뒀나요?
-              <input
-                id="item-name"
-                type="text"
-                placeholder="예: 아끼는 볼펜"
-                spellcheck="true"
-                autocorrect="on"
-                autocapitalize="off"
-              />
-            </label>
-          </div>
+        <!-- 1: where. The tiles are filled in by script. -->
+        <div id="step-where">
+          <ul id="where-places" class="grid tiles"></ul>
+        </div>
 
-          <div class="card">
-            <label>
-              어디에 뒀나요?
-              <input
-                id="place-name"
-                type="text"
-                spellcheck="true"
-                autocorrect="on"
-                autocapitalize="off"
-                list="place-list"
-                placeholder="예: 책상 서랍"
-              />
-            </label>
-            <datalist id="place-list"></datalist>
-            <div id="recent-places" class="chips" hidden></div>
-
-            <fieldset id="place-photo-field" hidden>
-              <legend>장소 사진</legend>
+        <!-- 1-2: a place that is not saved yet. -->
+        <form id="step-new" autocomplete="off" hidden>
+          <input
+            id="place-name"
+            type="text"
+            class="big-field"
+            aria-label="장소 이름"
+            placeholder="장소 이름 (예: 책상 서랍)"
+            list="place-list"
+            spellcheck="true"
+            autocorrect="on"
+            autocapitalize="off"
+          />
+          <datalist id="place-list"></datalist>
+            <fieldset id="place-photo-field" class="card">
+              <legend class="visually-hidden">장소 사진</legend>
+              <strong class="card-title">장소 사진 <span class="optional">(없어도 돼요)</span></strong>
               <p id="place-photo-hint" class="hint"></p>
               <div class="photo-actions">
                 <button type="button" id="place-photo-camera" class="tile">
@@ -154,21 +143,40 @@
                 </label>
               </div>
               <img id="place-photo-preview" alt="장소 사진 미리보기" hidden />
-              <button
-                type="button"
-                id="place-photo-clear"
-                class="secondary small"
-                hidden
-              >
+              <button type="button" id="place-photo-clear" class="secondary small" hidden>
                 사진 지우기
               </button>
               <p id="place-photo-message" role="status"></p>
             </fieldset>
+          <div class="save-bar">
+            <button id="next" type="submit" class="primary" disabled>다음</button>
           </div>
+        </form>
 
-          <div class="card">
-            <fieldset id="item-photo-field">
-              <legend>물건 사진 <span class="optional">(없어도 돼요)</span></legend>
+        <!-- 2: what. -->
+        <div id="step-what" hidden>
+        <form id="add-form" autocomplete="off">
+          <div class="chosen">
+            <span id="chosen-cover" class="cover"></span>
+            <div>
+              <small>둔 곳</small>
+              <strong id="chosen-name"></strong>
+            </div>
+            <button type="button" id="chosen-change" class="ghost">바꾸기</button>
+          </div>
+          <input
+            id="item-name"
+            type="text"
+            class="big-field"
+            aria-label="물건 이름"
+            placeholder="물건 이름 (예: 여권)"
+            spellcheck="true"
+            autocorrect="on"
+            autocapitalize="off"
+          />
+            <fieldset id="item-photo-field" class="card">
+              <legend class="visually-hidden">물건 사진</legend>
+              <strong class="card-title">물건 사진 <span class="optional">(없어도 돼요)</span></strong>
               <div class="photo-actions">
                 <button type="button" id="item-photo-camera" class="tile">
                   카메라로 찍기
@@ -184,23 +192,20 @@
                 </label>
               </div>
               <img id="item-photo-preview" alt="물건 사진 미리보기" hidden />
-              <button
-                type="button"
-                id="item-photo-clear"
-                class="secondary small"
-                hidden
-              >
+              <button type="button" id="item-photo-clear" class="secondary small" hidden>
                 사진 지우기
               </button>
               <p id="item-photo-message" role="status"></p>
             </fieldset>
-          </div>
-
           <div class="save-bar">
             <p id="message" role="status"></p>
-            <button id="save" type="submit" disabled>저장</button>
+            <button id="save" type="submit" class="primary" disabled>저장</button>
+            <button id="save-more" type="button" class="ghost" disabled>
+              저장하고 하나 더
+            </button>
           </div>
         </form>
+        </div>
       </section>
 
       <!-- 설정: what most people do not need every day -->
@@ -298,6 +303,9 @@
 
     <!-- 물건 하나, 장소 하나: filled in by script. -->
     <div id="detail" class="detail" hidden></div>
+
+    <!-- 방금 저장한 것: shown for a moment on the first screen. -->
+    <p id="toast" class="toast" role="status"></p>
 
     <div id="lightbox" role="dialog" aria-modal="true" aria-label="사진 크게 보기" hidden>
       <button type="button" id="lightbox-close" class="lightbox-close" aria-label="닫기">×</button>
