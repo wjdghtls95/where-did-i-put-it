@@ -10,12 +10,25 @@ Open **https://where-did-i-put-it.pages.dev/** on your phone or computer. There 
 
 To keep it like an app, add it to your home screen:
 
-- **iPhone (Safari):** Share → "Add to Home Screen". Other iPhone browsers cannot do this; open the link in Safari.
+- **iPhone (Safari):** Share → "Add to Home Screen". Since iOS 16.4 other browsers such as Chrome can offer it in their own menu too (not confirmed in Apple's own documentation, which only describes Safari); if you do not see it, open the link in Safari.
 - **Android (Chrome):** menu → "Install app" (or "Add to Home screen").
 - **Windows or Linux (Chrome, Edge):** the install icon at the right of the address bar.
 - **Mac:** Chrome or Edge as above; in Safari 17 or later, File → "Add to Dock".
 
 Your items and photos stay in the browser on that device; the app does not send them anywhere unless you pair it with your own computer (see below). If you move to another address or clear the site's data, they do not follow you: use the backup file. What was and was not tried on real devices is listed under Status. Found a problem? Open an issue on this repository and say the version shown at the end of Settings (see [CHANGELOG.md](CHANGELOG.md)).
+
+### 바로 써 보기 (베타)
+
+폰이나 컴퓨터에서 **https://where-did-i-put-it.pages.dev/** 를 열면 됩니다. 설치도 가입도 필요 없어요. 아직 **베타**라서 거친 부분이 있을 수 있어요. 소중한 기록은 꼭 백업 파일로 보관하세요(설정 → 백업).
+
+앱처럼 쓰려면 홈 화면에 추가하세요.
+
+- **아이폰:** Safari에서 공유 버튼 → "홈 화면에 추가". iOS 16.4 이상에서는 Chrome 같은 다른 브라우저의 메뉴에도 있을 수 있어요(Apple 문서로는 확인하지 못했어요). 안 보이면 Safari로 여세요.
+- **안드로이드(Chrome):** 메뉴 → "앱 설치" 또는 "홈 화면에 추가".
+- **윈도우·리눅스(Chrome, Edge):** 주소창 오른쪽의 설치 아이콘.
+- **맥:** Chrome이나 Edge는 위와 같고, Safari 17 이상은 파일 메뉴 → "Dock에 추가".
+
+기록과 사진은 그 기기의 브라우저에만 저장되고, 내 컴퓨터와 연결하지 않으면 어디로도 보내지 않아요. 다른 기기로 옮기거나 사이트 데이터를 지우면 따라가지 않으니 백업 파일을 쓰세요. 문제가 있으면 이 저장소에 이슈를 남기고, 설정 맨 아래의 버전을 함께 적어 주세요.
 
 ## What it does
 
