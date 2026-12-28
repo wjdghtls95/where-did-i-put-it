@@ -49,4 +49,15 @@ describe("what start() does first", () => {
       "runIndependently",
     );
   });
+
+  test("cleans them before anything can send: before the connection is restored and before listening for the phone coming online", () => {
+    // Coming online or back to the screen sends the queue, and a deleted item's old name and photo
+    // must not go out first.
+    const cleaning = startBody.indexOf("forgetDeleted()");
+
+    expect(cleaning).toBeLessThan(
+      startBody.indexOf("restoreConnectionSafely("),
+    );
+    expect(cleaning).toBeLessThan(startBody.indexOf("auto.listen()"));
+  });
 });

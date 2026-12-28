@@ -1,6 +1,11 @@
 import { describe, expect, test } from "vitest";
+import {
+  exportBackup,
+  importBackup,
+} from "../../../src/client/app/backupRestore";
 import { createApp } from "../../../src/client/app/usecases";
 import { createMemoryRepository } from "../../../src/client/storage/memory";
+import { parseBackup } from "../../../src/shared/backup/parse";
 import { sharedConfig } from "../../../src/shared/config";
 import type { Photo } from "../../../src/shared/domain/photos";
 import type { Deps, ItemRecord } from "../../../src/shared/domain/records";
@@ -106,5 +111,21 @@ describe("forgetDeleted", () => {
 
     expect(await app.forgetDeleted()).toBe(1);
     expect((await repo.getRecord("r1"))?.itemPhotoId).toBeUndefined();
+  });
+});
+
+describe("a backup file made before the deletion", () => {
+  test("does not bring the item back on the same device: the deletion is newer", async () => {
+    const { app, repo } = await oldDevice();
+    const before = await exportBackup(repo, { includePhotos: false, now: 1 });
+
+    await app.deleteRecord("r2");
+    const parsed = parseBackup(JSON.stringify(before));
+    if (!parsed.ok) throw new Error(JSON.stringify(parsed.error));
+    await importBackup(repo, parsed.value);
+
+    const r2 = await repo.getRecord("r2");
+    expect(r2?.deletedAt).toBeDefined();
+    expect(r2?.name).toBe(sharedConfig.deleted.placeholderName);
   });
 });
