@@ -442,3 +442,65 @@ describe("a backup made with photos", () => {
     expect((await repo.getRecord("r1"))?.itemPhotoId).toBeUndefined();
   });
 });
+
+describe("importBackup and photos nothing points at", () => {
+  const stored = async (repo: ReturnType<typeof createMemoryRepository>) =>
+    (await repo.listPhotos()).map((p) => p.id).sort();
+
+  test("the photo of an item deleted since the file was made is not stored again or queued", async () => {
+    const repo = createMemoryRepository();
+    await repo.saveBatch({
+      place: place("p1"),
+      record: record("r1", "p1", { updatedAt: 300, deletedAt: 300 }),
+    });
+    const queued = (await repo.listOutbox()).length;
+
+    const summary = await importBackup(
+      repo,
+      backupOf({
+        places: [place("p1")],
+        records: [record("r1", "p1", { itemPhotoId: "ph1" })],
+        photos: [photo("ph1")],
+      }),
+    );
+
+    expect(await stored(repo)).toEqual([]);
+    expect(summary.photos).toBe(0);
+    expect((await repo.listOutbox()).length).toBe(queued);
+  });
+
+  test("the photo of a place or item that is not written is not stored either", async () => {
+    const repo = createMemoryRepository();
+    await repo.saveBatch({ place: place("p1", { updatedAt: 500 }) });
+
+    await importBackup(
+      repo,
+      backupOf({
+        places: [place("p1", { photoId: "old-place" })],
+        records: [record("r1", "nowhere", { itemPhotoId: "lost" })],
+        photos: [photo("old-place"), photo("lost"), photo("alone")],
+      }),
+    );
+
+    expect(await stored(repo)).toEqual([]);
+  });
+
+  test("a photo a stored item still points at comes back when the device lost it", async () => {
+    const repo = createMemoryRepository();
+    await repo.saveBatch({
+      place: place("p1", { photoId: "ph-place" }),
+      record: record("r1", "p1", { itemPhotoId: "ph-item" }),
+    });
+
+    await importBackup(
+      repo,
+      backupOf({
+        places: [place("p1", { photoId: "ph-place" })],
+        records: [record("r1", "p1", { itemPhotoId: "ph-item" })],
+        photos: [photo("ph-place"), photo("ph-item")],
+      }),
+    );
+
+    expect(await stored(repo)).toEqual(["ph-item", "ph-place"]);
+  });
+});

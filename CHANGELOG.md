@@ -9,7 +9,9 @@ To make a release: update the version in `package.json` and `package-lock.json`,
 - The first screen shows places and recently saved things as pictures. One search box finds by item name or place name.
 - A screen for one thing (where it is, when it was saved, what else is there; move and delete are here now) and a screen for one place, with a button to put something there.
 - The bar at the bottom is gone: a button puts something away, the gear opens settings, and the phone's back button returns. The first-open card is replaced by the empty first screen.
+- Loading a backup file no longer stores photos that nothing points at, so a file made before a deletion does not put the deleted item's photo back on the device (the beta.3 limit below about "the old photo" is fixed).
 - Known limits: not confirmed on real phones; no edit of a name; moving still asks for the place name in a field.
+
 
 ## 0.1.0-beta.3 — a deleted item is really forgotten
 
