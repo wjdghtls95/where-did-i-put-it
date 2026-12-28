@@ -13,6 +13,12 @@ To make a release: update the version in `package.json` and `package-lock.json`,
 - Moving shows the places to choose from.
 - Known limits: not confirmed on real phones; no edit of a name.
 
+## 0.1.0-beta.3 — a deleted item is really forgotten
+
+- Deleting an item now forgets what it was: its name is replaced by "(지운 물건)" and its own photo is removed from the device, so neither stays on the phone nor goes into a backup file. The place and the place's photo are left alone. The question says a deleted item cannot be brought back.
+- Items deleted with beta.2 are cleaned the next time the app opens.
+- Known limits: a copy already sent to your own computer keeps the old photo file there (the name is replaced when the deletion arrives); a backup file made before the deletion still has the item (loading it on the same device does not bring the item back, but it stores the old photo again, unattached; loading it on another or an emptied device brings the item back); no edit of an item's name; no delete of a place; not confirmed on real phones or other computers; no restore from the server.
+
 ## 0.1.0-beta.2 — delete and move an item
 
 - Each item card has "지우기" (with a question first) and "옮기기" (to a saved place, or a new one by typing its name). The place stays; its photo can be added from its card.

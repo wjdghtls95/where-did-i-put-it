@@ -7,6 +7,7 @@ import {
   applyChange,
   newOutboxEntry,
   type OutboxEntry,
+  outboxKey,
   PHOTO_VERSION,
 } from "./outbox";
 import type { Repository } from "./repository";
@@ -201,7 +202,7 @@ export async function createIndexedDbRepository(
     listRecords: () => list<ItemRecord>(RECORDS),
     listPlaces: () => list<Place>(PLACES),
     listPhotos: () => list<Photo>(PHOTOS),
-    async saveBatch({ place, record, photos = [] }) {
+    async saveBatch({ place, record, photos = [], removePhotoIds = [] }) {
       // One transaction: everything is saved and queued, or nothing is.
       const tx = db.transaction([PHOTOS, PLACES, RECORDS, OUTBOX], "readwrite");
       const done = finished(tx);
@@ -218,6 +219,13 @@ export async function createIndexedDbRepository(
         if (record) {
           tx.objectStore(RECORDS).put(record);
           outbox.put(newOutboxEntry("record", record.id, record.updatedAt));
+        }
+        for (const id of removePhotoIds) {
+          // An empty id is not a stored photo (and is not a valid key to look for).
+          if (id !== "") {
+            tx.objectStore(PHOTOS).delete(id);
+            outbox.delete(outboxKey("photo", id));
+          }
         }
       } catch (err) {
         // A put can throw at once (for example an item without an id). Without this abort,

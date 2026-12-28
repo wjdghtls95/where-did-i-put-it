@@ -428,7 +428,7 @@ export function deleteTexts(title: string): {
 } {
   return {
     label: "지우기",
-    ask: `“${title}”을(를) 지울까요? 장소는 그대로 남아요.`,
+    ask: `“${title}”을(를) 지울까요? 장소는 그대로 남아요. 지운 물건은 되살릴 수 없어요.`,
     confirm: "지우기",
     cancel: "취소",
     failed: "지우지 못했어요. 잠시 뒤 다시 해 보세요.",

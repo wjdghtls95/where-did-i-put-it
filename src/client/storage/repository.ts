@@ -4,7 +4,13 @@ import type { ItemRecord } from "../../shared/domain/records";
 import type { OutboxChange, OutboxEntry } from "./outbox";
 
 /** What to save together. Any part may be left out, for example a place and its new photo alone. */
-export type Batch = { place?: Place; record?: ItemRecord; photos?: Photo[] };
+export type Batch = {
+  place?: Place;
+  record?: ItemRecord;
+  photos?: Photo[];
+  /** Photos to remove, and their waiting sends. Ids that are not stored are ignored. */
+  removePhotoIds?: string[];
+};
 
 export interface Repository {
   /** Identifies the stored data, so the same data can be opened again. */
@@ -20,8 +26,9 @@ export interface Repository {
   listPlaces(): Promise<Place[]>;
   listPhotos(): Promise<Photo[]>;
   /**
-   * Saves a record, a place and photos (any of them), all or nothing. Each saved item is queued
-   * to be sent in the same step, so nothing can be saved without also being queued.
+   * Saves a record, a place and photos (any of them), and removes photos, all or nothing. Each
+   * saved item is queued to be sent in the same step, so nothing can be saved without also being
+   * queued; a removed photo's waiting send goes with it.
    */
   saveBatch(batch: Batch): Promise<void>;
   /** Everything waiting to be sent, in no particular order. */
