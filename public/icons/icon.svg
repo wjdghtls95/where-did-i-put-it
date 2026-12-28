@@ -1,6 +1,9 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-  <title>어디뒀지 아이콘: 칸 안의 물건 하나</title>
+  <title>어디뒀지 아이콘: 첫 글자 “어”를 선으로 그린 것</title>
   <rect width="512" height="512" fill="#1d1b18"/>
-  <rect x="122" y="122" width="268" height="268" rx="62" fill="none" stroke="#d98a63" stroke-width="32"/>
-  <circle cx="290" cy="290" r="42" fill="#f1e8db"/>
+  <g fill="none" stroke="#d98a63" stroke-width="36" stroke-linecap="round">
+    <circle cx="218" cy="256" r="74"/>
+    <path d="M368 148v216"/>
+    <path d="M368 256h-34"/>
+  </g>
 </svg>

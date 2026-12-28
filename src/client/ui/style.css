@@ -25,7 +25,7 @@
   --space-4: 16px;
   --space-5: 24px;
   --space-6: 32px;
-  --tabbar-height: 60px;
+  --tabbar-height: 56px;
   --field-height: 48px;
   --thumb: 104px;
   --column: 520px;
@@ -102,24 +102,6 @@ main {
   margin: 0 auto;
   padding: var(--space-3) var(--space-5)
     calc(var(--tabbar-height) + var(--space-6) + env(safe-area-inset-bottom));
-}
-
-/* The mark of the app before its name: a place, and one thing in it. Same shape as the icon. */
-.mark {
-  width: 0.95em;
-  height: 0.95em;
-  margin-right: 0.3em;
-  vertical-align: -0.1em;
-}
-
-.mark rect {
-  fill: none;
-  stroke: var(--accent);
-  stroke-width: 2.4;
-}
-
-.mark circle {
-  fill: var(--text);
 }
 
 /* A screen fades in when it is shown, so changing tabs feels like one motion and not a jump. */
@@ -652,12 +634,11 @@ fieldset img {
   position: absolute;
   top: calc(10px + env(safe-area-inset-top));
   right: var(--space-3);
-  width: 44px;
+  min-width: 64px;
   background: #ffffff26;
   color: #fff;
-  font-size: 26px;
-  line-height: 1;
-  padding: 0;
+  font-size: 15px;
+  padding: 0 var(--space-4);
   border-radius: 999px;
 }
 
@@ -873,15 +854,13 @@ fieldset img {
 .tabbar button {
   position: relative;
   display: grid;
-  justify-items: center;
-  align-content: center;
-  gap: 3px;
+  place-items: center;
   background: none;
   color: var(--muted);
-  font-size: 11px;
+  font-size: 15px;
   font-weight: 600;
-  letter-spacing: 0.01em;
-  padding: 6px 0 4px;
+  letter-spacing: -0.01em;
+  padding: 0;
   border-radius: 0;
 }
 
@@ -906,17 +885,6 @@ fieldset img {
   border-radius: 0 0 3px 3px;
   background: var(--accent);
 }
-
-.tabbar svg {
-  width: 24px;
-  height: 24px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.6;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-
 /* Where the browser can, the bar lets a little of the page show through. */
 @supports (background: color-mix(in srgb, red, blue)) {
   .tabbar {

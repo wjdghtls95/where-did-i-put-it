@@ -108,20 +108,18 @@ describe("the icon declared as maskable", () => {
     picture = await readPng(`public/${entry?.src}`);
   });
 
-  test("is read correctly: a plain background with a frame and a dot drawn on it", () => {
-    // This guards the reader itself, so the measurements below mean something.
+  test("is read correctly: a plain background with the letter drawn on it", () => {
+    // This guards the reader itself, so the measurements below mean something. The letter is the
+    // first of the name, 어: a ring on the left and a bar with a short tick on the right.
     expect(picture.pixel(0, 0).slice(0, 3)).toEqual(
       picture.pixel(picture.size - 1, picture.size - 1).slice(0, 3),
     );
-    // Whole numbers only: a pixel has no fractional position. The dot sits lower right of the
-    // middle, and the top edge of the frame is a little under a quarter of the way down.
-    const dot = Math.floor(picture.size * 0.566);
-    const middle = Math.floor(picture.size / 2);
-    const frameTop = Math.floor(picture.size * 0.235);
-    expect(drawn(picture, dot, dot)).toBe(true);
-    expect(drawn(picture, middle, frameTop)).toBe(true);
-    // The empty inside of the frame is the background again.
-    expect(drawn(picture, middle - 40, middle - 40)).toBe(false);
+    // Whole numbers only: a pixel has no fractional position.
+    const at = (share: number) => Math.floor(picture.size * share);
+    expect(drawn(picture, at(0.281), at(0.5))).toBe(true); // the left side of the ring
+    expect(drawn(picture, at(0.719), at(0.35))).toBe(true); // the bar
+    // The empty middle of the ring is the background again.
+    expect(drawn(picture, at(0.426), at(0.5))).toBe(false);
   });
 
   test("fills the whole square, so the shape Android cuts out of it has no empty edge", () => {

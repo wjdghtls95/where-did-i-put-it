@@ -27,7 +27,6 @@
   <body>
     <header class="topbar">
       <h1>
-        <svg class="mark" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5" /><circle cx="14.5" cy="14.5" r="2.6" /></svg>
         어디뒀지 <span id="beta-badge" class="badge" hidden></span>
       </h1>
       <p class="tagline">둔 곳을 사진으로 기억해요</p>
@@ -294,7 +293,6 @@
         aria-controls="view-find"
         aria-selected="true"
       >
-        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5" /><path d="m16 16 4.5 4.5" /></svg>
         <span>찾기</span>
       </button>
       <button
@@ -304,7 +302,6 @@
         aria-controls="view-add"
         aria-selected="false"
       >
-        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5" /><path d="M12 8v8M8 12h8" /></svg>
         <span>넣기</span>
       </button>
       <button
@@ -314,13 +311,12 @@
         aria-controls="view-settings"
         aria-selected="false"
       >
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M5 12h14M5 17h14" /></svg>
         <span>설정</span>
       </button>
     </div>
 
     <div id="lightbox" role="dialog" aria-modal="true" aria-label="사진 크게 보기" hidden>
-      <button type="button" id="lightbox-close" class="lightbox-close" aria-label="닫기">×</button>
+      <button type="button" id="lightbox-close" class="lightbox-close">닫기</button>
       <img id="lightbox-image" alt="" />
       <div class="lightbox-caption">
         <strong id="lightbox-title"></strong>
