@@ -11,11 +11,16 @@ export type ItemActions = {
   /** Deletes an item and redraws. Says whether it was deleted and whether the list was drawn again. */
   deleteItem: (recordId: string) => Promise<ChangeOutcome>;
   /** Moves an item to the place with this name and redraws. */
-  moveItem: (recordId: string, placeName: string) => Promise<MoveResult>;
+  moveItem: (
+    recordId: string,
+    placeName: string,
+    placeId?: string,
+  ) => Promise<MoveResult>;
 };
 
 /** One place a thing can be moved to. */
 export type MoveChoice = {
+  id: string;
   name: string;
   cover: HTMLElement;
   /** The place the thing is in now. */
@@ -86,9 +91,21 @@ export function createItemControls(
 
   /** The name of the picked place; undefined while nothing is picked. */
   let picked: string | undefined;
+  /** Its id, when a saved place was picked. */
+  let pickedId: string | undefined;
+  // Why a move was refused is said inside the sheet: the sheet covers everything else.
+  const moveStatus = document.createElement("p");
+  moveStatus.className = "item-error";
+  moveStatus.setAttribute("role", "status");
   const optionButtons: HTMLButtonElement[] = [];
 
-  function pick(chosen: HTMLButtonElement, name: string | undefined): void {
+  function pick(
+    chosen: HTMLButtonElement,
+    name: string | undefined,
+    id?: string,
+  ): void {
+    pickedId = id;
+    moveStatus.textContent = "";
     for (const each of optionButtons) {
       each.setAttribute("aria-pressed", String(each === chosen));
     }
@@ -128,7 +145,7 @@ export function createItemControls(
       choice.current ? moveWords.nowHere : undefined,
     );
     made.disabled = choice.current;
-    made.addEventListener("click", () => pick(made, choice.name));
+    made.addEventListener("click", () => pick(made, choice.name, choice.id));
   }
   const plus = document.createElement("span");
   plus.className = "cover";
@@ -141,7 +158,14 @@ export function createItemControls(
   });
   moveConfirm.disabled = true;
 
-  drawer.append(moveQuestion, options, placeField, moveConfirm, moveCancel);
+  drawer.append(
+    moveQuestion,
+    options,
+    placeField,
+    moveStatus,
+    moveConfirm,
+    moveCancel,
+  );
   moveAsk.append(drawer);
 
   // ----- delete -----
@@ -168,6 +192,7 @@ export function createItemControls(
     "click",
     run(() => {
       status.textContent = "";
+      moveStatus.textContent = "";
       moveAsk.hidden = false;
     }),
   );
@@ -203,7 +228,7 @@ export function createItemControls(
       let result: MoveResult = { outcome: "not-changed" };
 
       try {
-        result = await actions.moveItem(recordId, picked ?? "");
+        result = await actions.moveItem(recordId, picked ?? "", pickedId);
       } catch {
         // Treated as "not moved": the buttons come back and the card says it did not work.
       }
@@ -223,7 +248,7 @@ export function createItemControls(
       moveConfirm.disabled = false;
       moveCancel.disabled = false;
       // A refusal the person can fix (blank name, same place) is named; anything else is a failure.
-      status.textContent =
+      moveStatus.textContent =
         result.error === undefined
           ? moveWords.failed
           : moveErrorMessage(result.error);

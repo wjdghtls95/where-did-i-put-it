@@ -126,11 +126,11 @@ async function start(): Promise<void> {
           refreshCards: [() => backupReminder.refresh()],
           askToSend: () => void auto.ask(),
         }),
-      moveItem: async (recordId, placeName) => {
+      moveItem: async (recordId, placeName, placeId) => {
         let error: MoveRecordError | undefined;
         const outcome = await runChange({
           apply: async () => {
-            const moved = await app.moveRecord(recordId, placeName);
+            const moved = await app.moveRecord(recordId, placeName, placeId);
             if (!moved.ok) {
               error = moved.error;
             }
@@ -147,7 +147,7 @@ async function start(): Promise<void> {
     {
       open: (screen) => router.open(screen),
       back: () => router.back(),
-      putInto: (placeName) => form.choosePlace(placeName),
+      putInto: (placeName, placeId) => form.beginAt(placeName, placeId),
     },
   );
   refreshResults = () => screens.refresh();

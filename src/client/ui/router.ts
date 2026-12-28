@@ -1,4 +1,4 @@
-import { readDepth, readScreen, type Screen } from "../app/browse";
+import { readDepth, readScreen, type Screen, sameScreen } from "../app/browse";
 import { el } from "./dom";
 
 export type Router = {
@@ -71,7 +71,11 @@ export function setupRouter(onShow: (screen: Screen) => void): Router {
   }
 
   window.addEventListener("popstate", (event) => {
-    render(readScreen(event.state));
+    const screen = readScreen(event.state);
+    // Closing the large photo comes back to the screen already shown.
+    if (!sameScreen(screen, current)) {
+      render(screen);
+    }
   });
   el<HTMLButtonElement>("open-settings").addEventListener("click", () =>
     open({ screen: "settings" }),
