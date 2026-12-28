@@ -4,6 +4,10 @@ Versions follow [Semantic Versioning](https://semver.org/). While the app is a b
 
 To make a release: update the version in `package.json` and `package-lock.json`, add a section here, merge, then tag the merge commit (`v0.1.0-beta.1`).
 
+## Unreleased
+
+- Loading a backup file no longer stores photos that nothing points at, so a file made before a deletion does not put the deleted item's photo back on the device (the beta.3 limit below about "the old photo" is fixed).
+
 ## 0.1.0-beta.3 — a deleted item is really forgotten
 
 - Deleting an item now forgets what it was: its name is replaced by "(지운 물건)" and its own photo is removed from the device, so neither stays on the phone nor goes into a backup file. The place and the place's photo are left alone. The question says a deleted item cannot be brought back.
