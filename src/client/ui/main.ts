@@ -2,11 +2,11 @@
 
 import { sharedConfig } from "../../shared/config";
 import { readAppVersion } from "../app/appVersion";
-import { runDelete } from "../app/deleteFlow";
+import { runChange } from "../app/changeFlow";
 import { createIdGenerator } from "../app/ids";
 import { createInstallOffer } from "../app/installOffer";
 import { runIndependently } from "../app/runIndependently";
-import { type App, createApp } from "../app/usecases";
+import { type App, createApp, type MoveRecordError } from "../app/usecases";
 import { clientConfig } from "../config";
 import { toStorageError } from "../storage/errors";
 import { createIndexedDbRepository } from "../storage/indexeddb";
@@ -119,14 +119,31 @@ async function start(): Promise<void> {
           await refreshResults();
           void auto.ask();
         }),
-      // Once the deletion is saved, nothing after it may stop the change from being sent.
+      // Once a deletion or a move is saved, nothing after it may stop the change from being sent.
       deleteItem: (recordId) =>
-        runDelete({
-          remove: async () => (await app.deleteRecord(recordId)).ok,
+        runChange({
+          apply: async () => (await app.deleteRecord(recordId)).ok,
           redraw: () => refreshResults(),
           refreshCards: [() => backupReminder.refresh()],
           askToSend: () => void auto.ask(),
         }),
+      moveItem: async (recordId, placeName) => {
+        let error: MoveRecordError | undefined;
+        const outcome = await runChange({
+          apply: async () => {
+            const moved = await app.moveRecord(recordId, placeName);
+            if (!moved.ok) {
+              error = moved.error;
+            }
+            return moved.ok;
+          },
+          redraw: () => refreshResults(),
+          refreshCards: [],
+          askToSend: () => void auto.ask(),
+        });
+
+        return error === undefined ? { outcome } : { outcome, error };
+      },
     }),
   );
   refreshResults = search.refresh;

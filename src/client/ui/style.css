@@ -359,22 +359,30 @@ li .add-photo {
   margin-top: 6px;
 }
 
-/* Deleting an item: a small button on the card, then a question with two choices. */
-li .delete-item {
-  justify-self: start;
+/* The buttons on an item card ("옮기기", "지우기") and the question each one opens. */
+.item-actions {
+  display: flex;
+  gap: 8px;
   margin-top: 6px;
 }
 
+.item-actions[hidden] {
+  display: none;
+}
+
+.move-ask,
 .delete-ask {
   display: grid;
   gap: 8px;
   margin-top: 6px;
 }
 
+.move-ask[hidden],
 .delete-ask[hidden] {
   display: none;
 }
 
+.move-ask p,
 .delete-ask p {
   margin: 0;
   font-size: 0.9rem;
@@ -382,7 +390,7 @@ li .delete-item {
   overflow-wrap: break-word;
 }
 
-.delete-buttons {
+.item-buttons {
   display: flex;
   gap: 8px;
 }
@@ -391,7 +399,7 @@ button.danger {
   color: var(--danger);
 }
 
-.delete-error {
+.item-error {
   margin: 0;
   color: var(--danger);
   font-size: 0.85rem;

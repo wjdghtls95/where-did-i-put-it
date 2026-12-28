@@ -21,7 +21,7 @@ import type { CameraError } from "../app/camera";
 import type { InstallHint } from "../app/installHint";
 import type { PersistenceResult } from "../app/persistence";
 import type { ShareResult } from "../app/shareApp";
-import type { AddRecordError } from "../app/usecases";
+import type { AddRecordError, MoveRecordError } from "../app/usecases";
 import { clientConfig } from "../config";
 import type { StorageErrorKind } from "../storage/errors";
 import type { Connection } from "../sync/connection";
@@ -409,6 +409,41 @@ export function deleteTexts(title: string): {
     failed: "지우지 못했어요. 잠시 뒤 다시 해 보세요.",
     deletedNotRedrawn: "지웠어요. 목록은 화면을 다시 열면 맞춰져요.",
   };
+}
+
+/** Moving an item to another place from its result card: the button, the form's words and the failure lines. */
+export function moveTexts(title: string): {
+  label: string;
+  ask: string;
+  placeholder: string;
+  confirm: string;
+  cancel: string;
+  failed: string;
+  changedNotRedrawn: string;
+} {
+  return {
+    label: "옮기기",
+    ask: `“${title}”을(를) 어디로 옮길까요?`,
+    placeholder: "예: 책상 서랍",
+    confirm: "옮기기",
+    cancel: "취소",
+    failed: "옮기지 못했어요. 잠시 뒤 다시 해 보세요.",
+    changedNotRedrawn: "옮겼어요. 목록은 화면을 다시 열면 맞춰져요.",
+  };
+}
+
+/** Why a move was refused, in words a person can act on. */
+export function moveErrorMessage(
+  error: MoveRecordError,
+  rules: NameRules = sharedConfig.limits,
+): string {
+  const messages: Record<MoveRecordError, string> = {
+    RECORD_NOT_FOUND: "이 물건은 이미 지워졌어요.",
+    PLACE_REQUIRED: "옮길 장소를 적어 주세요.",
+    PLACE_NAME_TOO_LONG: `장소 이름은 ${rules.nameMaxLength}자까지 적을 수 있어요.`,
+    SAME_PLACE: "이미 그 장소에 있어요.",
+  };
+  return messages[error];
 }
 
 /** The "beta" badge by the title and the version line at the end of settings. */

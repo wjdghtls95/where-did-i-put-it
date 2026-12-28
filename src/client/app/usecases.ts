@@ -21,6 +21,11 @@ import type { Repository } from "../storage/repository";
 export type AddRecordError = CreateRecordError | "PLACE_NAME_TOO_LONG";
 export type SetPlacePhotoError = "PLACE_NOT_FOUND";
 export type DeleteRecordError = "RECORD_NOT_FOUND";
+export type MoveRecordError =
+  | "RECORD_NOT_FOUND"
+  | "PLACE_REQUIRED"
+  | "PLACE_NAME_TOO_LONG"
+  | "SAME_PLACE";
 export type Found = { record: ItemRecord; place: Place | undefined };
 
 export type AddRecordInput = {
@@ -46,6 +51,16 @@ export type App = {
   deleteRecord(
     recordId: string,
   ): Promise<Result<ItemRecord, DeleteRecordError>>;
+  /**
+   * Moves an item to the place with this name (ignoring case and spacing). A place that is not
+   * saved yet is made, without a photo (one can be added from its card). The item keeps its name
+   * and photo, the old place is left alone, and the change is queued to be sent. An unknown or
+   * deleted item, a blank or too long name, and the place the item is already in are refused.
+   */
+  moveRecord(
+    recordId: string,
+    placeName: string,
+  ): Promise<Result<ItemRecord, MoveRecordError>>;
   /** True when a place with this name (ignoring case and spacing) is already saved. */
   placeExists(name: string): Promise<boolean>;
   search(query: string): Promise<Found[]>;
@@ -72,6 +87,13 @@ export function createApp(
     };
   }
 
+  /** The saved place with this name. A deleted place is not reused: the same name makes a new place. */
+  async function findLivePlace(name: string): Promise<Place | undefined> {
+    return (await repo.listPlaces()).find(
+      (p) => isLive(p) && samePlaceName(p.name, name),
+    );
+  }
+
   return {
     async addRecord(input) {
       // Check everything before writing, so a rejected input leaves nothing behind.
@@ -90,10 +112,7 @@ export function createApp(
         };
       }
 
-      // A deleted place is not reused: the same name makes a new place.
-      const existing = (await repo.listPlaces()).find(
-        (p) => isLive(p) && samePlaceName(p.name, placeName.value),
-      );
+      const existing = await findLivePlace(placeName.value);
 
       const photos: Photo[] = [];
       let newPlace: Place | undefined;
@@ -164,6 +183,56 @@ export function createApp(
       const deleted: ItemRecord = { ...record, deletedAt: now, updatedAt: now };
       await repo.putRecord(deleted);
       return { ok: true, value: deleted };
+    },
+
+    async moveRecord(recordId, rawPlaceName) {
+      const record = await repo.getRecord(recordId);
+      if (!record || !isLive(record)) {
+        return { ok: false, error: "RECORD_NOT_FOUND" };
+      }
+      // Check everything before writing, so a refused move leaves nothing behind.
+      const placeName = normalizeName(rawPlaceName, rules);
+      if (!placeName.ok) {
+        return {
+          ok: false,
+          error:
+            placeName.error === "EMPTY"
+              ? "PLACE_REQUIRED"
+              : "PLACE_NAME_TOO_LONG",
+        };
+      }
+      const existing = await findLivePlace(placeName.value);
+      if (existing?.id === record.placeId) {
+        return { ok: false, error: "SAME_PLACE" };
+      }
+
+      let newPlace: Place | undefined;
+      if (!existing) {
+        const created = createPlace({ name: placeName.value }, deps, rules);
+        if (!created.ok) {
+          return {
+            ok: false,
+            error:
+              created.error === "EMPTY"
+                ? "PLACE_REQUIRED"
+                : "PLACE_NAME_TOO_LONG",
+          };
+        }
+        newPlace = created.value;
+      }
+      const place = existing ?? (newPlace as Place);
+
+      // The update time must go up, or a server that already has this item would call it old news.
+      const moved: ItemRecord = {
+        ...record,
+        placeId: place.id,
+        updatedAt: Math.max(deps.now(), record.updatedAt + 1),
+      };
+      await repo.saveBatch({
+        ...(newPlace && { place: newPlace }),
+        record: moved,
+      });
+      return { ok: true, value: moved };
     },
 
     async placeExists(name) {

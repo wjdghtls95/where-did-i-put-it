@@ -4,6 +4,11 @@ Versions follow [Semantic Versioning](https://semver.org/). While the app is a b
 
 To make a release: update the version in `package.json` and `package-lock.json`, add a section here, merge, then tag the merge commit (`v0.1.0-beta.1`).
 
+## 0.1.0-beta.2 — delete and move an item
+
+- Each item card has "지우기" (with a question first) and "옮기기" (to a saved place, or a new one by typing its name). The place stays; its photo can be added from its card.
+- Known limits: a deleted item's name and photo may stay on the device and in a backup file (being checked, then decided); no edit of an item's name; no delete of a place; not confirmed on real phones or other computers; no restore from the server.
+
 ## 0.1.0-beta.1 — first public beta
 
 - Save an item (name, optional photo) at a place (name, optional photo); find it by item or by place.

@@ -52,7 +52,9 @@ Beta. It is published at the address above (Cloudflare Pages). Most of it has be
 | Start without internet        | built (a service worker keeps the app files) | scripted offline run in desktop Chrome; not verified on an iPhone or over https                                                                        |
 | Backup file (make and load)   | built                                        | automated tests and a scripted round trip in desktop Chrome (save, back up, erase, load); the share sheet needs https and is not verified on an iPhone |
 | Copy to your own computer     | built: pairing by link, sending, server      | automated tests, and a scripted run in desktop Chrome against a really running server; never run on an iPhone or over a real https address             |
-| Edit, move or delete an item  | not built                                    |                                                                                                                                                        |
+| Delete or move an item        | built                                        | automated tests and scripted runs in desktop Chrome at phone size (delete with a question first; move to a saved or new place); not on a real phone    |
+| Edit an item's name           | not built                                    |                                                                                                                                                        |
+| Delete a place                | not built                                    |                                                                                                                                                        |
 | Restore from the server       | not built                                    |                                                                                                                                                        |
 
 Browsers can clear a site's stored data. Make a backup file now and then, and do not keep anything here that you cannot replace until the backup has been confirmed on your own phone.

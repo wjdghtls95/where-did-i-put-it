@@ -1,9 +1,9 @@
 import { runIndependently } from "./runIndependently";
 
-/** The parts of deleting an item that happen after the question is answered "delete". */
-export type DeleteSteps = {
-  /** Deletes the item. True when it is now deleted, false when it was refused. May throw (store full). */
-  remove: () => Promise<boolean>;
+/** The parts of changing an item (deleting it, moving it) that happen after the person says yes. */
+export type ChangeSteps = {
+  /** Saves the change. True when it is saved, false when it was refused. May throw (store full). */
+  apply: () => Promise<boolean>;
   /** Draws the list of results again. */
   redraw: () => Promise<void>;
   /** The cards that depend on what is saved (the backup reminder). Each may fail on its own. */
@@ -13,34 +13,34 @@ export type DeleteSteps = {
 };
 
 /**
- * - `deleted`: it is deleted and the list shows that.
- * - `deleted-not-redrawn`: it is deleted but the list could not be drawn again, so the card is
- *   still on the screen and must say so.
- * - `not-deleted`: nothing changed.
+ * - `changed`: the change is saved and the list shows it.
+ * - `changed-not-redrawn`: the change is saved but the list could not be drawn again, so the card
+ *   is still on the screen and must say so.
+ * - `not-changed`: nothing changed.
  */
-export type DeleteOutcome = "deleted" | "deleted-not-redrawn" | "not-deleted";
+export type ChangeOutcome = "changed" | "changed-not-redrawn" | "not-changed";
 
 /**
- * Deletes an item and then tidies up. Once the deletion is saved nothing after it may undo that
- * for the person: a list that cannot be drawn, a card that cannot update or a send that cannot
- * start must not keep the change from being asked for, and must not make a saved deletion look
- * like a failure.
+ * Applies a change to an item and then tidies up. Once the change is saved nothing after it may
+ * undo that for the person: a list that cannot be drawn, a card that cannot update or a send that
+ * cannot start must not keep the change from being asked for, and must not make a saved change
+ * look like a failure.
  */
-export async function runDelete(steps: DeleteSteps): Promise<DeleteOutcome> {
+export async function runChange(steps: ChangeSteps): Promise<ChangeOutcome> {
   try {
-    if (!(await steps.remove())) {
-      return "not-deleted";
+    if (!(await steps.apply())) {
+      return "not-changed";
     }
   } catch {
-    return "not-deleted";
+    return "not-changed";
   }
 
-  let outcome: DeleteOutcome = "deleted";
+  let outcome: ChangeOutcome = "changed";
 
   try {
     await steps.redraw();
   } catch {
-    outcome = "deleted-not-redrawn";
+    outcome = "changed-not-redrawn";
   }
 
   await runIndependently(steps.refreshCards);
@@ -48,7 +48,7 @@ export async function runDelete(steps: DeleteSteps): Promise<DeleteOutcome> {
   try {
     steps.askToSend();
   } catch {
-    // Sending is tried again the next time the app asks; the deletion itself is saved.
+    // Sending is tried again the next time the app asks; the change itself is saved.
   }
 
   return outcome;
