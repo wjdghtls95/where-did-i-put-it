@@ -33,7 +33,7 @@ function pngSize(path: string): { width: number; height: number } | undefined {
 describe("web app manifest", () => {
   test("has a name, a standalone display mode and colors", () => {
     const m = manifest();
-    expect(m.name).toBe("어디뒀지");
+    expect(m.name).toBe("제자리");
     expect(m.short_name?.length).toBeGreaterThan(0);
     expect(m.display).toBe("standalone");
     expect(m.theme_color).toMatch(/^#[0-9a-f]{6}$/i);

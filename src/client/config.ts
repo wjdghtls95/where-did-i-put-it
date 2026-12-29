@@ -29,6 +29,10 @@ export type ClientConfig = {
   ui: {
     /** How long the note that something was saved stays on the screen. */
     toastMs: number;
+    /** How many places the row on the first screen shows before "all places" is offered. */
+    placesInRow: number;
+    /** How many tiles the row of other things in the same place has. */
+    othersInRow: number;
   };
   /** The hint that asks a person to add the app to the home screen. */
   install: {
@@ -116,7 +120,7 @@ export const clientConfig = {
     lastServerKey: "lastServer",
     linkFields: { server: "server", code: "code" },
   },
-  ui: { toastMs: 3000 },
+  ui: { toastMs: 3000, placesInRow: 3, othersInRow: 4 },
   install: {
     dismissedKey: "installHintDismissedAt",
     reshowAfterMs: 14 * 24 * 60 * 60 * 1000,

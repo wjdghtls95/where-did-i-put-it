@@ -193,12 +193,18 @@ async function start(): Promise<void> {
       void auto.ask();
     },
   });
+  const showInstall = el<HTMLButtonElement>("show-install");
+  showInstall.addEventListener("click", () => {
+    installHint.reopen();
+    router.home();
+  });
   const router = setupRouter((screen) => {
     screens.show(screen);
     if (screen.screen === "add") {
       form.show(screen.step);
     }
     if (screen.screen === "settings") {
+      showInstall.hidden = !installHint.offered();
       void panel.refresh();
       void connection.refresh();
       // The "last backup" line is in this screen.

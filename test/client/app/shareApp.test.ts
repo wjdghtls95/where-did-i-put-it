@@ -6,7 +6,7 @@ import {
 } from "../../../src/client/app/shareApp";
 
 const SHARED = {
-  title: "어디뒀지",
+  title: "제자리",
   text: "소개 글",
   url: "https://app.example.test/",
 };

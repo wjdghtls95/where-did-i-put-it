@@ -88,7 +88,11 @@ describe("homeView with nothing typed", () => {
     const view = homeView(places, items, "");
 
     if (view.kind !== "browse") throw new Error(view.kind);
-    expect(view.recent[0]).toEqual({ id: "lost", name: "여권" });
+    expect(view.recent[0]).toEqual({
+      id: "lost",
+      name: "여권",
+      createdAt: expect.any(Number),
+    });
   });
 
   test("a place with no things still counts as something saved", () => {
@@ -146,6 +150,7 @@ describe("itemView", () => {
         {
           id: "coat",
           name: "겨울 패딩",
+          createdAt: expect.any(Number),
           placeName: "안방 옷장",
           coverPhotoId: "ph-closet",
         },

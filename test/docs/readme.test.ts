@@ -24,7 +24,7 @@ describe("README", () => {
   });
 
   test("has the Korean name next to the English one", () => {
-    expect(readme).toContain("어디뒀지");
+    expect(readme).toContain("제자리");
   });
 
   test("has the sections a newcomer looks for", () => {

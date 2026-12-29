@@ -9,7 +9,7 @@ describe("shareTexts", () => {
   test("gives a title, and words that say what the app is and that nothing has to be installed first", () => {
     const { title, text } = shareTexts();
 
-    expect(title).toBe("어디뒀지");
+    expect(title).toBe("제자리");
     expect(text).toContain("물건");
     expect(text).toContain("링크");
   });

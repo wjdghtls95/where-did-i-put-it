@@ -1,5 +1,6 @@
 import type { ChangeOutcome } from "../app/changeFlow";
 import type { MoveRecordError } from "../app/usecases";
+import { icon } from "./icons";
 import { deleteTexts, moveErrorMessage, moveTexts } from "./messages";
 import { isSubmitKey } from "./submitKey";
 
@@ -55,6 +56,8 @@ export function createItemControls(
 
   const move = button(moveWords.label, "secondary small move-item");
   const remove = button(deleteWords.label, "secondary small delete-item");
+  move.prepend(icon("move"));
+  remove.prepend(icon("trash"));
   const row = document.createElement("div");
   row.className = "item-actions";
   row.append(move, remove);

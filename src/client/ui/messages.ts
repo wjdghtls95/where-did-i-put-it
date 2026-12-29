@@ -47,7 +47,7 @@ export const texts = {
     "링크를 확인하고 아래 “연결”을 눌러 주세요. 내가 만든 링크일 때만 연결하세요.",
   backupMaking: "백업을 만드는 중…",
   backupLoading: "백업을 가져오는 중…",
-  backupShareTitle: "어디뒀지 백업",
+  backupShareTitle: "제자리 백업",
 } as const;
 
 export function savedMessage(itemName: string): string {
@@ -377,12 +377,17 @@ export const browseTexts = {
   others: (n: number): string => `같은 곳에 있는 것 ${n}`,
   openPhoto: (name: string): string => `${name} 사진 크게 보기`,
   putHere: "넣기",
+  places: "장소",
+  allPlaces: "전체 장소",
+  things: (n: number): string => `물건 ${n}개`,
+  more: (n: number): string => `+${n}`,
 } as const;
 
 /** The words of the steps of putting something away. */
 export const addTexts = {
   title: { where: "어디에 뒀나요", new: "새 장소", what: "무엇을 뒀나요" },
   newPlace: "새 장소",
+  newPlaceShot: "새 장소 찍기",
   exists: "이미 있는 장소예요. 그 장소에 넣어요.",
 } as const;
 
@@ -406,15 +411,18 @@ export function toward(name: string): string {
 
 const ONE_BASED = 1;
 
-/** When a thing was put away. The year is said only when it is not this year. */
-export function savedOn(at: number, now: number): string {
+/** Month and day; the year too when it is not this year. */
+export function shortDate(at: number, now: number): string {
   const date = new Date(at);
   const day = `${date.getMonth() + ONE_BASED}월 ${date.getDate()}일`;
   const year = date.getFullYear();
 
-  return year === new Date(now).getFullYear()
-    ? `${day}에 넣었어요`
-    : `${year}년 ${day}에 넣었어요`;
+  return year === new Date(now).getFullYear() ? day : `${year}년 ${day}`;
+}
+
+/** When a thing was put away. The year is said only when it is not this year. */
+export function savedOn(at: number, now: number): string {
+  return `${shortDate(at, now)}에 넣었어요`;
 }
 
 /** Deleting an item from a result card: the button, the question that follows, and the failure line. */
@@ -497,7 +505,7 @@ export function versionTexts(version: AppVersion): {
 /** The words that go with the link when the app is passed on. Nothing of the sender is in them. */
 export function shareTexts(): { title: string; text: string } {
   return {
-    title: "어디뒀지",
+    title: "제자리",
     text: "물건을 어디에 뒀는지 사진으로 기억해 두는 앱이에요. 설치 없이 링크만 열면 돼요.",
   };
 }

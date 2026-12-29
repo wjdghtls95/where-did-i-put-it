@@ -14,6 +14,7 @@ import type { AddStep } from "./addFlow";
 export type ItemCard = {
   id: string;
   name: string;
+  createdAt: number;
   /** Missing when the place it was put in is gone. */
   placeName?: string;
   /** Its own photo, or else the photo of its place. */
@@ -57,6 +58,7 @@ export type Screen =
   | { screen: "home" }
   | { screen: "add"; step: AddStep }
   | { screen: "settings" }
+  | { screen: "places" }
   | { screen: "item"; id: string }
   | { screen: "place"; id: string };
 
@@ -71,6 +73,7 @@ function toCard(record: ItemRecord, byId: Map<string, Place>): ItemCard {
   return {
     id: record.id,
     name: record.name,
+    createdAt: record.createdAt,
     ...(place !== undefined && { placeName: place.name }),
     ...(cover !== undefined && { coverPhotoId: cover }),
   };
@@ -195,7 +198,7 @@ export function placeView(
 export function readScreen(state: unknown): Screen {
   if (typeof state === "object" && state !== null) {
     const { screen, id } = state as { screen?: unknown; id?: unknown };
-    if (screen === "settings") {
+    if (screen === "settings" || screen === "places") {
       return { screen };
     }
     if (screen === "add") {
@@ -255,4 +258,28 @@ export function sameScreen(a: Screen, b: Screen): boolean {
     ("id" in a ? a.id : "") === ("id" in b ? b.id : "") &&
     ("step" in a ? a.step : "") === ("step" in b ? b.step : "")
   );
+}
+
+/** The first few of a row of `room` tiles; when more do not fit, the last tile counts the rest. */
+export function overflow<T>(
+  items: readonly T[],
+  room: number,
+): { shown: T[]; rest: number } {
+  if (items.length <= room) {
+    return { shown: [...items], rest: 0 };
+  }
+  const shown = items.slice(0, room - 1);
+
+  return { shown, rest: items.length - shown.length };
+}
+
+/** How many things and places are saved, deleted ones left out. */
+export function savedCounts(
+  places: readonly Place[],
+  records: readonly ItemRecord[],
+): { things: number; places: number } {
+  return {
+    things: records.filter(isLive).length,
+    places: places.filter(isLive).length,
+  };
 }
