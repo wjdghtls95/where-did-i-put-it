@@ -30,6 +30,7 @@ export async function startTestServer(
     allowedOrigin: ORIGIN,
     maxJsonBytes: serverDefaults.maxJsonBytes,
     drainLimitBytes: serverDefaults.drainLimitBytes,
+    lingerMs: serverDefaults.lingerMs,
     requestTimeoutMs: serverDefaults.requestTimeoutMs,
     headersTimeoutMs: serverDefaults.headersTimeoutMs,
     timeoutCheckIntervalMs: serverDefaults.timeoutCheckIntervalMs,

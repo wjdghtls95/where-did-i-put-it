@@ -52,10 +52,42 @@ export function sendPreflight(
   res.end();
 }
 
+const closing = new WeakSet<object>();
+
+/** True once we have said "connection: close" on it: nothing that still arrives there is carried out. */
+export function isClosing(socket: object): boolean {
+  return closing.has(socket);
+}
+
+/**
+ * Closes the connection in stages (RFC 9112, 9.6): first only our side, then, for a while, what the
+ * other side still sends is read and thrown away, then all of it. Closing at once with unread bytes
+ * waiting sends a reset, which can erase the answer before the other side has read it.
+ */
+function closeInStages(res: ServerResponse, lingerMs: number): void {
+  const socket = res.socket;
+  if (!socket) {
+    return;
+  }
+  closing.add(socket);
+  // Node closes such a connection by calling this as soon as the answer is written, so it is
+  // replaced for this one connection.
+  socket.destroySoon = () => {
+    if (socket.writableEnded) {
+      return;
+    }
+    socket.end();
+    const timer = setTimeout(() => socket.destroy(), lingerMs);
+    socket.once("close", () => clearTimeout(timer));
+  };
+  res.req.resume();
+}
+
+/** `lingerMs` is given when the rest of the request is not worth reading: answer, then close. */
 export function sendReply(
   res: ServerResponse,
   reply: Reply,
-  dropConnection = false,
+  lingerMs?: number,
 ): void {
   res.statusCode = reply.status;
   res.setHeader("content-type", JSON_TYPE);
@@ -64,10 +96,9 @@ export function sendReply(
   for (const [name, value] of Object.entries(reply.headers ?? {})) {
     res.setHeader(name, value);
   }
-  if (dropConnection) {
-    // The rest of the request is not worth reading: answer, then close.
+  if (lingerMs !== undefined) {
     res.setHeader("connection", "close");
-    res.once("finish", () => res.socket?.destroySoon());
+    closeInStages(res, lingerMs);
   }
   res.end(JSON.stringify(reply.body));
 }

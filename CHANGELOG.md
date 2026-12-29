@@ -4,6 +4,10 @@ Versions follow [Semantic Versioning](https://semver.org/). While the app is a b
 
 To make a release: update the version in `package.json` and `package-lock.json`, add a section here, merge, then tag the merge commit (`v0.1.0-beta.1`).
 
+## Unreleased
+
+- Your own computer: when the server refuses a request without reading all of it, it now closes in stages (reads and drops what still arrives for up to 1 second), so the refusal is no longer lost to a connection reset. The app on the phone is unchanged.
+
 ## 0.1.0-beta.7 — the backup button is named right
 
 - The advice about moving records names the backup button as it is now written ("지금 백업하기").

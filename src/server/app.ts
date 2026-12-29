@@ -29,6 +29,7 @@ import type { PhotoFiles } from "./photoFiles";
 import {
   applyCors,
   errorReply,
+  isClosing,
   type Reply,
   sendPreflight,
   sendReply,
@@ -71,6 +72,11 @@ async function handle(
   res: ServerResponse,
 ): Promise<void> {
   const { config, log } = ctx;
+  // Reading on after a refusal also lets Node see what was sent behind it: drop that unanswered.
+  if (isClosing(req.socket)) {
+    req.resume();
+    return;
+  }
   const requestId = newRequestId();
   const started = ctx.now();
   const trace: Trace = { stage: STAGES.route };
@@ -81,7 +87,7 @@ async function handle(
     reply: Reply,
     extra: { code?: ErrorCode; drop?: boolean } = {},
   ) => {
-    sendReply(res, reply, extra.drop === true);
+    sendReply(res, reply, extra.drop ? config.lingerMs : undefined);
     log.info("request-done", {
       requestId,
       status: reply.status,
@@ -195,7 +201,7 @@ async function handle(
       res.socket?.destroy();
       return;
     }
-    sendReply(res, errorReply("INTERNAL", requestId), true);
+    sendReply(res, errorReply("INTERNAL", requestId), config.lingerMs);
   }
 }
 
