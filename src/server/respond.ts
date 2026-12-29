@@ -52,6 +52,13 @@ export function sendPreflight(
   res.end();
 }
 
+const closing = new WeakSet<object>();
+
+/** True once we have said "connection: close" on it: nothing that still arrives there is carried out. */
+export function isClosing(socket: object): boolean {
+  return closing.has(socket);
+}
+
 /**
  * Closes the connection in stages (RFC 9112, 9.6): first only our side, then, for a while, what the
  * other side still sends is read and thrown away, then all of it. Closing at once with unread bytes
@@ -62,6 +69,7 @@ function closeInStages(res: ServerResponse, lingerMs: number): void {
   if (!socket) {
     return;
   }
+  closing.add(socket);
   // Node closes such a connection by calling this as soon as the answer is written, so it is
   // replaced for this one connection.
   socket.destroySoon = () => {

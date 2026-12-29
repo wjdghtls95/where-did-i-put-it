@@ -689,7 +689,7 @@ describe("when something inside breaks", () => {
   });
 
   /** Sends an upload past the drain limit and hands back the socket once the refusal has arrived. */
-  const refusedUpload = (s: TestServer) =>
+  const refusedUpload = (s: TestServer, total = 64 * 1024 * 1024) =>
     new Promise<{ socket: ReturnType<typeof connect>; errors: string[] }>(
       (resolve) => {
         const errors: string[] = [];
@@ -700,7 +700,7 @@ describe("when something inside breaks", () => {
           () => {
             socket.write(
               `PUT /photos/ph-1 HTTP/1.1\r\nHost: x\r\nAuthorization: Bearer ${s.token}\r\n` +
-                `Content-Length: ${64 * 1024 * 1024}\r\nContent-Type: image/jpeg\r\n\r\n`,
+                `Content-Length: ${total}\r\nContent-Type: image/jpeg\r\n\r\n`,
             );
             socket.write(Buffer.alloc(64 * 1024));
           },
@@ -743,6 +743,23 @@ describe("when something inside breaks", () => {
     expect(taken).toBe(true);
     expect(errors).toEqual([]);
     socket.destroy();
+  });
+
+  test("a request that follows a refused body on the same connection is not carried out", async () => {
+    const s = await start({ drainLimitBytes: 1024, lingerMs: 500 });
+    const total = 128 * 1024;
+    const { socket } = await refusedUpload(s, total);
+    // A new place needs nothing else to exist, so carrying it out would leave a trace.
+    const place = JSON.stringify(placeBody());
+    // The rest of the refused body, and straight after it a request with a good token.
+    socket.write(Buffer.alloc(total - 64 * 1024));
+    socket.write(
+      `PUT /places/p-1 HTTP/1.1\r\nHost: x\r\nAuthorization: Bearer ${s.token}\r\n` +
+        `Content-Type: application/json\r\nContent-Length: ${Buffer.byteLength(place)}\r\n\r\n${place}`,
+    );
+    await pause(800);
+    socket.destroy();
+    expect(listChanges(s.db, 0, 10)).toEqual([]);
   });
 
   test("a sender that does not stop is cut off when that while is over", async () => {
