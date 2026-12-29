@@ -12,6 +12,8 @@ export type ServerConfig = {
   maxJsonBytes: number;
   /** How many bytes of a refused request are read before the connection is dropped. */
   drainLimitBytes: number;
+  /** After refusing to read on: how long what still arrives is thrown away before the line is cut. */
+  lingerMs: number;
   requestTimeoutMs: number;
   headersTimeoutMs: number;
   /** How often the server looks for connections that are too slow. */
@@ -25,6 +27,7 @@ export const serverDefaults = {
   port: 8451,
   maxJsonBytes: 64 * 1024,
   drainLimitBytes: 16 * 1024 * 1024,
+  lingerMs: 1_000,
   requestTimeoutMs: 30_000,
   headersTimeoutMs: 10_000,
   timeoutCheckIntervalMs: 5_000,
@@ -144,6 +147,7 @@ export function loadServerConfig(
       allowedOrigin: allowedOrigin.value,
       maxJsonBytes: serverDefaults.maxJsonBytes,
       drainLimitBytes: serverDefaults.drainLimitBytes,
+      lingerMs: serverDefaults.lingerMs,
       requestTimeoutMs: serverDefaults.requestTimeoutMs,
       headersTimeoutMs: serverDefaults.headersTimeoutMs,
       timeoutCheckIntervalMs: serverDefaults.timeoutCheckIntervalMs,

@@ -688,6 +688,75 @@ describe("when something inside breaks", () => {
     expect(text.toLowerCase()).toContain("connection: close");
   });
 
+  /** Sends an upload past the drain limit and hands back the socket once the refusal has arrived. */
+  const refusedUpload = (s: TestServer) =>
+    new Promise<{ socket: ReturnType<typeof connect>; errors: string[] }>(
+      (resolve) => {
+        const errors: string[] = [];
+        let got = "";
+        // Half open: the client goes on sending after the server has said all it will say.
+        const socket = connect(
+          { port: s.port, host: s.host, allowHalfOpen: true },
+          () => {
+            socket.write(
+              `PUT /photos/ph-1 HTTP/1.1\r\nHost: x\r\nAuthorization: Bearer ${s.token}\r\n` +
+                `Content-Length: ${64 * 1024 * 1024}\r\nContent-Type: image/jpeg\r\n\r\n`,
+            );
+            socket.write(Buffer.alloc(64 * 1024));
+          },
+        );
+        socket.on("error", (e) => errors.push(e.message));
+        socket.on("data", (d) => {
+          const had = got.includes("413");
+          got += String(d);
+          if (!had && got.includes("413")) {
+            resolve({ socket, errors });
+          }
+        });
+      },
+    );
+
+  const pause = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
+  test("after refusing a body, what is still being sent is read for a while, so no reset erases the answer", async () => {
+    const s = await start({ drainLimitBytes: 1024, lingerMs: 2000 });
+    const { socket, errors } = await refusedUpload(s);
+    for (let i = 0; i < 3; i++) {
+      await pause(100);
+      socket.write(Buffer.alloc(64 * 1024));
+    }
+    await pause(100);
+    expect(errors).toEqual([]);
+    socket.destroy();
+  });
+
+  test("what is still being sent is really taken in, not left to pile up", async () => {
+    const s = await start({ drainLimitBytes: 1024, lingerMs: 3000 });
+    const { socket, errors } = await refusedUpload(s);
+    // Far more than the buffers between the two ends hold: it only goes through if it is read.
+    const taken = await Promise.race([
+      new Promise<boolean>((r) =>
+        socket.write(Buffer.alloc(32 * 1024 * 1024), (e) => r(!e)),
+      ),
+      pause(2000).then(() => false),
+    ]);
+    expect(taken).toBe(true);
+    expect(errors).toEqual([]);
+    socket.destroy();
+  });
+
+  test("a sender that does not stop is cut off when that while is over", async () => {
+    const s = await start({ drainLimitBytes: 1024, lingerMs: 300 });
+    const { socket } = await refusedUpload(s);
+    const answered = Date.now();
+    const sending = setInterval(() => socket.write(Buffer.alloc(1024)), 10);
+    await new Promise((r) => socket.once("close", r));
+    clearInterval(sending);
+    const lasted = Date.now() - answered;
+    expect(lasted).toBeGreaterThanOrEqual(200);
+    expect(lasted).toBeLessThan(2000);
+  });
+
   test("a client that sends headers very slowly is cut off", async () => {
     const s = await start({
       headersTimeoutMs: 300,

@@ -81,7 +81,7 @@ async function handle(
     reply: Reply,
     extra: { code?: ErrorCode; drop?: boolean } = {},
   ) => {
-    sendReply(res, reply, extra.drop === true);
+    sendReply(res, reply, extra.drop ? config.lingerMs : undefined);
     log.info("request-done", {
       requestId,
       status: reply.status,
@@ -195,7 +195,7 @@ async function handle(
       res.socket?.destroy();
       return;
     }
-    sendReply(res, errorReply("INTERNAL", requestId), true);
+    sendReply(res, errorReply("INTERNAL", requestId), config.lingerMs);
   }
 }
 
