@@ -4,7 +4,7 @@ Versions follow [Semantic Versioning](https://semver.org/). While the app is a b
 
 To make a release: update the version in `package.json` and `package-lock.json`, add a section here, merge, then tag the merge commit (`v0.1.0-beta.1`).
 
-## Unreleased — the approved design
+## 0.1.0-beta.6 — the approved design
 
 - The app is now called "제자리", with a new mark and icon.
 - Putting something away: a new place starts with the camera; the thing's photo is one dashed line; the save button stays at the bottom.
