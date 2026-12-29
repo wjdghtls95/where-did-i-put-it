@@ -332,7 +332,7 @@ const INSTALL_TEXTS: Record<
 
 /** The same advice for an iPhone: the browser and the home-screen app keep their records apart. */
 const PHONE_MOVE_NOTE =
-  "이미 저장한 기록이 있다면, 옮기기 전에 설정에서 “백업 만들기”를 하고 새로 연 곳의 설정에서 “백업 불러오기”를 하세요. 브라우저와 홈 화면 앱은 기록을 따로 저장해요.";
+  "이미 저장한 기록이 있다면, 옮기기 전에 설정에서 “지금 백업하기”를 하고 새로 연 곳의 설정에서 “백업 불러오기”를 하세요. 브라우저와 홈 화면 앱은 기록을 따로 저장해요.";
 
 /**
  * Said when the person has already saved things and is about to open the app somewhere new, where
@@ -346,7 +346,7 @@ const MOVE_RECORDS_NOTES: Partial<Record<InstallHintShown, string>> = {
   // 2026-12-23) says a web app "shares no browsing history, cookies, website data or settings" with
   // Safari. It does not name IndexedDB, which is read as part of the website data. Not seen on a Mac.
   "safari-dock":
-    "이미 저장한 기록이 있다면, Dock에 추가하기 전에 설정에서 “백업 만들기”를 하고 Dock에서 연 앱의 설정에서 “백업 불러오기”를 하세요. 사파리와 Dock 앱은 기록을 따로 저장해요.",
+    "이미 저장한 기록이 있다면, Dock에 추가하기 전에 설정에서 “지금 백업하기”를 하고 Dock에서 연 앱의 설정에서 “백업 불러오기”를 하세요. 사파리와 Dock 앱은 기록을 따로 저장해요.",
 };
 
 /**

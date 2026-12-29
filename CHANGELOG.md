@@ -4,6 +4,10 @@ Versions follow [Semantic Versioning](https://semver.org/). While the app is a b
 
 To make a release: update the version in `package.json` and `package-lock.json`, add a section here, merge, then tag the merge commit (`v0.1.0-beta.1`).
 
+## 0.1.0-beta.7 — the backup button is named right
+
+- The advice about moving records names the backup button as it is now written ("지금 백업하기").
+
 ## 0.1.0-beta.6 — the approved design
 
 - The app is now called "제자리", with a new mark and icon.
@@ -11,7 +15,7 @@ To make a release: update the version in `package.json` and `package-lock.json`,
 - The screens of a thing and a place follow the design (place name over its picture, dates, small drawings on the buttons), with a screen of all places and a cross that clears the search.
 - Settings: a backup card first, then a short list and how much is saved. The install card takes less room.
 - A photo left open across a reload no longer makes "back" need two presses.
-- Known limits: not confirmed on real phones; no edit of a name; an installed app may keep the old name and icon until it is added again.
+- Known limits: not confirmed on real phones; no edit of a name; an installed app may keep the old name and icon until it is added again (make a backup first: on an iPhone, removing the app may remove its records; not confirmed).
 
 ## 0.1.0-beta.5 — fixes to the new screen
 
