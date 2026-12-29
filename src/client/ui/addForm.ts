@@ -7,6 +7,7 @@ import { toStorageError } from "../storage/errors";
 import type { Repository } from "../storage/repository";
 import { createDrawing, type Drawing } from "./covers";
 import { el } from "./dom";
+import { icon } from "./icons";
 import {
   addTexts,
   browseTexts,
@@ -107,6 +108,14 @@ export function setupAddForm(
     return made;
   }
 
+  function shotCover(): HTMLElement {
+    const cover = document.createElement("span");
+    cover.className = "cover new";
+    cover.append(icon("camera"));
+
+    return cover;
+  }
+
   /** The tile for a new place, then one tile for each saved place. */
   async function drawWhere(): Promise<void> {
     const ticket = ++drawTicket;
@@ -123,9 +132,14 @@ export function setupAddForm(
           void refreshPlaceHint();
           updateButtons();
           nav.open({ screen: "add", step: "new" });
+          // In the same tap, so the phone lets the camera open. Without one the form stays.
+          const camera = el<HTMLButtonElement>("place-photo-camera");
+          if (!camera.hidden) {
+            camera.click();
+          }
         },
-        line("span", "cover new", "+"),
-        line("strong", "", addTexts.newPlace),
+        shotCover(),
+        line("strong", "", addTexts.newPlaceShot),
       ),
     ];
     for (const place of placeChoices(places, records)) {
@@ -209,6 +223,11 @@ export function setupAddForm(
   function show(asked: AddStep): void {
     const step = stepToShow(asked, chosen);
     title.textContent = addTexts.title[step];
+    // The first step closes; the later ones go back a step.
+    el<HTMLButtonElement>("add-back").classList.toggle(
+      "closes",
+      step === "where",
+    );
     whereStep.hidden = step !== "where";
     newStep.hidden = step !== "new";
     whatStep.hidden = step !== "what";

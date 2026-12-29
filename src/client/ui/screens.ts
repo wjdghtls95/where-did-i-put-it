@@ -3,15 +3,21 @@ import {
   type ItemCard,
   itemView,
   moveChoices,
+  overflow,
+  type PlaceCard,
+  placeChoices,
   placeView,
   type Screen,
+  savedCounts,
 } from "../app/browse";
+import { clientConfig } from "../config";
 import type { Repository } from "../storage/repository";
 import { createDrawing, type Drawing } from "./covers";
 import { el } from "./dom";
+import { icon } from "./icons";
 import { createItemControls, type ItemActions } from "./itemControls";
 import { setupLightbox } from "./lightbox";
-import { browseTexts, savedOn, texts } from "./messages";
+import { browseTexts, savedOn, shortDate, texts } from "./messages";
 
 /** What a screen can ask the rest of the app to do. */
 export type ScreenActions = {
@@ -84,6 +90,10 @@ export function createScreens(
   const message = el<HTMLParagraphElement>("results-message");
   const searchBox = el<HTMLElement>("search-box");
   const addButton = el<HTMLButtonElement>("open-add");
+  const clearQuery = el<HTMLButtonElement>("query-clear");
+  const allPlaces = el<HTMLButtonElement>("all-places");
+  const thingCount = el<HTMLElement>("count-things");
+  const placeCount = el<HTMLElement>("count-places");
   const detail = el<HTMLElement>("detail");
 
   let current: Screen = { screen: "home" };
@@ -93,18 +103,19 @@ export function createScreens(
   let detailTicket = 0;
 
   async function read() {
-    const [allPlaces, records] = await Promise.all([
+    const [saved, records] = await Promise.all([
       repo.listPlaces(),
       repo.listRecords(),
     ]);
 
-    return { places: allPlaces, records };
+    return { places: saved, records };
   }
 
-  /** One card per thing: its picture, name and place. */
+  /** One card per thing: its picture, name, and a line that says where (or what `under` says). */
   async function itemCards(
     items: ItemCard[],
     drawing: Drawing,
+    under = (item: ItemCard) => item.placeName ?? texts.placeMissing,
   ): Promise<HTMLLIElement[]> {
     const rows: HTMLLIElement[] = [];
     for (const item of items) {
@@ -117,7 +128,9 @@ export function createScreens(
             () => nav.open({ screen: "item", id: item.id }),
             await drawing.cover(item.coverPhotoId, item.name),
             node("strong", "", item.name),
-            node("span", "sub", item.placeName ?? texts.placeMissing),
+            node("span", "sub", under(item)),
+            // Drawn only where the card is a line of a list.
+            icon("next"),
           ),
         ),
       );
@@ -126,31 +139,48 @@ export function createScreens(
     return rows;
   }
 
+  async function placeCardRows(
+    found: PlaceCard[],
+    drawing: Drawing,
+  ): Promise<HTMLLIElement[]> {
+    const rows: HTMLLIElement[] = [];
+    for (const place of found) {
+      rows.push(
+        node(
+          "li",
+          "",
+          button(
+            "card-button",
+            () => nav.open({ screen: "place", id: place.id }),
+            await drawing.cover(place.photoId, place.name),
+            node("strong", "", place.name),
+            node("span", "sub", browseTexts.count(place.count)),
+          ),
+        ),
+      );
+    }
+
+    return rows;
+  }
+
+  async function drawCounts(): Promise<void> {
+    const data = await read();
+    const counts = savedCounts(data.places, data.records);
+    thingCount.textContent = browseTexts.count(counts.things);
+    placeCount.textContent = browseTexts.count(counts.places);
+  }
+
   async function drawHome(): Promise<void> {
     const ticket = ++homeTicket;
     const drawing = createDrawing(repo);
     const data = await read();
     const view = homeView(data.places, data.records, query.value);
 
-    const placeRows: HTMLLIElement[] = [];
+    let placeRows: HTMLLIElement[] = [];
     let recentRows: HTMLLIElement[] = [];
     let resultRows: HTMLLIElement[] = [];
     if (view.kind === "browse") {
-      for (const place of view.places) {
-        placeRows.push(
-          node(
-            "li",
-            "",
-            button(
-              "card-button",
-              () => nav.open({ screen: "place", id: place.id }),
-              await drawing.cover(place.photoId, place.name),
-              node("strong", "", place.name),
-              node("span", "sub", browseTexts.count(place.count)),
-            ),
-          ),
-        );
-      }
+      placeRows = await placeCardRows(view.places, drawing);
       recentRows = await itemCards(view.recent, drawing);
     } else if (view.kind === "results") {
       resultRows = await itemCards(view.items, drawing);
@@ -168,6 +198,8 @@ export function createScreens(
     searchBox.hidden = view.kind === "empty";
     addButton.hidden = view.kind === "empty";
     browse.hidden = view.kind !== "browse";
+    clearQuery.hidden = query.value === "";
+    allPlaces.hidden = placeRows.length <= clientConfig.ui.placesInRow;
     recentSection.hidden = recentRows.length === 0;
     places.replaceChildren(...placeRows);
     recent.replaceChildren(...recentRows);
@@ -255,14 +287,33 @@ export function createScreens(
         : button(
             "where",
             () => nav.open({ screen: "place", id: placeId }),
+            icon("pin"),
             placeName,
           ),
       node("p", "when", savedOn(view.createdAt, Date.now())),
     );
     if (view.others.length > 0) {
+      const { shown, rest } = overflow(
+        view.others,
+        clientConfig.ui.othersInRow,
+      );
+      const tiles = await itemCards(shown, drawing);
+      if (rest > 0 && placeId !== undefined) {
+        tiles.push(
+          node(
+            "li",
+            "",
+            button(
+              "card-button",
+              () => nav.open({ screen: "place", id: placeId }),
+              node("span", "cover", browseTexts.more(rest)),
+            ),
+          ),
+        );
+      }
       sheet.append(
         node("h3", "section", browseTexts.others(view.others.length)),
-        node("ul", "small-grid", ...(await itemCards(view.others, drawing))),
+        node("ul", "small-grid", ...tiles),
       );
     }
     const choices = [];
@@ -288,7 +339,7 @@ export function createScreens(
     if (!view) {
       return undefined;
     }
-    const count = browseTexts.count(view.items.length);
+    const count = browseTexts.things(view.items.length);
     const top = hero(
       await drawing.image(view.photoId, view.name),
       view.name,
@@ -296,12 +347,24 @@ export function createScreens(
       view.photoId === undefined ? view.id : undefined,
       true,
     );
+    top.append(
+      node(
+        "div",
+        view.photoId === undefined ? "hero-title plain" : "hero-title",
+        node("h2", "name", view.name),
+        node("p", "", view.items.length > 0 ? count : texts.placeIsEmpty),
+      ),
+    );
     const sheet = node(
       "div",
       "sheet",
-      node("h2", "name", view.name),
-      node("p", "when", view.items.length > 0 ? count : texts.placeIsEmpty),
-      node("ul", "rows", ...(await itemCards(view.items, drawing))),
+      node(
+        "ul",
+        "rows",
+        ...(await itemCards(view.items, drawing, (item) =>
+          shortDate(item.createdAt, Date.now()),
+        )),
+      ),
     );
     const put = button(
       "fab",
@@ -312,9 +375,33 @@ export function createScreens(
     return node("div", "detail-body", top, sheet, put);
   }
 
+  async function placesScreen(drawing: Drawing): Promise<HTMLElement> {
+    const data = await read();
+    const rows = await placeCardRows(
+      placeChoices(data.places, data.records),
+      drawing,
+    );
+
+    return node(
+      "div",
+      "detail-body padded",
+      node(
+        "div",
+        "screen-head",
+        backButton(nav.back),
+        node("h2", "", browseTexts.allPlaces),
+      ),
+      node("ul", "grid", ...rows),
+    );
+  }
+
   async function drawDetail(screen: Screen): Promise<void> {
     const ticket = ++detailTicket;
-    if (screen.screen !== "item" && screen.screen !== "place") {
+    if (
+      screen.screen !== "item" &&
+      screen.screen !== "place" &&
+      screen.screen !== "places"
+    ) {
       detail.replaceChildren();
       detailDrawing?.release();
       detailDrawing = undefined;
@@ -324,7 +411,9 @@ export function createScreens(
     const body =
       screen.screen === "item"
         ? await itemScreen(screen.id, drawing)
-        : await placeScreen(screen.id, drawing);
+        : screen.screen === "place"
+          ? await placeScreen(screen.id, drawing)
+          : await placesScreen(drawing);
     if (ticket !== detailTicket) {
       drawing.release();
       return;
@@ -341,6 +430,12 @@ export function createScreens(
   }
 
   query.addEventListener("input", () => void drawHome());
+  clearQuery.addEventListener("click", () => {
+    query.value = "";
+    query.focus();
+    void drawHome();
+  });
+  allPlaces.addEventListener("click", () => nav.open({ screen: "places" }));
 
   return {
     show(screen) {
@@ -354,9 +449,12 @@ export function createScreens(
       if (screen.screen === "home") {
         void drawHome();
       }
+      if (screen.screen === "settings") {
+        void drawCounts();
+      }
     },
     async refresh() {
-      await Promise.all([drawHome(), drawDetail(current)]);
+      await Promise.all([drawHome(), drawDetail(current), drawCounts()]);
     },
   };
 }

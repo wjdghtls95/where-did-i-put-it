@@ -38,7 +38,10 @@ export function setupRouter(onShow: (screen: Screen) => void): Router {
     find.hidden = !home;
     add.hidden = screen.screen !== "add";
     settings.hidden = screen.screen !== "settings";
-    detail.hidden = screen.screen !== "item" && screen.screen !== "place";
+    detail.hidden =
+      screen.screen !== "item" &&
+      screen.screen !== "place" &&
+      screen.screen !== "places";
     topbar.hidden = !home;
     notices.hidden = !home;
     // The page behind a detail screen must not scroll along with it.

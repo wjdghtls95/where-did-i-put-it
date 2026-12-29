@@ -89,8 +89,12 @@ async function readPng(path: string): Promise<Picture> {
   };
 }
 
-const isWhite = ([r = 0, g = 0, b = 0]: number[]) =>
-  r > 200 && g > 200 && b > 200;
+const isOrange = ([r = 0, g = 0, b = 0]: number[]) =>
+  r > 200 && g > 100 && g < 180 && b < 120;
+
+/** Anything that is not the background colour of the corner is part of the drawing. */
+const drawn = (picture: Picture, x: number, y: number) =>
+  picture.pixel(x, y).join() !== picture.pixel(0, 0).join();
 
 describe("the icon declared as maskable", () => {
   let picture: Picture;
@@ -100,16 +104,15 @@ describe("the icon declared as maskable", () => {
     picture = await readPng(`public/${entry?.src}`);
   });
 
-  test("is read correctly: a blue background and a white pin in the middle", () => {
+  test("is read correctly: a green background and the orange compartment below the middle", () => {
     // This guards the reader itself, so the measurements below mean something.
-    expect(isWhite(picture.pixel(0, 0))).toBe(false);
+    expect(isOrange(picture.pixel(0, 0))).toBe(false);
     expect(picture.pixel(0, 0).slice(0, 3)).toEqual(
       picture.pixel(picture.size - 1, picture.size - 1).slice(0, 3),
     );
     // Whole numbers only: a pixel has no fractional position.
-    const middle = Math.floor(picture.size / 2);
-    const upperPin = Math.floor(picture.size * 0.3);
-    expect(isWhite(picture.pixel(middle, upperPin))).toBe(true);
+    const lowerRight = Math.floor(picture.size * 0.63);
+    expect(isOrange(picture.pixel(lowerRight, lowerRight))).toBe(true);
   });
 
   test("fills the whole square, so the shape Android cuts out of it has no empty edge", () => {
@@ -124,13 +127,13 @@ describe("the icon declared as maskable", () => {
     }
   });
 
-  test("keeps the whole pin inside the middle circle that Android never cuts", () => {
+  test("keeps the whole drawing inside the middle circle that Android never cuts", () => {
     const centre = picture.size / 2;
     let farthest = 0;
 
     for (let y = 0; y < picture.size; y++) {
       for (let x = 0; x < picture.size; x++) {
-        if (isWhite(picture.pixel(x, y))) {
+        if (drawn(picture, x, y)) {
           farthest = Math.max(
             farthest,
             Math.hypot(x + 0.5 - centre, y + 0.5 - centre),

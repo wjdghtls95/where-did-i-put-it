@@ -68,10 +68,39 @@ h1 {
   margin: 0;
 }
 
-.tagline {
-  margin: 0;
-  color: var(--muted);
-  font-size: 0.9rem;
+.logo {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.mark {
+  width: 32px;
+  height: 32px;
+  flex: none;
+}
+
+.mark.art {
+  width: 112px;
+  height: 112px;
+  margin-bottom: 16px;
+}
+
+.sprite {
+  position: absolute;
+  width: 0;
+  height: 0;
+}
+
+.icon {
+  width: 20px;
+  height: 20px;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 
 main {
@@ -1033,4 +1062,295 @@ button.danger {
 #detail .rows strong {
   align-self: center;
   grid-row: span 2;
+}
+
+/* ---------- buttons with a drawing beside the words ---------- */
+
+.empty-home .primary,
+.item-actions button,
+.dashed {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.item-actions .delete-item {
+  color: var(--danger);
+}
+
+.sheet .where {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+/* ---------- search and the row of places ---------- */
+
+#search-box input::-webkit-search-cancel-button {
+  display: none;
+}
+
+.clear {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  flex: none;
+  margin-right: -12px;
+  padding: 0;
+  background: none;
+  color: var(--text);
+}
+
+.clear svg {
+  width: 20px;
+  height: 20px;
+}
+
+.section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.section-head button {
+  margin-top: 12px;
+  font-size: 14px;
+}
+
+/* A chevron belongs to a line of a list, not to a picture with words under it. */
+.card-button > .icon {
+  display: none;
+}
+
+.rows .card-button {
+  grid-template-columns: 76px 1fr 20px;
+}
+
+.rows .card-button > .icon {
+  display: block;
+  grid-column: 3;
+  grid-row: 1 / span 2;
+  align-self: center;
+  color: var(--muted);
+}
+
+.rows .cover {
+  grid-column: 1;
+}
+
+#detail .rows .sub {
+  display: block;
+  grid-column: 2;
+}
+
+#detail .rows strong {
+  align-self: end;
+  grid-row: auto;
+}
+
+.detail-body.padded {
+  padding: 16px;
+  gap: var(--gap);
+}
+
+/* ---------- the name of a place over its picture ---------- */
+
+.hero-title {
+  position: absolute;
+  left: 22px;
+  right: 22px;
+  bottom: 40px;
+  z-index: 1;
+  color: #fff;
+  text-align: left;
+  text-shadow: 0 1px 8px #000c;
+  pointer-events: none;
+}
+
+.hero-title.plain {
+  color: var(--text);
+  text-shadow: none;
+}
+
+.hero-title h2 {
+  margin: 0;
+  font-size: 1.9rem;
+  font-weight: 800;
+  overflow-wrap: anywhere;
+}
+
+.hero-title p {
+  margin: 0;
+  font-size: 0.9rem;
+}
+
+.hero-photo::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(#0000 35%, #000b);
+}
+
+/* ---------- 넣기: what ---------- */
+
+#add-back .cross,
+#add-back.closes .arrow {
+  display: none;
+}
+
+#add-back.closes .cross {
+  display: block;
+}
+
+.cover.new .icon {
+  width: 34px;
+  height: 34px;
+}
+
+#view-add:not([hidden]) {
+  display: flex;
+  flex-direction: column;
+  min-height: calc(100dvh - 44px - env(safe-area-inset-top));
+}
+
+#step-what:not([hidden]) {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+#view-add #add-form {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+#add-form .save-bar {
+  margin-top: auto;
+}
+
+.thing-actions {
+  display: grid;
+  gap: 4px;
+}
+
+.dashed {
+  min-height: 56px;
+  border: 2px dashed var(--line);
+  background: none;
+  color: var(--muted);
+}
+
+.from-album {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+/* Without a camera the album is the only way, so it takes the dashed line. */
+.dashed[hidden] + .from-album {
+  min-height: 56px;
+  border: 2px dashed var(--line);
+  border-radius: var(--radius-small);
+}
+
+/* ---------- 설정 ---------- */
+
+.backup-card {
+  background: var(--beta-bg);
+  border-color: transparent;
+}
+
+.group {
+  margin: 0;
+  padding: 4px 18px;
+  border-radius: var(--radius);
+  background: var(--card);
+}
+
+.row-button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--gap);
+  width: 100%;
+  min-height: 56px;
+  padding: 0;
+  border-radius: 0;
+  background: none;
+  color: var(--text);
+  text-align: left;
+}
+
+.group > .row-button,
+.counts > div {
+  border-bottom: 1px solid var(--line);
+}
+
+.row-button .chevron {
+  color: var(--muted);
+}
+
+#share-app-card input[type="text"] {
+  margin-bottom: 12px;
+  font-size: 16px;
+  color: var(--muted);
+}
+
+#share-app-status:empty,
+#backup-status:empty {
+  display: none;
+}
+
+.counts > div {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  min-height: 56px;
+  font-weight: 600;
+}
+
+.counts > div:last-child {
+  border: 0;
+}
+
+.counts dd {
+  margin: 0;
+  color: var(--muted);
+}
+
+/* ---------- the notices on the first screen take little room ---------- */
+
+.notice {
+  padding: 12px 14px;
+  gap: 6px;
+  border-color: var(--line);
+}
+
+.notice-text p {
+  font-size: 0.82rem;
+  line-height: 1.45;
+}
+
+.notice-actions {
+  gap: 6px;
+}
+
+.notice-actions button {
+  font-size: 14px;
+}
+
+/* With a one-tap install the title and the buttons say enough, so it is one line. */
+.notice:has(#install-hint-install:not([hidden])) {
+  grid-template-columns: 1fr auto;
+  align-items: center;
+}
+
+.notice:has(#install-hint-install:not([hidden])) .notice-text p {
+  display: none;
 }

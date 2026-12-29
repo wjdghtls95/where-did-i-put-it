@@ -4,6 +4,15 @@ Versions follow [Semantic Versioning](https://semver.org/). While the app is a b
 
 To make a release: update the version in `package.json` and `package-lock.json`, add a section here, merge, then tag the merge commit (`v0.1.0-beta.1`).
 
+## 0.1.0-beta.6 — the approved design
+
+- The app is now called "제자리", with a new mark and icon.
+- Putting something away: a new place starts with the camera; the thing's photo is one dashed line; the save button stays at the bottom.
+- The screens of a thing and a place follow the design (place name over its picture, dates, small drawings on the buttons), with a screen of all places and a cross that clears the search.
+- Settings: a backup card first, then a short list and how much is saved. The install card takes less room.
+- A photo left open across a reload no longer makes "back" need two presses.
+- Known limits: not confirmed on real phones; no edit of a name; an installed app may keep the old name and icon until it is added again.
+
 ## 0.1.0-beta.5 — fixes to the new screen
 
 - A refused move says why inside the sheet, where it can be seen.

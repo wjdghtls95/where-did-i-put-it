@@ -1,4 +1,4 @@
-# where-did-i-put-it (어디뒀지)
+# where-did-i-put-it (제자리)
 
 [![ci](https://github.com/wjdghtls95/where-did-i-put-it/actions/workflows/ci.yml/badge.svg)](https://github.com/wjdghtls95/where-did-i-put-it/actions/workflows/ci.yml)
 

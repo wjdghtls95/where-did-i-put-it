@@ -43,7 +43,7 @@ describe("versionTexts", () => {
 
 describe("the places the version is shown", () => {
   test("the badge is in the title line and starts hidden", () => {
-    const top = html.slice(html.indexOf("<h1>"), html.indexOf("</h1>"));
+    const top = html.slice(html.indexOf("<h1"), html.indexOf("</h1>"));
 
     expect(top).toMatch(/id="beta-badge"[^>]*\bhidden\b/);
   });

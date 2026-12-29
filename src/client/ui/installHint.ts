@@ -36,6 +36,10 @@ export function setupInstallHint(
 ): {
   /** Looks at the saved records again, for when the first one is saved or a backup is loaded. */
   refresh(): Promise<void>;
+  /** True when this device could be told how to add the app, whether or not "later" was chosen. */
+  offered(): boolean;
+  /** Shows the card again after "later". */
+  reopen(): void;
 } {
   const card = el<HTMLElement>("install-hint");
   const title = el<HTMLElement>("install-hint-title");
@@ -50,8 +54,8 @@ export function setupInstallHint(
   let dismissedAt: number | undefined;
   let hasRecords = false;
 
-  function show(): void {
-    const hint = installHintFor({
+  function hintFor(dismissed: number | undefined) {
+    return installHintFor({
       // Installed during this visit counts too: the page is still the old tab until it is closed.
       standalone:
         offer.installed() ||
@@ -63,10 +67,14 @@ export function setupInstallHint(
       inApp,
       canAddToDock: canDock,
       canPromptInstall: offer.available(),
-      dismissedAt,
+      dismissedAt: dismissed,
       now: env.now(),
       reshowAfterMs: clientConfig.install.reshowAfterMs,
     });
+  }
+
+  function show(): void {
+    const hint = hintFor(dismissedAt);
 
     if (hint === "none") {
       card.hidden = true;
@@ -108,5 +116,12 @@ export function setupInstallHint(
     await refresh();
   });
 
-  return { refresh };
+  return {
+    refresh,
+    offered: () => hintFor(undefined) !== "none",
+    reopen() {
+      dismissedAt = undefined;
+      show();
+    },
+  };
 }

@@ -1,6 +1,6 @@
 {
-  "name": "어디뒀지",
-  "short_name": "어디뒀지",
+  "name": "제자리",
+  "short_name": "제자리",
   "description": "물건을 어디에 뒀는지 기억해 두고 이름으로 찾는 앱",
   "lang": "ko",
   "start_url": "./",

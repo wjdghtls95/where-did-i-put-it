@@ -12,6 +12,12 @@ export function setupLightbox(): Lightbox {
   const title = el<HTMLElement>("lightbox-title");
   const subtitle = el<HTMLElement>("lightbox-subtitle");
 
+  // A reload with a photo open leaves its mark in the history; no photo is open now.
+  if (history.state?.photo) {
+    const { photo: _, ...screen } = history.state;
+    history.replaceState(screen, "");
+  }
+
   function hide(): void {
     box.hidden = true;
     image.removeAttribute("src");

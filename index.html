@@ -13,18 +13,15 @@
     <meta name="theme-color" content="#1f5c45" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-    <meta name="apple-mobile-web-app-title" content="어디뒀지" />
+    <meta name="apple-mobile-web-app-title" content="제자리" />
     <link rel="manifest" href="/manifest.webmanifest" />
     <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
-    <title>어디뒀지</title>
+    <title>제자리</title>
     <link rel="stylesheet" href="/src/client/ui/style.css" />
   </head>
   <body>
     <header id="topbar" class="topbar">
-      <div>
-        <h1>어디뒀지 <span id="beta-badge" class="badge" hidden></span></h1>
-        <p class="tagline">둔 곳을 사진으로 기억해요</p>
-      </div>
+      <h1 class="logo"><svg class="mark" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="11" fill="#1f5c45" /><g fill="#f7f4ee" opacity="0.45"><rect x="8" y="8" width="11" height="11" rx="3.5" /><rect x="21" y="8" width="11" height="11" rx="3.5" /><rect x="8" y="21" width="11" height="11" rx="3.5" /></g><rect x="21" y="21" width="11" height="11" rx="3.5" fill="#f08a4b" /></svg>제자리 <span id="beta-badge" class="badge" hidden></span></h1>
       <button type="button" id="open-settings" class="round" aria-label="설정">
         <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3" /><path d="M10.3 3h3.4l.5 2.4 1.7 1 2.3-.8 1.7 2.9-1.8 1.6v2l1.8 1.6-1.7 2.9-2.3-.8-1.7 1-.5 2.4h-3.4l-.5-2.4-1.7-1-2.3.8-1.7-2.9 1.8-1.6v-2L4.1 8.5l1.7-2.9 2.3.8 1.7-1z" /></svg>
       </button>
@@ -70,19 +67,26 @@
             aria-label="물건이나 장소 이름으로 찾기"
             enterkeyhint="search"
           />
+          <button type="button" id="query-clear" class="clear" aria-label="검색어 지우기" hidden>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg>
+          </button>
         </div>
 
         <!-- 처음: shown while nothing is saved. -->
         <div id="empty-home" class="empty-home" hidden>
+          <svg class="mark art" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="11" fill="#1f5c45" /><g fill="#f7f4ee" opacity="0.45"><rect x="8" y="8" width="11" height="11" rx="3.5" /><rect x="21" y="8" width="11" height="11" rx="3.5" /><rect x="8" y="21" width="11" height="11" rx="3.5" /></g><rect x="21" y="21" width="11" height="11" rx="3.5" fill="#f08a4b" /></svg>
           <h2>아직 둔 것이 없어요</h2>
           <p>물건과 둔 곳을 한 번 적어 두면<br />나중에 이름으로 찾을 수 있어요.</p>
-          <button type="button" id="first-add" class="primary">첫 물건 넣기</button>
+          <button type="button" id="first-add" class="primary"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z" /><circle cx="12" cy="13" r="3.5" /></svg>첫 물건 넣기</button>
           <button type="button" id="first-restore" class="ghost">백업 파일 불러오기</button>
           <small>기록은 이 기기에 저장돼요.</small>
         </div>
 
         <div id="browse" hidden>
-          <h2 class="section">장소</h2>
+          <div class="section-head">
+            <h2 class="section">장소</h2>
+            <button type="button" id="all-places" class="ghost" hidden>전체</button>
+          </div>
           <ul id="places" class="places"></ul>
           <div id="recent-section">
             <h2 class="section">최근에 둔 것</h2>
@@ -100,8 +104,9 @@
       <!-- 넣기 -->
       <section id="view-add" class="view" aria-label="넣기" hidden>
         <div class="screen-head">
-          <button type="button" class="round back" aria-label="뒤로">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14.5 5-7 7 7 7" /></svg>
+          <button type="button" id="add-back" class="round back" aria-label="뒤로">
+            <svg class="arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="m14.5 5-7 7 7 7" /></svg>
+            <svg class="cross" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg>
           </button>
           <h2 id="add-title">어디에 뒀나요</h2>
         </div>
@@ -174,15 +179,14 @@
             autocorrect="on"
             autocapitalize="off"
           />
-            <fieldset id="item-photo-field" class="card">
+            <fieldset id="item-photo-field" class="thing-photo">
               <legend class="visually-hidden">물건 사진</legend>
-              <strong class="card-title">물건 사진 <span class="optional">(없어도 돼요)</span></strong>
-              <div class="photo-actions">
-                <button type="button" id="item-photo-camera" class="tile">
-                  카메라로 찍기
+              <div class="thing-actions">
+                <button type="button" id="item-photo-camera" class="dashed">
+                  <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z" /><circle cx="12" cy="13" r="3.5" /></svg>물건 사진도 남기기 (선택)
                 </button>
-                <label class="tile button">
-                  사진 고르기
+                <label class="from-album">
+                  앨범에서 고르기
                   <input
                     id="item-photo-file"
                     type="file"
@@ -216,51 +220,39 @@
           </button>
           <h2>설정</h2>
         </div>
-        <div class="card">
-          <h2>이 기기에 보관</h2>
-          <p id="persist-status" class="hint"></p>
-        </div>
-        <div class="card">
-          <h2>백업</h2>
+        <div class="card backup-card">
+          <h2 id="backup-last">백업</h2>
           <p class="hint">
-            물건과 장소를 파일 하나로 내보내요. 메일이나 파일 앱으로 보관해 두면
-            기기를 바꾸거나 지워졌을 때 되살릴 수 있어요.
+            폰을 바꾸거나 브라우저 데이터가 지워지면 백업 파일로만 되살릴 수 있어요.
           </p>
+          <button type="button" id="backup-export" class="primary">지금 백업하기</button>
           <label class="check">
             <input type="checkbox" id="backup-photos" checked />
             사진도 담기 (끄면 파일이 훨씬 작아요)
           </label>
-          <div class="photo-actions">
-            <button type="button" id="backup-export" class="secondary">
-              백업 만들기
-            </button>
-            <button type="button" id="backup-import" class="secondary">
-              백업 불러오기
-            </button>
-          </div>
-          <input type="file" id="backup-file" accept="application/json,.json" hidden />
-          <p id="backup-last" class="hint"></p>
           <p id="backup-status" class="hint" role="status"></p>
         </div>
-        <div id="share-app-card" class="card">
-          <h2>친구에게 알려주기</h2>
-          <p class="hint">
-            링크만 열면 쓸 수 있어요. 앱을 따로 설치하지 않아도 돼요.
-          </p>
-          <input
-            type="text"
-            id="share-app-link"
-            readonly
-            autocomplete="off"
-            aria-label="앱 주소"
-          />
-          <div class="photo-actions">
-            <button type="button" id="share-app-button" class="secondary">
-              링크 보내기
-            </button>
+        <div class="group">
+          <button type="button" id="backup-import" class="row-button">백업 불러오기<svg class="icon chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m9.5 5 7 7-7 7" /></svg></button>
+          <input type="file" id="backup-file" accept="application/json,.json" hidden />
+          <button type="button" id="show-install" class="row-button" hidden>홈 화면에 추가하기<svg class="icon chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m9.5 5 7 7-7 7" /></svg></button>
+          <div id="share-app-card">
+            <button type="button" id="share-app-button" class="row-button">친구에게 알려주기<svg class="icon chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m9.5 5 7 7-7 7" /></svg></button>
+            <input
+              type="text"
+              id="share-app-link"
+              readonly
+              autocomplete="off"
+              aria-label="앱 주소"
+            />
+            <p id="share-app-status" class="hint" role="status"></p>
           </div>
-          <p id="share-app-status" class="hint" role="status"></p>
         </div>
+        <dl class="group counts">
+          <div><dt>저장한 물건</dt><dd id="count-things"></dd></div>
+          <div><dt>장소</dt><dd id="count-places"></dd></div>
+        </dl>
+        <p id="persist-status" class="hint"></p>
         <!-- 고급: for people who run their own computer as a copy. Closed unless a link was opened. -->
         <details id="advanced" class="card fold">
           <summary>고급: 내 컴퓨터에 복사</summary>
@@ -323,6 +315,15 @@
         <button type="button" id="camera-shoot">찍기</button>
       </div>
     </div>
+
+    <!-- 버튼 옆의 작은 그림: ui/icons.ts 가 가져다 쓴다. -->
+    <svg class="sprite" aria-hidden="true">
+      <symbol id="icon-pin" viewBox="0 0 24 24"><path d="M12 21s6.5-5.6 6.5-11a6.5 6.5 0 1 0-13 0c0 5.4 6.5 11 6.5 11z" /><circle cx="12" cy="10" r="2.2" /></symbol>
+      <symbol id="icon-move" viewBox="0 0 24 24"><path d="M4 8h13M13 4l4 4-4 4M20 16H7M11 12l-4 4 4 4" /></symbol>
+      <symbol id="icon-trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6.5 7l1 13h9l1-13M10 11v5M14 11v5" /></symbol>
+      <symbol id="icon-camera" viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z" /><circle cx="12" cy="13" r="3.5" /></symbol>
+      <symbol id="icon-next" viewBox="0 0 24 24"><path d="m9.5 5 7 7-7 7" /></symbol>
+    </svg>
 
     <script type="module" src="/src/client/ui/main.ts"></script>
   </body>
