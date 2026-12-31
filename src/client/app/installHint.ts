@@ -73,6 +73,8 @@ export function isInAppBrowser(userAgent: string): boolean {
 export type DisplayInfo = {
   navigator: { standalone?: boolean };
   matchMedia: (query: string) => { matches: boolean };
+  /** True inside the installed app, which needs no adding to the home screen. */
+  native?: boolean;
 };
 
 const STANDALONE_QUERY = "(display-mode: standalone)";
@@ -82,7 +84,7 @@ const STANDALONE_QUERY = "(display-mode: standalone)";
  * browsers with the display-mode media query. A browser that cannot answer counts as a plain tab.
  */
 export function isStandalone(display: DisplayInfo): boolean {
-  if (display.navigator.standalone === true) {
+  if (display.native === true || display.navigator.standalone === true) {
     return true;
   }
 

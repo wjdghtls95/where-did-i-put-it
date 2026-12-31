@@ -64,6 +64,8 @@ export type ClientConfig = {
   share: {
     /** The words that go with the link must fit in a chat bubble: at most this many characters. */
     maxTextLength: number;
+    /** Where the web app is published: what the installed app passes on. */
+    publicUrl: string;
     /** An address ending like this belongs to a private network (a friend cannot open it). */
     unshareableHostSuffixes: readonly string[];
     /**
@@ -150,6 +152,7 @@ export const clientConfig = {
   version: { betaWord: "beta", maxLength: 40 },
   share: {
     maxTextLength: 120,
+    publicUrl: "https://where-did-i-put-it.pages.dev/",
     unshareableHostSuffixes: [".ts.net", ".local", ".internal", ".lan"],
     privateIpv4Ranges: [
       { first: 10, secondFrom: 0, secondTo: 255 },

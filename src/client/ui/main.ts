@@ -6,6 +6,7 @@ import type { Screen } from "../app/browse";
 import { runChange } from "../app/changeFlow";
 import { createIdGenerator } from "../app/ids";
 import { createInstallOffer } from "../app/installOffer";
+import { isNativeApp } from "../app/nativeApp";
 import { runIndependently } from "../app/runIndependently";
 import { type App, createApp, type MoveRecordError } from "../app/usecases";
 import { clientConfig } from "../config";
@@ -28,7 +29,7 @@ import { setupBackupReminder } from "./backupReminder";
 import { setupConnectionPanel } from "./connectionPanel";
 import { el } from "./dom";
 import { setupInstallHint } from "./installHint";
-import { storageMessage } from "./messages";
+import { appStorageMessage, backupHintText, storageMessage } from "./messages";
 import { pickPlacePhoto } from "./pickPlacePhoto";
 import { registerServiceWorker } from "./registerServiceWorker";
 import { setupRouter } from "./router";
@@ -39,6 +40,8 @@ import { setupToast } from "./toast";
 import { setupVersion } from "./version";
 
 async function start(): Promise<void> {
+  // The installed app (not a web page) says a few things differently and needs no install hint.
+  const native = isNativeApp(window);
   // Listening for Chrome's install offer comes before anything slow (opening the storage and so
   // on), because an offer sent while nothing listens is lost.
   const installOffer = createInstallOffer(window);
@@ -56,9 +59,9 @@ async function start(): Promise<void> {
       now: () => Date.now(),
     });
   } catch (err) {
-    el<HTMLParagraphElement>("message").textContent = storageMessage(
-      toStorageError(err).kind,
-    );
+    el<HTMLParagraphElement>("message").textContent = (
+      native ? appStorageMessage : storageMessage
+    )(toStorageError(err).kind);
     return;
   }
 
@@ -93,18 +96,20 @@ async function start(): Promise<void> {
   // Asks a phone that has not added the app to its home screen to do so (not shown on a computer).
   const installHint = setupInstallHint(
     repo,
-    { navigator, window, now: () => Date.now() },
+    { navigator, window, now: () => Date.now(), native },
     installOffer,
   );
 
   // Asks for a backup file when items are saved and none is recent (the install hint comes first).
   const backupReminder = setupBackupReminder({
     repo,
+    native,
     goToSettings: () => router.open({ screen: "settings" }),
     now: () => Date.now(),
   });
 
-  setupShareApp();
+  setupShareApp(native);
+  el<HTMLParagraphElement>("backup-hint").textContent = backupHintText(native);
 
   // Says this is a beta, and which version, so a person who reports a problem can name it.
   setupVersion(readAppVersion(import.meta.env.VITE_APP_VERSION));

@@ -23,6 +23,8 @@ export type InstallHintEnv = {
   };
   window: Pick<Window, "addEventListener" | "matchMedia">;
   now: () => number;
+  /** True inside the installed app. */
+  native: boolean;
 };
 
 /**
@@ -62,6 +64,7 @@ export function setupInstallHint(
         isStandalone({
           navigator: env.navigator,
           matchMedia: (query) => env.window.matchMedia(query),
+          native: env.native,
         }),
       platform,
       inApp,

@@ -1,6 +1,7 @@
 import { samePlaceName } from "../../shared/domain/places";
 import { type AddStep, type ChosenPlace, stepToShow } from "../app/addFlow";
 import { placeChoices, type Screen } from "../app/browse";
+import { isNativeApp } from "../app/nativeApp";
 import { requestPersistence } from "../app/persistence";
 import type { App } from "../app/usecases";
 import { toStorageError } from "../storage/errors";
@@ -10,6 +11,7 @@ import { el } from "./dom";
 import { icon } from "./icons";
 import {
   addTexts,
+  appPersistenceMessage,
   browseTexts,
   errorMessage,
   persistenceMessage,
@@ -79,9 +81,10 @@ export function setupAddForm(
   const itemField = setupPhotoField("item-photo", updateButtons);
 
   async function showPersistence(): Promise<void> {
-    persistStatus.textContent = persistenceMessage(
-      await requestPersistence(navigator.storage),
-    );
+    const kept = await requestPersistence(navigator.storage);
+    persistStatus.textContent = isNativeApp(window)
+      ? appPersistenceMessage()
+      : persistenceMessage(kept);
   }
 
   function tile(

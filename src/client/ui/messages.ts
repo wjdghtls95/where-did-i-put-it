@@ -86,8 +86,18 @@ const STORAGE_MESSAGES: Record<StorageErrorKind, string> = {
   UNKNOWN: "저장하지 못했어요. 잠시 뒤에 다시 해 주세요.",
 };
 
+/** Inside the installed app there is no browser to speak of, so these replace the ones above. */
+const APP_STORAGE_MESSAGES: Partial<Record<StorageErrorKind, string>> = {
+  UNAVAILABLE: "저장할 수 없어요. 앱을 완전히 끄고 다시 열어 주세요.",
+};
+
 export function storageMessage(kind: StorageErrorKind): string {
   return STORAGE_MESSAGES[kind];
+}
+
+/** The same, inside the installed app. */
+export function appStorageMessage(kind: StorageErrorKind): string {
+  return APP_STORAGE_MESSAGES[kind] ?? storageMessage(kind);
 }
 
 const CAMERA_MESSAGES: Record<CameraError, string> = {
@@ -130,8 +140,16 @@ const PERSISTENCE_MESSAGES: Record<PersistenceResult, string> = {
     "이 브라우저는 오래 보관 설정을 지원하지 않아요. 오래 쓰지 않으면 기록이 지워질 수 있어요.",
 };
 
+const APP_KEPT =
+  "기록은 이 앱 안에 저장돼요. 앱을 지우면 함께 지워지니 백업해 두세요.";
+
 export function persistenceMessage(result: PersistenceResult): string {
   return PERSISTENCE_MESSAGES[result];
+}
+
+/** Inside the installed app the records are kept by the app, whatever the browser engine answers. */
+export function appPersistenceMessage(): string {
+  return APP_KEPT;
 }
 
 const MS_PER_SECOND = 1000;
@@ -521,6 +539,13 @@ export function shareResultMessage(result: ShareResult): string {
   return SHARE_RESULT_MESSAGES[result];
 }
 
+/** The hint in the backup card. The web wording is also written in index.html. */
+export function backupHintText(native: boolean): string {
+  return native
+    ? "폰을 바꾸거나 앱을 지우면 백업 파일로만 되살릴 수 있어요."
+    : "폰을 바꾸거나 브라우저 데이터가 지워지면 백업 파일로만 되살릴 수 있어요.";
+}
+
 /** The line in the backup card about when the last backup was made. */
 export function lastBackupLine(
   lastBackupAt: number | undefined,
@@ -539,17 +564,19 @@ export function lastBackupLine(
 /** The card on the find screen that asks for a backup. `action` is the button's label. */
 export function backupReminderTexts(
   state: Exclude<BackupState, { kind: "none" }>,
+  native = false,
 ): {
   title: string;
   body: string;
   action: string;
 } {
   const action = "백업하러 가기";
+  const lost = native ? "앱을 지우면" : "브라우저가 데이터를 지우면";
 
   return state.kind === "never"
     ? {
         title: "아직 백업하지 않았어요",
-        body: "앱에서 되살릴 수 있는 건 백업 파일뿐이에요. 폰을 바꾸거나 브라우저가 데이터를 지우면 백업 파일이 없을 때 되살릴 수 없어요. 설정에서 백업 파일을 만들어 메일이나 파일 앱에 보관해 두세요.",
+        body: `앱에서 되살릴 수 있는 건 백업 파일뿐이에요. 폰을 바꾸거나 ${lost} 백업 파일이 없을 때 되살릴 수 없어요. 설정에서 백업 파일을 만들어 메일이나 파일 앱에 보관해 두세요.`,
         action,
       }
     : {

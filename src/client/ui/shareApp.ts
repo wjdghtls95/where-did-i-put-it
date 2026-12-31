@@ -1,4 +1,4 @@
-import { appAddress, shareApp } from "../app/shareApp";
+import { appLink, shareApp } from "../app/shareApp";
 import { el } from "./dom";
 import { shareResultMessage, shareTexts } from "./messages";
 
@@ -7,13 +7,13 @@ import { shareResultMessage, shareTexts } from "./messages";
  * link), and the link itself in a field that can be pressed and copied by hand. When the app is
  * opened at an address a friend could not open (a file, a home network), the card is left out.
  */
-export function setupShareApp(): void {
+export function setupShareApp(native: boolean): void {
   const card = el<HTMLElement>("share-app-card");
   const field = el<HTMLInputElement>("share-app-link");
   const button = el<HTMLButtonElement>("share-app-button");
   const status = el<HTMLParagraphElement>("share-app-status");
 
-  const url = appAddress(window.location);
+  const url = appLink(window.location, native);
 
   if (url === undefined) {
     card.hidden = true;

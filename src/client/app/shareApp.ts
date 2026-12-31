@@ -86,6 +86,17 @@ export function appAddress(address: AddressParts): string | undefined {
 }
 
 /**
+ * The link to give a friend. The installed app is opened from inside itself, so it gives the
+ * public web address; a web page gives the address it was opened at.
+ */
+export function appLink(
+  address: AddressParts,
+  native: boolean,
+): string | undefined {
+  return native ? clientConfig.share.publicUrl : appAddress(address);
+}
+
+/**
  * Passes the link on: through the share sheet (KakaoTalk, messages and so on) when the browser has
  * one, by copying it otherwise. Closing the share sheet is a choice, not a failure, so nothing is
  * copied then. Only the title, the words and the link are given out; nothing of the person's.
