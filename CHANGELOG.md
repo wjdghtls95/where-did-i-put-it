@@ -6,6 +6,7 @@ To make a release: update the version in `package.json` and `package-lock.json`,
 
 ## Unreleased
 
+- Fixed: on the camera screen the live video lay over the "take" and "close" buttons, so they could not be seen.
 - Your own computer: when the server refuses a request without reading all of it, it now closes in stages (reads and drops what still arrives for up to 1 second), so the refusal is no longer lost to a connection reset. The app on the phone is unchanged.
 
 ## 0.1.0-beta.7 — the backup button is named right
