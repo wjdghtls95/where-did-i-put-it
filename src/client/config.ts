@@ -38,6 +38,10 @@ export type ClientConfig = {
     compactTitleAfter: number;
     /** How a picture grows out of its card. */
     zoom: { duration: number; easing: string };
+    /** How something goes away before the next screen shows. */
+    leave: { duration: number; easing: string };
+    /** Where something that goes away ends up. */
+    sunk: string;
   };
   /** The hint that asks a person to add the app to the home screen. */
   install: {
@@ -139,6 +143,8 @@ export const clientConfig = {
     othersInRow: 4,
     compactTitleAfter: 64,
     zoom: { duration: 420, easing: "cubic-bezier(0.32, 0.72, 0, 1)" },
+    leave: { duration: 260, easing: "cubic-bezier(0.4, 0, 0.6, 1)" },
+    sunk: "translateY(22%)",
   },
   install: {
     dismissedKey: "installHintDismissedAt",

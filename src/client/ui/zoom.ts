@@ -1,5 +1,6 @@
 import { type Box, zoomFrom } from "../app/motion";
 import { clientConfig } from "../config";
+import { lessMotion } from "./motion";
 
 let origin: Box | undefined;
 
@@ -15,11 +16,7 @@ export function zoomIn(screen: HTMLElement): boolean {
   const from = origin;
   origin = undefined;
   const picture = screen.querySelector<HTMLElement>(".hero-photo");
-  if (
-    !from ||
-    !picture ||
-    matchMedia("(prefers-reduced-motion: reduce)").matches
-  ) {
+  if (!from || !picture || lessMotion()) {
     return false;
   }
   const start = zoomFrom(from, picture.getBoundingClientRect());

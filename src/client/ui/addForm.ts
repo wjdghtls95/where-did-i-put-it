@@ -25,6 +25,7 @@ import {
   storageMessage,
   suggestedNames,
 } from "./messages";
+import { sinkAway } from "./motion";
 import { setupPhotoField } from "./photoField";
 import { canSave } from "./viewModel";
 
@@ -53,6 +54,7 @@ export function setupAddForm(
   nav: AddNavigation,
   onSaved: () => Promise<void>,
 ): AddForm {
+  const view = el<HTMLElement>("view-add");
   const title = el<HTMLElement>("add-title");
   const whereStep = el<HTMLElement>("step-where");
   const newStep = el<HTMLFormElement>("step-new");
@@ -240,6 +242,7 @@ export function setupAddForm(
   }
 
   function show(asked: AddStep): void {
+    view.style.visibility = "";
     const step = stepToShow(asked, chosen);
     title.textContent = addTexts.title[step];
     // The first step closes; the later ones go back a step.
@@ -334,12 +337,17 @@ export function setupAddForm(
       if (again) {
         message.textContent = note;
         void drawChosen();
+        await onSaved();
       } else {
         chosen = undefined;
+        // The first screen is drawn with the new thing before it comes into view.
+        await onSaved();
+        await sinkAway(view);
+        // Leaving takes a moment more; it must not flash back meanwhile.
+        view.style.visibility = "hidden";
         nav.home();
         nav.notify(note);
       }
-      await onSaved();
       await showPersistence();
     } catch (err) {
       message.textContent = storageMessage(toStorageError(err).kind);

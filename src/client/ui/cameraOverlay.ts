@@ -3,6 +3,7 @@ import type { Result } from "../../shared/domain/records";
 import { type CameraError, capture, createCameraSession } from "../app/camera";
 import { el } from "./dom";
 import { photoFromVideo } from "./image";
+import { sinkAway } from "./motion";
 
 export type CaptureResult = Result<
   PhotoInput | undefined,
@@ -44,16 +45,24 @@ export async function takePhoto(): Promise<CaptureResult> {
   }
 
   return new Promise<CaptureResult>((resolve) => {
-    const finish = (result: CaptureResult) => {
+    const finish = async (result: CaptureResult) => {
       shoot.onclick = null;
       close.onclick = null;
+      // The picture holds still while the screen goes away.
+      video.pause();
+      await sinkAway(overlay);
       session.stop();
       video.srcObject = null;
       overlay.hidden = true;
       resolve(result);
     };
     close.onclick = () => finish({ ok: true, value: undefined });
-    shoot.onclick = async () =>
-      finish(await capture(() => photoFromVideo(video)));
+    shoot.onclick = async () => {
+      // A blink, so the press is seen at once.
+      overlay.classList.add("blink");
+      const photo = await capture(() => photoFromVideo(video));
+      await finish(photo);
+      overlay.classList.remove("blink");
+    };
   });
 }

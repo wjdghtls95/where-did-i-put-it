@@ -1791,3 +1791,37 @@ input:not(:placeholder-shown) ~ .chips {
   background: #000000a6;
   color: #fff;
 }
+
+/* ---------- taking a picture and putting it away ---------- */
+
+#camera-overlay:not([hidden]) {
+  animation: from-below var(--move) var(--ease) backwards;
+}
+
+#camera-overlay.blink #camera-video {
+  animation: blink 0.3s ease;
+}
+
+@keyframes blink {
+  from {
+    filter: brightness(2.8);
+  }
+}
+
+/* The picture just taken settles into its place instead of cutting in. */
+fieldset img:not([hidden]),
+.space-picture img,
+#chosen-cover img {
+  animation: settle var(--move) var(--ease) backwards;
+}
+
+@keyframes settle {
+  from {
+    opacity: 0;
+    transform: scale(1.08);
+  }
+}
+
+.toast:not(:empty) {
+  animation: from-below var(--move) var(--ease) backwards;
+}

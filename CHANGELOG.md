@@ -6,6 +6,7 @@ To make a release: update the version in `package.json` and `package-lock.json`,
 
 ## Unreleased
 
+- Taking a picture and saving it now flow from one screen to the next: the camera rises and sinks, the shutter blinks, the picture settles into place, and the first screen is ready before it shows.
 - Fixed: a button that waits for a name now says so, a photo just taken shows in the chosen place, the camera screen closes even when taking fails, and its close button can be seen.
 - Fixed: on the camera screen the live video lay over the "take" and "close" buttons, so they could not be seen.
 - A new look: a dark screen with glass panels over your photos, with one of them blurred behind. Photos are evened out for showing only (the saved photo is not changed), a bar at the bottom holds places, adding and search, and the icons are from Phosphor.
