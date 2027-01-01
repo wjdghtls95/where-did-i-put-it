@@ -25,6 +25,10 @@
   --radius-small: 18px;
   --gap: 12px;
   --field-height: 50px;
+  /* The side space of a page, and the curve iPhone screens move with. */
+  --page-side: 16px;
+  --ease: cubic-bezier(0.32, 0.72, 0, 1);
+  --move: 0.42s;
 }
 
 * {
@@ -601,8 +605,9 @@ button.danger {
 }
 
 .cover.new {
-  background: var(--accent);
-  color: var(--accent-text);
+  border: var(--glass-edge);
+  background: var(--glass);
+  color: var(--text);
 }
 
 #view-add form {
@@ -1619,8 +1624,8 @@ button.secondary,
 /* Buttons that stay at the bottom: what scrolls under them fades out across the whole width. */
 .save-bar,
 .onboarding-actions {
-  margin-inline: -24px;
-  padding-inline: 24px;
+  margin-inline: calc(-1 * var(--page-side));
+  padding-inline: var(--page-side);
   background: linear-gradient(to top, var(--bg) 35%, #14110fcc 70%, #14110f00);
 }
 
@@ -1628,4 +1633,83 @@ button.secondary,
 .save-bar button.primary:disabled,
 .onboarding-actions button:disabled {
   background: #38302b;
+}
+
+.onboarding {
+  --page-side: 24px;
+}
+
+/* ---------- motion ---------- */
+
+/* A new screen comes in from the side it was opened from; nothing simply appears. */
+.detail-body.entering,
+#view-settings:not([hidden]),
+#step-new:not([hidden]),
+#step-what:not([hidden]),
+.onboarding-body > .spaces:not([hidden]) {
+  animation: from-right var(--move) var(--ease) backwards;
+}
+
+#view-add:not([hidden]),
+.move-ask:not([hidden]) .drawer {
+  animation: from-below var(--move) var(--ease) backwards;
+}
+
+/* Coming back. The bar at the bottom stays put, so the parts move and not the screen. */
+#view-find:not([hidden]) > :not(.dock) {
+  animation: from-left var(--move) var(--ease) backwards;
+}
+
+@keyframes from-right {
+  from {
+    opacity: 0;
+    transform: translateX(28%);
+  }
+}
+
+@keyframes from-left {
+  from {
+    opacity: 0.4;
+    transform: translateX(-10%);
+  }
+}
+
+@keyframes from-below {
+  from {
+    opacity: 0;
+    transform: translateY(18%);
+  }
+}
+
+/* A picture fades in once its colours are ready, instead of changing before the eyes. */
+.cover img {
+  opacity: 0;
+  transition: opacity 0.25s ease;
+}
+
+.cover img.ready {
+  opacity: 1;
+}
+
+button,
+label.tile,
+label.space {
+  transition:
+    transform 0.25s var(--ease),
+    opacity 0.25s ease;
+}
+
+button:active:not(:disabled),
+label.tile:active,
+label.space:active {
+  transform: scale(0.97);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0s !important;
+    transition-duration: 0s !important;
+  }
 }

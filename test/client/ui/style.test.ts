@@ -23,3 +23,17 @@ describe("the sheet of one thing", () => {
     expect(css).toMatch(/\.sheet::before \{[^}]*backdrop-filter/);
   });
 });
+
+describe("the tile that takes a picture of a new place", () => {
+  // Its words are white like those of the other tiles, so a white tile made them vanish.
+  test("is not filled with the accent colour, which is the colour of its words", () => {
+    const rule = css.match(/^\.cover\.new \{[^}]*\}/m)?.[0] ?? "";
+    expect(rule).toContain("background: var(--glass)");
+  });
+});
+
+describe("motion", () => {
+  test("is turned off for people who ask their phone for less of it", () => {
+    expect(css).toMatch(/prefers-reduced-motion: reduce/);
+  });
+});

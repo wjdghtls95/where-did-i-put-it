@@ -80,6 +80,8 @@ export function createScreens(
   let detailDrawing: Drawing | undefined;
   let homeTicket = 0;
   let detailTicket = 0;
+  /** The screen last drawn, so a redraw of the same one does not move in again. */
+  let drawn = "";
 
   async function read() {
     const [saved, records] = await Promise.all([
@@ -394,6 +396,7 @@ export function createScreens(
       detail.replaceChildren();
       detailDrawing?.release();
       detailDrawing = undefined;
+      drawn = "";
       return;
     }
     const drawing = createDrawing(repo);
@@ -415,6 +418,9 @@ export function createScreens(
     }
     detailDrawing?.release();
     detailDrawing = drawing;
+    const key = JSON.stringify(screen);
+    body.classList.toggle("entering", key !== drawn);
+    drawn = key;
     detail.replaceChildren(body);
   }
 

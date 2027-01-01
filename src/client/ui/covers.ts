@@ -26,11 +26,16 @@ export function createDrawing(repo: Repository): Drawing {
     img.addEventListener(
       "load",
       async () => {
-        const blob = await tidyImage(img);
+        const blob = await tidyImage(img).catch(() => undefined);
         if (blob && !released) {
           const url = URL.createObjectURL(blob);
           urls.push(url);
+          img.addEventListener("load", () => img.classList.add("ready"), {
+            once: true,
+          });
           img.src = url;
+        } else {
+          img.classList.add("ready");
         }
       },
       { once: true },
