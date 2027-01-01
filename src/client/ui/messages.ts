@@ -480,7 +480,7 @@ export function moveTexts(title: string): {
   return {
     label: "옮기기",
     ask: `“${title}”을(를) 어디로 옮길까요?`,
-    placeholder: "예: 책상 서랍",
+    placeholder: "새 장소 이름",
     confirm: "옮기기",
     cancel: "취소",
     failed: "옮기지 못했어요. 잠시 뒤 다시 해 보세요.",
@@ -628,4 +628,10 @@ export const onboardingTexts = {
   start: (n: number): string => `${n}곳으로 시작`,
   nothingYet: "사진을 찍으면 시작할 수 있어요",
   later: "나중에 찍을게요",
+} as const;
+
+/** Names offered under an empty field, to be tapped instead of typed. */
+export const suggestedNames = {
+  places: ["옷장", "서랍장", "신발장", "책상 서랍", "창고", "베란다"],
+  things: ["겨울 옷", "여권", "충전기", "이불", "공구", "상비약"],
 } as const;

@@ -26,8 +26,10 @@ import { wireAutoFlush } from "../sync/triggers";
 import { setupAddForm } from "./addForm";
 import { setupBackupPanel } from "./backupPanel";
 import { setupBackupReminder } from "./backupReminder";
+import { setupCompactTitle } from "./compactTitle";
 import { setupConnectionPanel } from "./connectionPanel";
 import { el } from "./dom";
+import { feelPresses } from "./haptics";
 import { setupInstallHint } from "./installHint";
 import { appStorageMessage, backupHintText, storageMessage } from "./messages";
 import { setupOnboarding } from "./onboarding";
@@ -218,6 +220,8 @@ async function start(): Promise<void> {
     }
   });
   router.start();
+  setupCompactTitle();
+  feelPresses();
   el<HTMLButtonElement>("dock-places").addEventListener("click", () =>
     router.open({ screen: "places" }),
   );

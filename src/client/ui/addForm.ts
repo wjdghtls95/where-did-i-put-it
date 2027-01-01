@@ -3,11 +3,14 @@ import { type AddStep, type ChosenPlace, stepToShow } from "../app/addFlow";
 import { placeChoices, type Screen } from "../app/browse";
 import { isNativeApp } from "../app/nativeApp";
 import { requestPersistence } from "../app/persistence";
+import { unused } from "../app/suggestions";
 import type { App } from "../app/usecases";
 import { toStorageError } from "../storage/errors";
 import type { Repository } from "../storage/repository";
+import { showChips } from "./chips";
 import { createDrawing, type Drawing } from "./covers";
 import { el } from "./dom";
+import { haptics } from "./haptics";
 import { icon } from "./icons";
 import {
   addTexts,
@@ -18,6 +21,7 @@ import {
   placeNeedsPhotoHint,
   savedMessage,
   storageMessage,
+  suggestedNames,
 } from "./messages";
 import { setupPhotoField } from "./photoField";
 import { canSave } from "./viewModel";
@@ -64,6 +68,14 @@ export function setupAddForm(
   const saveMoreButton = el<HTMLButtonElement>("save-more");
   const message = el<HTMLParagraphElement>("message");
   const persistStatus = el<HTMLParagraphElement>("persist-status");
+  const placeChips = el<HTMLElement>("place-chips");
+  showChips(el<HTMLElement>("item-chips"), nameInput, suggestedNames.things);
+
+  /** Offers the usual names that no saved place has yet. */
+  async function drawPlaceChips(): Promise<void> {
+    const saved = placeChoices(await repo.listPlaces(), []).map((p) => p.name);
+    showChips(placeChips, placeInput, unused(suggestedNames.places, saved));
+  }
 
   let chosen: ChosenPlace | undefined;
   let tileDrawing: Drawing | undefined;
@@ -234,6 +246,9 @@ export function setupAddForm(
     whereStep.hidden = step !== "where";
     newStep.hidden = step !== "new";
     whatStep.hidden = step !== "what";
+    if (step === "new") {
+      void drawPlaceChips();
+    }
     if (step === "where") {
       void drawWhere();
     } else if (step === "what") {
@@ -305,6 +320,7 @@ export function setupAddForm(
         message.textContent = errorMessage(result.error);
         return;
       }
+      haptics.success();
       clearThing();
       // The place is saved now, with its photo.
       placeField.clear();

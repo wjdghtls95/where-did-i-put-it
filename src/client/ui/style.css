@@ -21,8 +21,9 @@
     radial-gradient(120% 60% at 15% 0%, #8a6248, #0000 70%),
     radial-gradient(100% 60% at 100% 45%, #46586a, #0000 70%),
     radial-gradient(120% 60% at 30% 100%, #5a3a2c, #0000 70%);
-  --radius: 26px;
-  --radius-small: 18px;
+  --radius: 22px;
+  --radius-small: 16px;
+  --fill: #ffffff14;
   --gap: 12px;
   --field-height: 50px;
   /* The side space of a page, and the curve iPhone screens move with. */
@@ -809,18 +810,23 @@ button.danger {
   position: fixed;
   inset: 0;
   background: #000;
-  display: grid;
-  grid-template-rows: 1fr auto;
   z-index: 30;
 }
 
 #camera-video {
+  position: absolute;
+  inset: 0;
   width: 100%;
   height: 100%;
   object-fit: cover;
 }
 
 .camera-buttons {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 1;
   display: flex;
   gap: 12px;
   padding: 16px 16px calc(16px + env(safe-area-inset-bottom));
@@ -1309,18 +1315,12 @@ body {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  filter: blur(38px) saturate(1.7) brightness(0.62);
+  filter: blur(60px) saturate(0.9) brightness(0.32);
 }
 
-.search-box,
+/* Glass is kept for what floats over something: the round buttons, the bar and sheets. */
 .round,
 .dock,
-.notice,
-.card,
-.group,
-.chosen,
-.big-field,
-button.secondary,
 .drawer,
 .toast {
   border: var(--glass-edge);
@@ -1330,13 +1330,25 @@ button.secondary,
   box-shadow: var(--glass-shadow);
 }
 
+/* Everything that sits still on the page is a quiet flat fill. */
+.search-box,
+.notice,
+.card,
+.group,
+.chosen,
+.big-field,
+button.secondary {
+  border: 1px solid #ffffff1a;
+  background: var(--fill);
+}
+
 .search-box {
   display: flex;
   align-items: center;
   gap: 10px;
   height: 52px;
   padding: 0 18px;
-  border-radius: 999px;
+  border-radius: var(--radius-small);
   color: var(--muted);
 }
 
@@ -1364,7 +1376,6 @@ button.secondary,
   overflow: hidden;
   border-radius: var(--radius);
   background: var(--tile);
-  box-shadow: 0 16px 30px #00000059;
   color: var(--muted);
   font-size: 2rem;
   font-weight: 300;
@@ -1381,7 +1392,7 @@ button.secondary,
 .grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 12px;
+  gap: 10px;
 }
 
 .grid {
@@ -1399,15 +1410,12 @@ button.secondary,
 .grid .card-button::after {
   content: "";
   position: absolute;
-  left: 8px;
-  right: 8px;
-  bottom: 8px;
-  height: 44px;
-  border: var(--glass-edge);
-  border-radius: 19px;
-  background: var(--glass);
-  backdrop-filter: var(--glass-blur);
-  -webkit-backdrop-filter: var(--glass-blur);
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 76px;
+  border-radius: 0 0 var(--radius) var(--radius);
+  background: linear-gradient(#0000, #000c);
 }
 
 .places .card-button strong,
@@ -1416,7 +1424,7 @@ button.secondary,
 .grid .card-button .sub {
   position: absolute;
   z-index: 1;
-  bottom: 19px;
+  bottom: 12px;
   overflow: hidden;
   line-height: 22px;
   white-space: nowrap;
@@ -1426,13 +1434,13 @@ button.secondary,
 
 .places .card-button strong,
 .grid .card-button strong {
-  left: 23px;
-  max-width: 52%;
+  left: 14px;
+  max-width: 60%;
 }
 
 .places .card-button .sub,
 .grid .card-button .sub {
-  right: 23px;
+  right: 14px;
   max-width: 30%;
   color: var(--text);
 }
@@ -1450,14 +1458,14 @@ button.secondary,
 
 .dock {
   position: fixed;
-  left: max(36px, calc(50% - 200px));
-  right: max(36px, calc(50% - 200px));
+  left: max(70px, calc(50% - 130px));
+  right: max(70px, calc(50% - 130px));
   bottom: calc(10px + env(safe-area-inset-bottom));
   display: grid;
   grid-template-columns: 1fr auto 1fr;
   align-items: center;
-  height: 68px;
-  padding: 0 12px;
+  height: 62px;
+  padding: 0 10px;
   border-radius: 999px;
   z-index: 4;
 }
@@ -1479,8 +1487,8 @@ button.secondary,
 
 .dock .fab {
   place-content: center;
-  width: 52px;
-  height: 52px;
+  width: 46px;
+  height: 46px;
   padding: 0;
   border-radius: 999px;
   background: var(--accent);
@@ -1556,9 +1564,9 @@ button.secondary,
   display: flex;
   flex-direction: column;
   gap: 4px;
-  margin: -72px 10px calc(10px + env(safe-area-inset-bottom));
-  padding: 24px 22px;
-  border-radius: 38px;
+  margin-top: -40px;
+  padding: 22px 22px calc(22px + env(safe-area-inset-bottom));
+  border-radius: 30px 30px 0 0;
 }
 
 /* The glass is a layer behind: on the sheet itself it would trap the fixed sheet for moving. */
@@ -1567,9 +1575,9 @@ button.secondary,
   position: absolute;
   inset: 0;
   z-index: -1;
-  border: var(--glass-edge);
+  border-top: var(--glass-edge);
   border-radius: inherit;
-  background: linear-gradient(160deg, #28201a99, #14100dbf);
+  background: #161618b3;
   backdrop-filter: var(--glass-blur);
   -webkit-backdrop-filter: var(--glass-blur);
   box-shadow: var(--glass-shadow);
@@ -1642,6 +1650,7 @@ button.secondary,
 /* ---------- motion ---------- */
 
 /* A new screen comes in from the side it was opened from; nothing simply appears. */
+.detail-body.zooming .sheet,
 .detail-body.entering,
 #view-settings:not([hidden]),
 #step-new:not([hidden]),
@@ -1712,4 +1721,67 @@ label.space:active {
     animation-duration: 0s !important;
     transition-duration: 0s !important;
   }
+}
+
+/* The dock says what its drawings are to screen readers; on screen the drawings are enough. */
+.dock button {
+  font-size: 0;
+}
+
+/* The buttons on a sheet are quiet; white is kept for the one that saves. */
+.item-actions button {
+  border-radius: var(--radius-small);
+}
+
+/* ---------- names to tap instead of typing ---------- */
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.chips button {
+  min-height: 40px;
+  padding: 0 16px;
+  border: 1px solid #ffffff1a;
+  border-radius: 999px;
+  background: var(--fill);
+  color: var(--text);
+  font-size: 15px;
+  font-weight: 500;
+}
+
+/* Once something is typed the offer is over. */
+input:not(:placeholder-shown) ~ .chips {
+  display: none;
+}
+
+/* ---------- the small title that stays while scrolling ---------- */
+
+.compact-title {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 3;
+  padding: calc(env(safe-area-inset-top) + 8px) 0 10px;
+  border-bottom: var(--glass-edge);
+  background: #161618b3;
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+  font-weight: 600;
+  text-align: center;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.25s ease;
+}
+
+.compact-title.shown {
+  opacity: 1;
+}
+
+/* This form is short, so nothing passes under its button and a fade would be a stray band. */
+#step-new .save-bar {
+  background: none;
 }

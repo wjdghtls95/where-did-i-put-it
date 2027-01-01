@@ -20,6 +20,7 @@ import { icon } from "./icons";
 import { createItemControls, type ItemActions } from "./itemControls";
 import { setupLightbox } from "./lightbox";
 import { browseTexts, savedOn, shortDate, texts } from "./messages";
+import { rememberCard, zoomIn } from "./zoom";
 
 /** What a screen can ask the rest of the app to do. */
 export type ScreenActions = {
@@ -106,7 +107,10 @@ export function createScreens(
           "",
           button(
             "card-button",
-            () => nav.open({ screen: "item", id: item.id }),
+            (event) => {
+              rememberCard(event.currentTarget as Element);
+              nav.open({ screen: "item", id: item.id });
+            },
             await drawing.cover(item.coverPhotoId, item.name),
             node("strong", "", item.name),
             node("span", "sub", under(item)),
@@ -132,7 +136,10 @@ export function createScreens(
           "",
           button(
             "card-button",
-            () => nav.open({ screen: "place", id: place.id }),
+            (event) => {
+              rememberCard(event.currentTarget as Element);
+              nav.open({ screen: "place", id: place.id });
+            },
             await drawing.cover(place.photoId, place.name),
             node("strong", "", place.name),
             node("span", "sub", browseTexts.count(place.count)),
@@ -419,9 +426,14 @@ export function createScreens(
     detailDrawing?.release();
     detailDrawing = drawing;
     const key = JSON.stringify(screen);
-    body.classList.toggle("entering", key !== drawn);
+    const before = drawn;
+    body.classList.toggle("entering", key !== before);
     drawn = key;
     detail.replaceChildren(body);
+    // Growing out of the card takes the place of sliding in.
+    if (key !== before && zoomIn(body)) {
+      body.classList.replace("entering", "zooming");
+    }
   }
 
   query.addEventListener("input", () => void drawHome());

@@ -37,3 +37,12 @@ describe("motion", () => {
     expect(css).toMatch(/prefers-reduced-motion: reduce/);
   });
 });
+
+describe("the camera screen", () => {
+  // A live video is drawn above what merely follows it, so the shutter was buried under it.
+  test("lifts its buttons above the video", () => {
+    const rule = css.match(/^\.camera-buttons \{[^}]*\}/m)?.[0] ?? "";
+    expect(rule).toContain("position: absolute");
+    expect(rule).toContain("z-index: 1");
+  });
+});

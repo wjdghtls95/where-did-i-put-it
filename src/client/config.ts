@@ -34,6 +34,10 @@ export type ClientConfig = {
     placesInRow: number;
     /** How many tiles the row of other things in the same place has. */
     othersInRow: number;
+    /** How far the first screen scrolls before the small title appears, in pixels. */
+    compactTitleAfter: number;
+    /** How a picture grows out of its card. */
+    zoom: { duration: number; easing: string };
   };
   /** The hint that asks a person to add the app to the home screen. */
   install: {
@@ -129,7 +133,13 @@ export const clientConfig = {
     lastServerKey: "lastServer",
     linkFields: { server: "server", code: "code" },
   },
-  ui: { toastMs: 3000, placesInRow: 4, othersInRow: 4 },
+  ui: {
+    toastMs: 3000,
+    placesInRow: 4,
+    othersInRow: 4,
+    compactTitleAfter: 64,
+    zoom: { duration: 420, easing: "cubic-bezier(0.32, 0.72, 0, 1)" },
+  },
   install: {
     dismissedKey: "installHintDismissedAt",
     reshowAfterMs: 14 * 24 * 60 * 60 * 1000,

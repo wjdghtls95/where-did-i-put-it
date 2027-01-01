@@ -24,7 +24,7 @@ export function node<K extends keyof HTMLElementTagNameMap>(
 /** A button that never submits a form. */
 export function button(
   className: string,
-  onClick: () => void,
+  onClick: (event: MouseEvent) => void,
   ...children: (Node | string)[]
 ): HTMLButtonElement {
   const made = node("button", className, ...children);
