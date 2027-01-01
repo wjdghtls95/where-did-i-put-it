@@ -6,7 +6,7 @@ To make a release: update the version in `package.json` and `package-lock.json`,
 
 ## Unreleased
 
-- A new look: photos hang in frames of one shape, their light and colour are evened out for showing only (the saved photo is not changed), and a bar at the bottom holds places, adding and search.
+- A new look: a dark screen with glass panels over your photos, with one of them blurred behind. Photos are evened out for showing only (the saved photo is not changed), a bar at the bottom holds places, adding and search, and the icons are from Phosphor.
 - The first time, the app asks where to start and offers to photograph the spaces there. It can be skipped, and it is not shown when something is already saved.
 - Your own computer: when the server refuses a request without reading all of it, it now closes in stages (reads and drops what still arrives for up to 1 second), so the refusal is no longer lost to a connection reset. The app on the phone is unchanged.
 

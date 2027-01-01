@@ -1,44 +1,30 @@
 /* Colors and sizes live here once; everything below uses them. */
 :root {
-  color-scheme: light dark;
-  --bg: #f3f1ed;
-  --card: #fdfcfa;
-  --text: #171715;
-  --muted: #6b675f;
-  --line: #dcd8d0;
-  --accent: #1c1c1a;
-  --accent-text: #ffffff;
-  --tile: #e9e6e0;
-  --beta-bg: #ece8e0;
-  --beta-text: #6b5334;
-  --ok: #2f6b48;
-  --danger: #a93a2c;
-  --glass: #ffffff99;
-  --mat: 9px;
-  --mat-shadow: 0 1px 1px #0000000f, 0 14px 28px -12px #3a31223d;
-  --radius: 14px;
-  --radius-small: 10px;
+  color-scheme: dark;
+  --bg: #14110f;
+  --card: #ffffff1a;
+  --text: #ffffff;
+  --muted: #ffffffb3;
+  --line: #ffffff33;
+  --accent: #ffffff;
+  --accent-text: #16120f;
+  --tile: #ffffff1f;
+  --beta-bg: #ffffff26;
+  --beta-text: #ffe2bd;
+  --ok: #a8e6bf;
+  --danger: #ffb4a8;
+  --glass: linear-gradient(135deg, #ffffff38, #ffffff14);
+  --glass-edge: 1px solid #ffffff38;
+  --glass-shadow: inset 0 1px 0 #ffffff59, 0 10px 30px #0000003d;
+  --glass-blur: blur(22px) saturate(1.8);
+  --warm:
+    radial-gradient(120% 60% at 15% 0%, #8a6248, #0000 70%),
+    radial-gradient(100% 60% at 100% 45%, #46586a, #0000 70%),
+    radial-gradient(120% 60% at 30% 100%, #5a3a2c, #0000 70%);
+  --radius: 26px;
+  --radius-small: 18px;
   --gap: 12px;
-  --field-height: 48px;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --bg: #111110;
-    --card: #1d1d1b;
-    --text: #efede8;
-    --muted: #a19e97;
-    --line: #33322e;
-    --accent: #f1efea;
-    --accent-text: #151513;
-    --tile: #262623;
-    --beta-bg: #2e2b25;
-    --beta-text: #d9c29a;
-    --ok: #8fd0a8;
-    --danger: #ff9b8c;
-    --glass: #2a2a27a6;
-    --mat-shadow: 0 14px 28px -12px #000000b3;
-  }
+  --field-height: 50px;
 }
 
 * {
@@ -84,11 +70,7 @@ h1 {
   width: 20px;
   height: 20px;
   flex: none;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.8;
-  stroke-linecap: round;
-  stroke-linejoin: round;
+  fill: currentColor;
 }
 
 main {
@@ -209,11 +191,7 @@ button.small {
 .search-box svg {
   width: 22px;
   height: 22px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.8;
-  stroke-linecap: round;
-  stroke-linejoin: round;
+  fill: currentColor;
 }
 
 .screen-head {
@@ -347,19 +325,6 @@ fieldset img {
 
 /* ---------- 첫 화면 ---------- */
 
-.search-box {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  height: 48px;
-  border-bottom: 1px solid var(--line);
-  color: var(--muted);
-}
-
-.search-box:focus-within {
-  border-bottom-color: var(--text);
-}
-
 #search-box input {
   border: 0;
   padding: 0;
@@ -421,43 +386,6 @@ ul {
   color: var(--muted);
   font-size: 0.8rem;
   overflow-wrap: anywhere;
-}
-
-/* Every picture gets the same shape, mat and shadow, so any photo looks hung on a wall. */
-.cover {
-  display: grid;
-  place-items: center;
-  width: 100%;
-  aspect-ratio: 4 / 5;
-  margin-bottom: 8px;
-  padding: var(--mat);
-  overflow: hidden;
-  border-radius: 3px;
-  background: var(--card);
-  box-shadow: var(--mat-shadow);
-  color: var(--muted);
-  font-size: 2rem;
-  font-weight: 300;
-}
-
-.cover img {
-  width: 100%;
-  height: 100%;
-  min-height: 0;
-  object-fit: cover;
-}
-
-.places {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 22px 16px;
-}
-
-.grid {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 22px 16px;
-  padding-bottom: 96px;
 }
 
 .small-grid {
@@ -555,30 +483,6 @@ button.ghost {
   flex-direction: column;
 }
 
-.hero {
-  position: relative;
-  flex: none;
-  height: min(46vh, 420px);
-  background: var(--tile);
-  display: grid;
-  place-items: center;
-  color: var(--muted);
-}
-
-.hero.short {
-  height: min(34vh, 300px);
-}
-
-.hero > .hero-photo {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  padding: 0;
-  border-radius: 0;
-  background: none;
-}
-
 .hero-photo img {
   width: 100%;
   height: 100%;
@@ -593,37 +497,11 @@ button.ghost {
   z-index: 2;
 }
 
-.hero > .inset {
-  position: absolute;
-  right: 20px;
-  bottom: 44px;
-  width: 104px;
-  height: 104px;
-  padding: 0;
-  overflow: hidden;
-  border: 4px solid var(--card);
-  border-radius: 22px;
-  z-index: 2;
-}
-
 .inset img {
   width: 100%;
   height: 100%;
   object-fit: cover;
   display: block;
-}
-
-.sheet {
-  position: relative;
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  margin-top: -28px;
-  padding: 28px 22px calc(24px + env(safe-area-inset-bottom));
-  border-radius: 28px 28px 0 0;
-  background: var(--bg);
-  z-index: 1;
 }
 
 .sheet h2.name {
@@ -1128,23 +1006,6 @@ button.danger {
 
 /* ---------- the name of a place over its picture ---------- */
 
-.hero-title {
-  position: absolute;
-  left: 22px;
-  right: 22px;
-  bottom: 40px;
-  z-index: 1;
-  color: #fff;
-  text-align: left;
-  text-shadow: 0 1px 8px #000c;
-  pointer-events: none;
-}
-
-.hero-title.plain {
-  color: var(--text);
-  text-shadow: none;
-}
-
 .hero-title h2 {
   margin: 0;
   font-size: 1.9rem;
@@ -1155,13 +1016,6 @@ button.danger {
 .hero-title p {
   margin: 0;
   font-size: 0.9rem;
-}
-
-.hero-photo::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(#0000 35%, #000b);
 }
 
 /* ---------- 넣기: what ---------- */
@@ -1327,95 +1181,6 @@ button.danger {
   display: none;
 }
 
-/* Small pictures keep a thin mat. */
-.small-grid .cover,
-.rows .cover,
-.chosen .cover,
-.option .cover {
-  aspect-ratio: 1;
-  padding: 3px;
-  border-radius: 2px;
-}
-
-/* ---------- the glass bar at the bottom ---------- */
-
-.dock {
-  position: fixed;
-  left: max(20px, calc(50% - 240px));
-  right: max(20px, calc(50% - 240px));
-  bottom: calc(14px + env(safe-area-inset-bottom));
-  display: grid;
-  grid-template-columns: 1fr auto 1fr;
-  align-items: center;
-  height: 64px;
-  padding: 0 10px;
-  border: 1px solid #ffffff59;
-  border-radius: 999px;
-  background: var(--glass);
-  backdrop-filter: blur(24px) saturate(1.7);
-  -webkit-backdrop-filter: blur(24px) saturate(1.7);
-  box-shadow: 0 12px 30px #0000002b;
-  z-index: 4;
-}
-
-.dock button {
-  background: none;
-  color: var(--text);
-  font-size: 14px;
-}
-
-.dock .fab {
-  display: grid;
-  place-items: center;
-  width: 48px;
-  height: 48px;
-  padding: 0;
-  border-radius: 999px;
-  background: var(--accent);
-  color: var(--accent-text);
-}
-
-/* ---------- the screen of one thing or place: the picture hangs on the wall too ---------- */
-
-.hero {
-  padding: calc(72px + env(safe-area-inset-top)) 24px 40px;
-  background: var(--bg);
-}
-
-.hero > .hero-photo {
-  position: relative;
-  padding: var(--mat);
-  border-radius: 3px;
-  background: var(--card);
-  box-shadow: var(--mat-shadow);
-}
-
-.hero-photo::after {
-  inset: var(--mat);
-}
-
-/* The shade is only there to keep a name readable over the picture. */
-.hero:not(:has(.hero-title)) .hero-photo::after {
-  content: none;
-}
-
-.hero > .inset {
-  bottom: 20px;
-  border-radius: 3px;
-}
-
-.hero-title {
-  left: 46px;
-  right: 46px;
-  bottom: 60px;
-}
-
-.hero-title.plain {
-  left: 24px;
-  right: 24px;
-  bottom: 40px;
-}
-
 /* ---------- the first-run guide ---------- */
 
 .onboarding {
@@ -1455,17 +1220,6 @@ button.danger {
   display: grid;
 }
 
-.area {
-  display: grid;
-  gap: 2px;
-  padding: 18px 2px;
-  border-bottom: 1px solid var(--line);
-  border-radius: 0;
-  background: none;
-  color: var(--muted);
-  text-align: left;
-}
-
 .area strong {
   font-size: 1.25rem;
   font-weight: 600;
@@ -1473,11 +1227,6 @@ button.danger {
 
 .area small {
   font-weight: 400;
-}
-
-.area[aria-pressed="true"] {
-  border-bottom: 2px solid var(--text);
-  color: var(--text);
 }
 
 .spaces {
@@ -1490,27 +1239,6 @@ button.danger {
   position: relative;
   gap: 2px;
   font-size: 0.9rem;
-}
-
-.space-picture {
-  display: grid;
-  place-items: center;
-  aspect-ratio: 4 / 5;
-  margin-bottom: 6px;
-  padding: var(--mat);
-  overflow: hidden;
-  background: var(--card);
-  box-shadow: var(--mat-shadow);
-  color: var(--muted);
-  font-size: 0.85rem;
-  font-weight: 400;
-}
-
-.space-picture img {
-  width: 100%;
-  height: 100%;
-  min-height: 0;
-  object-fit: cover;
 }
 
 .space small {
@@ -1553,16 +1281,351 @@ button.danger {
   margin: 0 22px calc(16px + env(safe-area-inset-bottom));
 }
 
-.hero.short {
-  height: min(48vh, 420px);
-  padding-bottom: 36px;
-}
-
-.hero.short .hero-title {
-  bottom: 52px;
-}
-
 /* Clear of the status bar of the phone. */
 .detail-body.padded {
   padding-top: calc(16px + env(safe-area-inset-top));
+}
+
+/* ---------- the photo behind, and the glass in front of it ---------- */
+
+body {
+  min-height: 100dvh;
+}
+
+.backdrop {
+  position: fixed;
+  inset: -60px;
+  z-index: -1;
+  background: var(--warm);
+  pointer-events: none;
+}
+
+.backdrop img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: blur(38px) saturate(1.7) brightness(0.62);
+}
+
+.search-box,
+.round,
+.dock,
+.notice,
+.card,
+.group,
+.chosen,
+.big-field,
+button.secondary,
+.drawer,
+.toast {
+  border: var(--glass-edge);
+  background: var(--glass);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+  box-shadow: var(--glass-shadow);
+}
+
+.search-box {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 52px;
+  padding: 0 18px;
+  border-radius: 999px;
+  color: var(--muted);
+}
+
+.search-box:focus-within {
+  border-color: var(--text);
+}
+
+.toast {
+  color: var(--text);
+}
+
+/* Sheets that slide over the page need to hide more of what is under them. */
+.drawer,
+.toast {
+  background-color: #1c1714cc;
+}
+
+/* ---------- pictures ---------- */
+
+.cover {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  overflow: hidden;
+  border-radius: var(--radius);
+  background: var(--tile);
+  box-shadow: 0 16px 30px #00000059;
+  color: var(--muted);
+  font-size: 2rem;
+  font-weight: 300;
+}
+
+.cover img {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  object-fit: cover;
+}
+
+.places,
+.grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.grid {
+  padding-bottom: 104px;
+}
+
+/* The words of a picture card lie on a strip of glass over its lower edge. */
+.places .card-button,
+.grid .card-button {
+  position: relative;
+  display: block;
+}
+
+.places .card-button::after,
+.grid .card-button::after {
+  content: "";
+  position: absolute;
+  left: 8px;
+  right: 8px;
+  bottom: 8px;
+  height: 44px;
+  border: var(--glass-edge);
+  border-radius: 19px;
+  background: var(--glass);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+}
+
+.places .card-button strong,
+.places .card-button .sub,
+.grid .card-button strong,
+.grid .card-button .sub {
+  position: absolute;
+  z-index: 1;
+  bottom: 19px;
+  overflow: hidden;
+  line-height: 22px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  text-shadow: 0 1px 6px #000a;
+}
+
+.places .card-button strong,
+.grid .card-button strong {
+  left: 23px;
+  max-width: 52%;
+}
+
+.places .card-button .sub,
+.grid .card-button .sub {
+  right: 23px;
+  max-width: 30%;
+  color: var(--text);
+}
+
+.small-grid .cover,
+.rows .cover,
+.chosen .cover,
+.option .cover {
+  aspect-ratio: 1;
+  border-radius: var(--radius-small);
+  box-shadow: none;
+}
+
+/* ---------- the bar at the bottom ---------- */
+
+.dock {
+  position: fixed;
+  left: max(36px, calc(50% - 200px));
+  right: max(36px, calc(50% - 200px));
+  bottom: calc(10px + env(safe-area-inset-bottom));
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  height: 68px;
+  padding: 0 12px;
+  border-radius: 999px;
+  z-index: 4;
+}
+
+.dock button {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 1px;
+  background: none;
+  color: var(--text);
+  font-size: 11px;
+}
+
+.dock .icon {
+  width: 24px;
+  height: 24px;
+}
+
+.dock .fab {
+  place-content: center;
+  width: 52px;
+  height: 52px;
+  padding: 0;
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--accent-text);
+}
+
+/* ---------- one thing or place: the photo fills the top, glass lies over it ---------- */
+
+.detail {
+  background: var(--warm), var(--bg);
+}
+
+.hero {
+  position: relative;
+  flex: none;
+  display: grid;
+  place-items: center;
+  height: 66vh;
+  background: var(--tile);
+  color: var(--muted);
+}
+
+.hero.short {
+  height: 46vh;
+}
+
+.hero > .hero-photo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border-radius: 0;
+  background: none;
+}
+
+.hero:has(.hero-title) .hero-photo::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(#0000 40%, #000000a6);
+}
+
+.hero > .inset {
+  position: absolute;
+  z-index: 2;
+  width: 104px;
+  height: 104px;
+  padding: 0;
+  overflow: hidden;
+  right: 24px;
+  bottom: 96px;
+  border: var(--glass-edge);
+  border-radius: var(--radius-small);
+}
+
+.hero-title {
+  position: absolute;
+  z-index: 1;
+  left: 24px;
+  right: 24px;
+  bottom: 96px;
+  color: var(--text);
+  text-align: left;
+  text-shadow: 0 1px 8px #000c;
+  pointer-events: none;
+}
+
+.sheet {
+  position: relative;
+  z-index: 1;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: -72px 10px calc(10px + env(safe-area-inset-bottom));
+  padding: 24px 22px;
+  border-radius: 38px;
+}
+
+/* The glass is a layer behind: on the sheet itself it would trap the fixed sheet for moving. */
+.sheet::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border: var(--glass-edge);
+  border-radius: inherit;
+  background: linear-gradient(160deg, #28201a99, #14100dbf);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+  box-shadow: var(--glass-shadow);
+}
+
+/* ---------- the first-run guide ---------- */
+
+.onboarding-body {
+  position: relative;
+  isolation: isolate;
+}
+
+.area {
+  display: grid;
+  gap: 2px;
+  margin-bottom: 10px;
+  padding: 18px 20px;
+  border: var(--glass-edge);
+  border-radius: var(--radius);
+  background: var(--glass);
+  color: var(--text);
+  text-align: left;
+}
+
+.area[aria-pressed="true"] {
+  border-color: var(--text);
+  background: #ffffff47;
+}
+
+.space-picture {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 4 / 5;
+  margin-bottom: 6px;
+  overflow: hidden;
+  border: var(--glass-edge);
+  border-radius: var(--radius);
+  background: var(--glass);
+  box-shadow: var(--glass-shadow);
+  color: var(--muted);
+  font-size: 0.85rem;
+  font-weight: 400;
+}
+
+.space-picture img {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  object-fit: cover;
+}
+
+/* Buttons that stay at the bottom: what scrolls under them fades out across the whole width. */
+.save-bar,
+.onboarding-actions {
+  margin-inline: -24px;
+  padding-inline: 24px;
+  background: linear-gradient(to top, var(--bg) 35%, #14110fcc 70%, #14110f00);
+}
+
+/* Nothing shows through a button that is waiting. */
+.save-bar button.primary:disabled,
+.onboarding-actions button:disabled {
+  background: #38302b;
 }

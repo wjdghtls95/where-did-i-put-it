@@ -283,3 +283,15 @@ export function savedCounts(
     places: places.filter(isLive).length,
   };
 }
+
+/** The picture to blur behind the first screen: the first one it shows, or nothing. */
+export function backdropPhotoId(view: HomeView): string | undefined {
+  if (view.kind === "browse") {
+    return view.places.find((place) => place.photoId)?.photoId;
+  }
+  if (view.kind === "results") {
+    return view.items.find((item) => item.coverPhotoId)?.coverPhotoId;
+  }
+
+  return undefined;
+}

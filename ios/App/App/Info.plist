@@ -24,6 +24,8 @@
 	<string>$(CURRENT_PROJECT_VERSION)</string>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
+	<key>UIUserInterfaceStyle</key>
+	<string>Dark</string>
 	<key>NSCameraUsageDescription</key>
 	<string>물건과 보관한 곳의 사진을 찍는 데 카메라를 씁니다. 사진은 이 폰에만 저장됩니다.</string>
 	<key>UIApplicationSceneManifest</key>

@@ -13,3 +13,13 @@ describe("hidden elements", () => {
     expect(css).toMatch(/\[hidden\]\s*\{[^}]*display:\s*none\s*!important/);
   });
 });
+
+describe("the sheet of one thing", () => {
+  // A filter on an element keeps its fixed children inside it, so the sheet for moving, which is
+  // fixed to the screen and written inside this one, would be trapped. The glass goes on a layer.
+  test("has its glass on a layer behind, not on itself", () => {
+    const rules = [...css.matchAll(/^\.sheet \{[^}]*\}/gm)].map((m) => m[0]);
+    expect(rules.join()).not.toContain("backdrop-filter");
+    expect(css).toMatch(/\.sheet::before \{[^}]*backdrop-filter/);
+  });
+});

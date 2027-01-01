@@ -2,6 +2,7 @@ import type { PhotoInput } from "../../shared/domain/photos";
 import { markOnboarded, savePlaces, shouldOnboard } from "../app/onboarding";
 import type { App } from "../app/usecases";
 import type { Repository } from "../storage/repository";
+import { showBackdrop } from "./backdrop";
 import { button, el, node } from "./dom";
 import { photoFromFile } from "./image";
 import { imageErrorMessage, onboardingTexts } from "./messages";
@@ -23,6 +24,7 @@ export async function setupOnboarding(
   const screen = el<HTMLElement>("onboarding");
   const title = el<HTMLElement>("onboarding-title");
   const sub = el<HTMLElement>("onboarding-sub");
+  const backdrop = el<HTMLElement>("onboarding-backdrop");
   const areas = el<HTMLElement>("onboarding-areas");
   const tiles = el<HTMLElement>("onboarding-spaces");
   const more = el<HTMLElement>("onboarding-more");
@@ -133,6 +135,10 @@ export async function setupOnboarding(
     title.textContent = onboardingTexts.shootTitle;
     sub.textContent = onboardingTexts.shootSub;
     tiles.replaceChildren(...spaces.map(tile));
+    showBackdrop(
+      backdrop,
+      tiles.querySelector<HTMLImageElement>("img") ?? undefined,
+    );
     nameInput.placeholder = onboardingTexts.spaceName;
     addSpace.textContent = onboardingTexts.addSpace;
     next.textContent = count

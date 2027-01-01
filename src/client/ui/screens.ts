@@ -1,4 +1,5 @@
 import {
+  backdropPhotoId,
   homeView,
   type ItemCard,
   itemView,
@@ -12,6 +13,7 @@ import {
 } from "../app/browse";
 import { clientConfig } from "../config";
 import type { Repository } from "../storage/repository";
+import { showBackdrop } from "./backdrop";
 import { createDrawing, type Drawing } from "./covers";
 import { button, el, node } from "./dom";
 import { icon } from "./icons";
@@ -59,6 +61,7 @@ export function createScreens(
   const emptyHome = el<HTMLElement>("empty-home");
   const browse = el<HTMLElement>("browse");
   const homeMeta = el<HTMLElement>("home-meta");
+  const backdrop = el<HTMLElement>("backdrop");
   const places = el<HTMLUListElement>("places");
   const recentSection = el<HTMLElement>("recent-section");
   const recent = el<HTMLUListElement>("recent");
@@ -162,6 +165,8 @@ export function createScreens(
       resultRows = await itemCards(view.items, drawing);
     }
 
+    const behind = await drawing.image(backdropPhotoId(view), "");
+
     if (ticket !== homeTicket) {
       // A newer draw started while photos were loading; drop this one.
       drawing.release();
@@ -170,6 +175,7 @@ export function createScreens(
     homeDrawing?.release();
     homeDrawing = drawing;
 
+    showBackdrop(backdrop, behind);
     emptyHome.hidden = view.kind !== "empty";
     searchBox.hidden = view.kind === "empty";
     dock.hidden = view.kind === "empty";
