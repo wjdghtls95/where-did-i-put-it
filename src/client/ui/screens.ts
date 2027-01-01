@@ -13,7 +13,7 @@ import {
 import { clientConfig } from "../config";
 import type { Repository } from "../storage/repository";
 import { createDrawing, type Drawing } from "./covers";
-import { el } from "./dom";
+import { button, el, node } from "./dom";
 import { icon } from "./icons";
 import { createItemControls, type ItemActions } from "./itemControls";
 import { setupLightbox } from "./lightbox";
@@ -39,31 +39,6 @@ export type Screens = {
   refresh(): Promise<void>;
 };
 
-function node<K extends keyof HTMLElementTagNameMap>(
-  tag: K,
-  className: string,
-  ...children: (Node | string)[]
-): HTMLElementTagNameMap[K] {
-  const made = document.createElement(tag);
-  made.className = className;
-  // Strings become text nodes, so a name is never read as markup.
-  made.append(...children);
-
-  return made;
-}
-
-function button(
-  className: string,
-  onClick: () => void,
-  ...children: (Node | string)[]
-): HTMLButtonElement {
-  const made = node("button", className, ...children);
-  made.type = "button";
-  made.addEventListener("click", onClick);
-
-  return made;
-}
-
 /** The "back" arrow of a screen that has its picture at the top. */
 function backButton(onClick: () => void): HTMLButtonElement {
   const svg = document.querySelector(".screen-head .back svg");
@@ -83,13 +58,14 @@ export function createScreens(
   const query = el<HTMLInputElement>("query");
   const emptyHome = el<HTMLElement>("empty-home");
   const browse = el<HTMLElement>("browse");
+  const homeMeta = el<HTMLElement>("home-meta");
   const places = el<HTMLUListElement>("places");
   const recentSection = el<HTMLElement>("recent-section");
   const recent = el<HTMLUListElement>("recent");
   const results = el<HTMLUListElement>("results");
   const message = el<HTMLParagraphElement>("results-message");
   const searchBox = el<HTMLElement>("search-box");
-  const addButton = el<HTMLButtonElement>("open-add");
+  const dock = el<HTMLElement>("dock");
   const clearQuery = el<HTMLButtonElement>("query-clear");
   const allPlaces = el<HTMLButtonElement>("all-places");
   const thingCount = el<HTMLElement>("count-things");
@@ -196,8 +172,10 @@ export function createScreens(
 
     emptyHome.hidden = view.kind !== "empty";
     searchBox.hidden = view.kind === "empty";
-    addButton.hidden = view.kind === "empty";
+    dock.hidden = view.kind === "empty";
     browse.hidden = view.kind !== "browse";
+    const counts = savedCounts(data.places, data.records);
+    homeMeta.textContent = browseTexts.homeMeta(counts.places, counts.things);
     clearQuery.hidden = query.value === "";
     allPlaces.hidden = placeRows.length <= clientConfig.ui.placesInRow;
     recentSection.hidden = recentRows.length === 0;
@@ -229,7 +207,12 @@ export function createScreens(
     if (photo) {
       const open = button(
         "hero-photo",
-        () => lightbox.open({ src: photo.src, title: name, subtitle }),
+        () =>
+          lightbox.open({
+            src: photo.dataset.original ?? photo.src,
+            title: name,
+            subtitle,
+          }),
         photo,
       );
       open.setAttribute("aria-label", browseTexts.openPhoto(name));
@@ -269,7 +252,7 @@ export function createScreens(
         "inset",
         () =>
           lightbox.open({
-            src: own.src,
+            src: own.dataset.original ?? own.src,
             title: view.name,
             subtitle: placeName,
           }),
@@ -367,7 +350,7 @@ export function createScreens(
       ),
     );
     const put = button(
-      "fab",
+      "put-here",
       () => nav.putInto(view.name, view.id),
       `+ ${browseTexts.putHere}`,
     );

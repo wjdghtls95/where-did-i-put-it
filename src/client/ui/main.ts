@@ -30,6 +30,7 @@ import { setupConnectionPanel } from "./connectionPanel";
 import { el } from "./dom";
 import { setupInstallHint } from "./installHint";
 import { appStorageMessage, backupHintText, storageMessage } from "./messages";
+import { setupOnboarding } from "./onboarding";
 import { pickPlacePhoto } from "./pickPlacePhoto";
 import { registerServiceWorker } from "./registerServiceWorker";
 import { setupRouter } from "./router";
@@ -217,6 +218,12 @@ async function start(): Promise<void> {
     }
   });
   router.start();
+  el<HTMLButtonElement>("dock-places").addEventListener("click", () =>
+    router.open({ screen: "places" }),
+  );
+  el<HTMLButtonElement>("dock-search").addEventListener("click", () =>
+    el<HTMLInputElement>("query").focus(),
+  );
   for (const id of ["open-add", "first-add"]) {
     el<HTMLButtonElement>(id).addEventListener("click", () => form.begin());
   }
@@ -233,6 +240,17 @@ async function start(): Promise<void> {
     router.open({ screen: "settings" });
   }
   auto.listen();
+  // A person who came by a pairing link has something else to do first.
+  if (openedLink === undefined) {
+    await runIndependently([
+      () =>
+        setupOnboarding(app, repo, async () => {
+          await screens.refresh();
+          await form.start();
+          void auto.ask();
+        }),
+    ]);
+  }
   await Promise.all([form.start(), auto.start(), backupReminder.refresh()]);
 }
 

@@ -21,11 +21,30 @@
   </head>
   <body>
     <header id="topbar" class="topbar">
-      <h1 class="logo"><svg class="mark" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="11" fill="#1f5c45" /><g fill="#f7f4ee" opacity="0.45"><rect x="8" y="8" width="11" height="11" rx="3.5" /><rect x="21" y="8" width="11" height="11" rx="3.5" /><rect x="8" y="21" width="11" height="11" rx="3.5" /></g><rect x="21" y="21" width="11" height="11" rx="3.5" fill="#f08a4b" /></svg>제자리 <span id="beta-badge" class="badge" hidden></span></h1>
+      <h1 class="logo">제자리 <span id="beta-badge" class="badge" hidden></span></h1>
       <button type="button" id="open-settings" class="round" aria-label="설정">
         <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3" /><path d="M10.3 3h3.4l.5 2.4 1.7 1 2.3-.8 1.7 2.9-1.8 1.6v2l1.8 1.6-1.7 2.9-2.3-.8-1.7 1-.5 2.4h-3.4l-.5-2.4-1.7-1-2.3.8-1.7-2.9 1.8-1.6v-2L4.1 8.5l1.7-2.9 2.3.8 1.7-1z" /></svg>
       </button>
     </header>
+
+    <!-- 처음 한 번: where to start, then pictures of the spaces there. -->
+    <section id="onboarding" class="onboarding" aria-label="처음 안내" hidden>
+      <div class="onboarding-body">
+        <h2 id="onboarding-title">처음 안내</h2>
+        <p id="onboarding-sub" class="onboarding-sub"></p>
+        <div id="onboarding-areas" class="areas"></div>
+        <div id="onboarding-spaces" class="spaces" hidden></div>
+        <div id="onboarding-more" class="onboarding-more" hidden>
+          <input id="onboarding-name" type="text" />
+          <button type="button" id="onboarding-add" class="secondary"></button>
+        </div>
+        <p id="onboarding-message" class="item-error" role="status"></p>
+        <div class="onboarding-actions">
+          <button type="button" id="onboarding-next"></button>
+          <button type="button" id="onboarding-skip" class="ghost"></button>
+        </div>
+      </div>
+    </section>
 
     <div id="notices">
     <!-- 설치 안내: shown only on a phone that has not added the app to its home screen yet. -->
@@ -74,7 +93,6 @@
 
         <!-- 처음: shown while nothing is saved. -->
         <div id="empty-home" class="empty-home" hidden>
-          <svg class="mark art" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="11" fill="#1f5c45" /><g fill="#f7f4ee" opacity="0.45"><rect x="8" y="8" width="11" height="11" rx="3.5" /><rect x="21" y="8" width="11" height="11" rx="3.5" /><rect x="8" y="21" width="11" height="11" rx="3.5" /></g><rect x="21" y="21" width="11" height="11" rx="3.5" fill="#f08a4b" /></svg>
           <h2>아직 둔 것이 없어요</h2>
           <p>물건과 둔 곳을 한 번 적어 두면<br />나중에 이름으로 찾을 수 있어요.</p>
           <button type="button" id="first-add" class="primary"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z" /><circle cx="12" cy="13" r="3.5" /></svg>첫 물건 넣기</button>
@@ -83,6 +101,7 @@
         </div>
 
         <div id="browse" hidden>
+          <p id="home-meta" class="home-meta"></p>
           <div class="section-head">
             <h2 class="section">장소</h2>
             <button type="button" id="all-places" class="ghost" hidden>전체</button>
@@ -96,9 +115,13 @@
 
         <p id="results-message" class="empty" role="status"></p>
         <ul id="results" class="rows"></ul>
-        <button type="button" id="open-add" class="fab" hidden>
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg><span>넣기</span>
-        </button>
+        <nav id="dock" class="dock" aria-label="바로 가기" hidden>
+          <button type="button" id="dock-places">장소</button>
+          <button type="button" id="open-add" class="fab" aria-label="넣기">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
+          </button>
+          <button type="button" id="dock-search">찾기</button>
+        </nav>
       </section>
 
       <!-- 넣기 -->

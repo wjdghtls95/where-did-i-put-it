@@ -396,6 +396,8 @@ export const browseTexts = {
   openPhoto: (name: string): string => `${name} 사진 크게 보기`,
   putHere: "넣기",
   places: "장소",
+  homeMeta: (places: number, things: number): string =>
+    `${places}개의 장소 · ${things}개의 물건`,
   allPlaces: "전체 장소",
   things: (n: number): string => `물건 ${n}개`,
   more: (n: number): string => `+${n}`,
@@ -595,3 +597,35 @@ const DELIVERED_MESSAGES: Record<DeliveryResult, string> = {
 export function deliveredMessage(result: DeliveryResult): string {
   return DELIVERED_MESSAGES[result];
 }
+
+/** The words of the first-run guide. `spaces` are the ones offered for each kind of place. */
+export const onboardingTexts = {
+  whereTitle: "어디부터\n정리할까요?",
+  whereSub: "한 곳이면 충분해요. 나중에 더할 수 있어요.",
+  areas: [
+    {
+      name: "우리 집",
+      hint: "옷장 · 서랍장 · 신발장",
+      spaces: ["옷장", "서랍장", "신발장", "창고"],
+    },
+    {
+      name: "회사 · 작업실",
+      hint: "책상 · 캐비닛",
+      spaces: ["책상 서랍", "캐비닛", "선반", "사물함"],
+    },
+    { name: "다른 한 곳", hint: "이름은 직접 정해요", spaces: [] },
+  ],
+  next: "계속",
+  skip: "건너뛰기",
+  shootTitle: "공간을 먼저\n찍어 두세요",
+  shootSub:
+    "미리 찍어 두면 물건을 넣을 때 사진만 누르면 돼요. 정면에서, 문을 열고 찍으면 알아보기 쉬워요.",
+  shoot: "눌러서 찍기",
+  retake: "다시 찍기",
+  addSpace: "공간 직접 추가",
+  spaceName: "공간 이름",
+  back: "이전",
+  start: (n: number): string => `${n}곳으로 시작`,
+  nothingYet: "사진을 찍으면 시작할 수 있어요",
+  later: "나중에 찍을게요",
+} as const;

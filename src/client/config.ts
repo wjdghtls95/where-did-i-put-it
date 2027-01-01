@@ -1,3 +1,4 @@
+import type { Look } from "./app/tidy";
 /** Values that only the app on the phone needs. Change a value here, nowhere else. */
 export type ClientConfig = {
   camera: {
@@ -61,6 +62,12 @@ export type ClientConfig = {
     maxLength: number;
   };
   /** Passing the app on to a friend. */
+  onboarding: {
+    /** The meta entry that says the first-run guide was finished or skipped. */
+    doneKey: string;
+  };
+  /** How saved photos are evened out when shown. */
+  look: Look;
   share: {
     /** The words that go with the link must fit in a chat bubble: at most this many characters. */
     maxTextLength: number;
@@ -122,7 +129,7 @@ export const clientConfig = {
     lastServerKey: "lastServer",
     linkFields: { server: "server", code: "code" },
   },
-  ui: { toastMs: 3000, placesInRow: 3, othersInRow: 4 },
+  ui: { toastMs: 3000, placesInRow: 4, othersInRow: 4 },
   install: {
     dismissedKey: "installHintDismissedAt",
     reshowAfterMs: 14 * 24 * 60 * 60 * 1000,
@@ -150,6 +157,20 @@ export const clientConfig = {
     dockMinMacOs: "Sonoma 14",
   },
   version: { betaWord: "beta", maxLength: 40 },
+  onboarding: { doneKey: "onboardedAt" },
+  look: {
+    castRemoval: 0.6,
+    darkest: 0.01,
+    lightest: 0.985,
+    minSpread: 40,
+    gamma: 0.82,
+    saturation: 0.76,
+    black: 18,
+    white: 246,
+    warmth: [3, 1, -2],
+    luma: [0.3, 0.59, 0.11],
+    showEdge: 720,
+  },
   share: {
     maxTextLength: 120,
     publicUrl: "https://where-did-i-put-it.pages.dev/",
