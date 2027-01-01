@@ -635,3 +635,9 @@ export const suggestedNames = {
   places: ["옷장", "서랍장", "신발장", "책상 서랍", "창고", "베란다"],
   things: ["겨울 옷", "여권", "충전기", "이불", "공구", "상비약"],
 } as const;
+
+/** The words on the buttons of putting something away: when one waits, it says for what. */
+export const nextLabel = (named: boolean): string =>
+  named ? "다음" : "장소 이름을 골라 주세요";
+export const saveLabel = (named: boolean): string =>
+  named ? "저장" : "물건 이름을 적어 주세요";

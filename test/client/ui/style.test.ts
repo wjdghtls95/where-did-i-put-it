@@ -46,3 +46,19 @@ describe("the camera screen", () => {
     expect(rule).toContain("z-index: 1");
   });
 });
+
+describe("pictures fading in", () => {
+  // A picture put in a frame by other code was never marked ready, and stayed invisible.
+  test("hides only the pictures that are marked as still being prepared", () => {
+    expect(css).not.toMatch(/^\.cover img \{[^}]*opacity: 0;/m);
+    expect(css).toMatch(/^\.cover img\.pending \{[^}]*opacity: 0;/m);
+  });
+});
+
+describe("the close button of the camera", () => {
+  test("has a fill of its own that can be seen over any picture", () => {
+    expect(css).toMatch(
+      /^\.camera-buttons button\.secondary \{[^}]*background: #000000/m,
+    );
+  });
+});

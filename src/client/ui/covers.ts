@@ -30,12 +30,12 @@ export function createDrawing(repo: Repository): Drawing {
         if (blob && !released) {
           const url = URL.createObjectURL(blob);
           urls.push(url);
-          img.addEventListener("load", () => img.classList.add("ready"), {
+          img.addEventListener("load", () => img.classList.remove("pending"), {
             once: true,
           });
           img.src = url;
         } else {
-          img.classList.add("ready");
+          img.classList.remove("pending");
         }
       },
       { once: true },
@@ -58,6 +58,8 @@ export function createDrawing(repo: Repository): Drawing {
     img.alt = photoAlt(label);
     // The full view shows the photo as it was taken.
     img.dataset.original = url;
+    // Out of sight until its colours are ready.
+    img.classList.add("pending");
     tidyWhenLoaded(img);
     img.src = url;
 

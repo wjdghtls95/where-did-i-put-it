@@ -1,6 +1,6 @@
 import type { PhotoInput } from "../../shared/domain/photos";
 import type { Result } from "../../shared/domain/records";
-import { type CameraError, createCameraSession } from "../app/camera";
+import { type CameraError, capture, createCameraSession } from "../app/camera";
 import { el } from "./dom";
 import { photoFromVideo } from "./image";
 
@@ -53,13 +53,7 @@ export async function takePhoto(): Promise<CaptureResult> {
       resolve(result);
     };
     close.onclick = () => finish({ ok: true, value: undefined });
-    shoot.onclick = async () => {
-      const photo = await photoFromVideo(video);
-      finish(
-        photo.ok
-          ? { ok: true, value: photo.value }
-          : { ok: false, error: "CAPTURE_FAILED" },
-      );
-    };
+    shoot.onclick = async () =>
+      finish(await capture(() => photoFromVideo(video)));
   });
 }

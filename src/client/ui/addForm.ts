@@ -17,9 +17,11 @@ import {
   appPersistenceMessage,
   browseTexts,
   errorMessage,
+  nextLabel,
   persistenceMessage,
   placeNeedsPhotoHint,
   savedMessage,
+  saveLabel,
   storageMessage,
   suggestedNames,
 } from "./messages";
@@ -87,6 +89,8 @@ export function setupAddForm(
     saveButton.disabled = !ready;
     saveMoreButton.disabled = !ready;
     nextButton.disabled = placeInput.value.trim() === "";
+    saveButton.textContent = saveLabel(ready);
+    nextButton.textContent = nextLabel(!nextButton.disabled);
   }
 
   const placeField = setupPhotoField("place-photo", updateButtons);

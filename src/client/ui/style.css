@@ -1692,12 +1692,11 @@ button.secondary {
 
 /* A picture fades in once its colours are ready, instead of changing before the eyes. */
 .cover img {
-  opacity: 0;
   transition: opacity 0.25s ease;
 }
 
-.cover img.ready {
-  opacity: 1;
+.cover img.pending {
+  opacity: 0;
 }
 
 button,
@@ -1784,4 +1783,11 @@ input:not(:placeholder-shown) ~ .chips {
 /* This form is short, so nothing passes under its button and a fade would be a stray band. */
 #step-new .save-bar {
   background: none;
+}
+
+/* Over a live picture a faint button is lost, whatever is being filmed. */
+.camera-buttons button.secondary {
+  border-color: #ffffff59;
+  background: #000000a6;
+  color: #fff;
 }

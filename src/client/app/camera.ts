@@ -68,3 +68,19 @@ export function createCameraSession(
     },
   };
 }
+
+/** Runs the taking of a picture; whatever goes wrong, there is an answer and the camera can close. */
+export async function capture<T>(
+  take: () => Promise<Result<T, unknown>>,
+): Promise<Result<T, "CAPTURE_FAILED">> {
+  try {
+    const taken = await take();
+    if (taken.ok) {
+      return taken;
+    }
+  } catch {
+    // Answered below, like a picture that could not be read.
+  }
+
+  return { ok: false, error: "CAPTURE_FAILED" };
+}

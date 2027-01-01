@@ -6,6 +6,7 @@ To make a release: update the version in `package.json` and `package-lock.json`,
 
 ## Unreleased
 
+- Fixed: a button that waits for a name now says so, a photo just taken shows in the chosen place, the camera screen closes even when taking fails, and its close button can be seen.
 - Fixed: on the camera screen the live video lay over the "take" and "close" buttons, so they could not be seen.
 - A new look: a dark screen with glass panels over your photos, with one of them blurred behind. Photos are evened out for showing only (the saved photo is not changed), a bar at the bottom holds places, adding and search, and the icons are from Phosphor.
 - It moves like a phone app: screens slide in, a picture grows out of its card, a small title stays while scrolling, and the app answers a press with a light tap. Names can be tapped instead of typed.
