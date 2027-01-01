@@ -1825,3 +1825,23 @@ fieldset img:not([hidden]),
 .toast:not(:empty) {
   animation: from-below var(--move) var(--ease) backwards;
 }
+
+/* Without a photo there is nothing to give the room to. */
+.hero:not(:has(.hero-photo)) {
+  height: 32vh;
+}
+
+#onboarding-back {
+  align-self: flex-start;
+}
+
+#onboarding-back svg {
+  width: 22px;
+  height: 22px;
+  fill: currentColor;
+}
+
+/* On the shorter screen the name sits low, clear of the back button. */
+.hero:not(:has(.hero-photo)) .hero-title {
+  bottom: 56px;
+}

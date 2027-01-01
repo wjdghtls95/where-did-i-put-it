@@ -62,3 +62,9 @@ describe("the close button of the camera", () => {
     );
   });
 });
+
+describe("a screen of something without a photo", () => {
+  test("does not keep the tall space a photo would fill", () => {
+    expect(css).toMatch(/^\.hero:not\(:has\(\.hero-photo\)\) \{[^}]*height:/m);
+  });
+});

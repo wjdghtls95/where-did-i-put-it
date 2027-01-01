@@ -1,5 +1,6 @@
 import type { PhotoInput } from "../../shared/domain/photos";
 import { markOnboarded, savePlaces, shouldOnboard } from "../app/onboarding";
+import { unused } from "../app/suggestions";
 import type { App } from "../app/usecases";
 import type { Repository } from "../storage/repository";
 import { showBackdrop } from "./backdrop";
@@ -33,9 +34,12 @@ export async function setupOnboarding(
   const message = el<HTMLElement>("onboarding-message");
   const next = el<HTMLButtonElement>("onboarding-next");
   const skip = el<HTMLButtonElement>("onboarding-skip");
+  const back = el<HTMLButtonElement>("onboarding-back");
 
   let area = 0;
   let spaces: Space[] = [];
+  /** The kind of place the tiles were made for, so going back and forth keeps the photos. */
+  let madeFor: number | undefined;
 
   const taken = () =>
     spaces.flatMap(({ name, photo }) => (photo ? [{ name, photo }] : []));
@@ -73,10 +77,18 @@ export async function setupOnboarding(
     next.textContent = onboardingTexts.next;
     skip.textContent = onboardingTexts.skip;
     next.disabled = false;
+    back.hidden = true;
+    areas.hidden = false;
+    tiles.hidden = true;
+    more.hidden = true;
+    message.textContent = "";
     next.onclick = () => {
-      spaces = (onboardingTexts.areas[area]?.spaces ?? []).map((name) => ({
-        name,
-      }));
+      if (madeFor !== area) {
+        spaces = (onboardingTexts.areas[area]?.spaces ?? []).map((name) => ({
+          name,
+        }));
+        madeFor = area;
+      }
       areas.hidden = true;
       tiles.hidden = false;
       more.hidden = false;
@@ -140,6 +152,9 @@ export async function setupOnboarding(
       tiles.querySelector<HTMLImageElement>("img") ?? undefined,
     );
     nameInput.placeholder = onboardingTexts.spaceName;
+    back.hidden = false;
+    back.setAttribute("aria-label", onboardingTexts.back);
+    back.onclick = drawAreas;
     addSpace.textContent = onboardingTexts.addSpace;
     next.textContent = count
       ? onboardingTexts.start(count)
@@ -156,7 +171,13 @@ export async function setupOnboarding(
 
   addSpace.onclick = () => {
     const name = nameInput.value.trim();
-    if (name) {
+    if (
+      name &&
+      unused(
+        [name],
+        spaces.map((s) => s.name),
+      ).length > 0
+    ) {
       spaces.push({ name });
       nameInput.value = "";
       drawSpaces();
