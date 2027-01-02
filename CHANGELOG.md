@@ -6,6 +6,10 @@ To make a release: update the version in `package.json` and `package-lock.json`,
 
 ## Unreleased
 
+## 0.1.0-beta.8 — a new look, ready to be shown
+
+- The iPhone advice and the settings now say plainly that a browser can remove the records when the app is not opened for a while.
+- A pasted link shows a title, a sentence about the app and its icon.
 - The first-run guide can go back a step and no longer offers the same space twice; a screen of something without a photo no longer leaves a large empty space.
 - Taking a picture and saving it now flow from one screen to the next: the camera rises and sinks, the shutter blinks, the picture settles into place, and the first screen is ready before it shows.
 - Fixed: a button that waits for a name now says so, a photo just taken shows in the chosen place, the camera screen closes even when taking fails, and its close button can be seen.
