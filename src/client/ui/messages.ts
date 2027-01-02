@@ -86,8 +86,18 @@ const STORAGE_MESSAGES: Record<StorageErrorKind, string> = {
   UNKNOWN: "저장하지 못했어요. 잠시 뒤에 다시 해 주세요.",
 };
 
+/** Inside the installed app there is no browser to speak of, so these replace the ones above. */
+const APP_STORAGE_MESSAGES: Partial<Record<StorageErrorKind, string>> = {
+  UNAVAILABLE: "저장할 수 없어요. 앱을 완전히 끄고 다시 열어 주세요.",
+};
+
 export function storageMessage(kind: StorageErrorKind): string {
   return STORAGE_MESSAGES[kind];
+}
+
+/** The same, inside the installed app. */
+export function appStorageMessage(kind: StorageErrorKind): string {
+  return APP_STORAGE_MESSAGES[kind] ?? storageMessage(kind);
 }
 
 const CAMERA_MESSAGES: Record<CameraError, string> = {
@@ -125,13 +135,21 @@ export function imageErrorMessage(
 const PERSISTENCE_MESSAGES: Record<PersistenceResult, string> = {
   granted: "이 기기에 오래 보관하도록 허락받았어요.",
   denied:
-    "브라우저가 오래 보관을 허락하지 않았어요. 홈 화면에 추가해서 쓰면 더 오래 보관돼요.",
+    "브라우저가 오래 보관을 허락하지 않아서 기록이 지워질 수 있어요. 홈 화면에 추가해서 쓰고, 백업해 두세요.",
   unsupported:
-    "이 브라우저는 오래 보관 설정을 지원하지 않아요. 오래 쓰지 않으면 기록이 지워질 수 있어요.",
+    "이 브라우저는 오래 보관 설정을 지원하지 않아요. 한동안 쓰지 않으면 기록이 지워질 수 있어요. 백업해 두세요.",
 };
+
+const APP_KEPT =
+  "기록은 이 앱 안에 저장돼요. 앱을 지우면 함께 지워지니 백업해 두세요.";
 
 export function persistenceMessage(result: PersistenceResult): string {
   return PERSISTENCE_MESSAGES[result];
+}
+
+/** Inside the installed app the records are kept by the app, whatever the browser engine answers. */
+export function appPersistenceMessage(): string {
+  return APP_KEPT;
 }
 
 const MS_PER_SECOND = 1000;
@@ -308,7 +326,7 @@ const INSTALL_TEXTS: Record<
 > = {
   "ios-steps": {
     title: "홈 화면에 추가해서 쓰세요",
-    body: "화면 아래(또는 위)의 공유 버튼, 네모에서 화살표가 나온 모양을 누르고 “홈 화면에 추가”를 고르세요. 앱처럼 열리고, 브라우저 탭으로만 쓸 때보다 기록이 지워질 가능성이 낮아져요.",
+    body: "Safari에서만 쓰다가 한동안 열지 않으면 아이폰이 적어 둔 것을 지울 수 있어요. 공유 버튼(네모에서 화살표가 나온 모양)을 누르고 “홈 화면에 추가”를 고른 뒤, 그 아이콘으로 열어 쓰세요.",
   },
   "install-button": {
     title: "앱으로 설치해서 쓰세요",
@@ -378,6 +396,8 @@ export const browseTexts = {
   openPhoto: (name: string): string => `${name} 사진 크게 보기`,
   putHere: "넣기",
   places: "장소",
+  homeMeta: (places: number, things: number): string =>
+    `${places}개의 장소 · ${things}개의 물건`,
   allPlaces: "전체 장소",
   things: (n: number): string => `물건 ${n}개`,
   more: (n: number): string => `+${n}`,
@@ -460,7 +480,7 @@ export function moveTexts(title: string): {
   return {
     label: "옮기기",
     ask: `“${title}”을(를) 어디로 옮길까요?`,
-    placeholder: "예: 책상 서랍",
+    placeholder: "새 장소 이름",
     confirm: "옮기기",
     cancel: "취소",
     failed: "옮기지 못했어요. 잠시 뒤 다시 해 보세요.",
@@ -521,6 +541,13 @@ export function shareResultMessage(result: ShareResult): string {
   return SHARE_RESULT_MESSAGES[result];
 }
 
+/** The hint in the backup card. The web wording is also written in index.html. */
+export function backupHintText(native: boolean): string {
+  return native
+    ? "폰을 바꾸거나 앱을 지우면 백업 파일로만 되살릴 수 있어요."
+    : "폰을 바꾸거나 브라우저 데이터가 지워지면 백업 파일로만 되살릴 수 있어요.";
+}
+
 /** The line in the backup card about when the last backup was made. */
 export function lastBackupLine(
   lastBackupAt: number | undefined,
@@ -539,17 +566,19 @@ export function lastBackupLine(
 /** The card on the find screen that asks for a backup. `action` is the button's label. */
 export function backupReminderTexts(
   state: Exclude<BackupState, { kind: "none" }>,
+  native = false,
 ): {
   title: string;
   body: string;
   action: string;
 } {
   const action = "백업하러 가기";
+  const lost = native ? "앱을 지우면" : "브라우저가 데이터를 지우면";
 
   return state.kind === "never"
     ? {
         title: "아직 백업하지 않았어요",
-        body: "앱에서 되살릴 수 있는 건 백업 파일뿐이에요. 폰을 바꾸거나 브라우저가 데이터를 지우면 백업 파일이 없을 때 되살릴 수 없어요. 설정에서 백업 파일을 만들어 메일이나 파일 앱에 보관해 두세요.",
+        body: `앱에서 되살릴 수 있는 건 백업 파일뿐이에요. 폰을 바꾸거나 ${lost} 백업 파일이 없을 때 되살릴 수 없어요. 설정에서 백업 파일을 만들어 메일이나 파일 앱에 보관해 두세요.`,
         action,
       }
     : {
@@ -568,3 +597,48 @@ const DELIVERED_MESSAGES: Record<DeliveryResult, string> = {
 export function deliveredMessage(result: DeliveryResult): string {
   return DELIVERED_MESSAGES[result];
 }
+
+/** The words of the first-run guide. `spaces` are the ones offered for each kind of place. */
+export const onboardingTexts = {
+  whereTitle: "어디부터\n정리할까요?",
+  whereSub:
+    "물건을 어디 뒀는지 사진으로 적어 두는 앱이에요. 한 곳부터 시작하면 돼요.",
+  areas: [
+    {
+      name: "우리 집",
+      hint: "옷장 · 서랍장 · 신발장",
+      spaces: ["옷장", "서랍장", "신발장", "창고"],
+    },
+    {
+      name: "회사 · 작업실",
+      hint: "책상 · 캐비닛",
+      spaces: ["책상 서랍", "캐비닛", "선반", "사물함"],
+    },
+    { name: "다른 한 곳", hint: "이름은 직접 정해요", spaces: [] },
+  ],
+  next: "계속",
+  skip: "건너뛰기",
+  shootTitle: "공간을 먼저\n찍어 두세요",
+  shootSub:
+    "미리 찍어 두면 물건을 넣을 때 사진만 누르면 돼요. 정면에서, 문을 열고 찍으면 알아보기 쉬워요.",
+  shoot: "눌러서 찍기",
+  retake: "다시 찍기",
+  addSpace: "공간 직접 추가",
+  spaceName: "공간 이름",
+  back: "이전",
+  start: (n: number): string => `${n}곳으로 시작`,
+  nothingYet: "사진을 찍으면 시작할 수 있어요",
+  later: "나중에 찍을게요",
+} as const;
+
+/** Names offered under an empty field, to be tapped instead of typed. */
+export const suggestedNames = {
+  places: ["옷장", "서랍장", "신발장", "책상 서랍", "창고", "베란다"],
+  things: ["겨울 옷", "여권", "충전기", "이불", "공구", "상비약"],
+} as const;
+
+/** The words on the buttons of putting something away: when one waits, it says for what. */
+export const nextLabel = (named: boolean): string =>
+  named ? "다음" : "장소 이름을 골라 주세요";
+export const saveLabel = (named: boolean): string =>
+  named ? "저장" : "물건 이름을 적어 주세요";

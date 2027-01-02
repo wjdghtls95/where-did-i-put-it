@@ -1,5 +1,6 @@
 import type { Repository } from "../storage/repository";
 import { photoAlt } from "./messages";
+import { tidyImage } from "./tidyImage";
 import { photoState } from "./viewModel";
 
 /** The pictures of one drawing of a screen. */
@@ -18,6 +19,28 @@ export type Drawing = {
 /** Photos are shown through temporary addresses; each drawing frees its own when replaced. */
 export function createDrawing(repo: Repository): Drawing {
   const urls: string[] = [];
+  let released = false;
+
+  /** Swaps in the evened-out copy once the picture has loaded. The original stays for full view. */
+  function tidyWhenLoaded(img: HTMLImageElement): void {
+    img.addEventListener(
+      "load",
+      async () => {
+        const blob = await tidyImage(img).catch(() => undefined);
+        if (blob && !released) {
+          const url = URL.createObjectURL(blob);
+          urls.push(url);
+          img.addEventListener("load", () => img.classList.remove("pending"), {
+            once: true,
+          });
+          img.src = url;
+        } else {
+          img.classList.remove("pending");
+        }
+      },
+      { once: true },
+    );
+  }
 
   async function image(
     photoId: string | undefined,
@@ -33,6 +56,11 @@ export function createDrawing(repo: Repository): Drawing {
     urls.push(url);
     const img = document.createElement("img");
     img.alt = photoAlt(label);
+    // The full view shows the photo as it was taken.
+    img.dataset.original = url;
+    // Out of sight until its colours are ready.
+    img.classList.add("pending");
+    tidyWhenLoaded(img);
     img.src = url;
 
     return img;
@@ -49,6 +77,7 @@ export function createDrawing(repo: Repository): Drawing {
       return box;
     },
     release() {
+      released = true;
       for (const url of urls.splice(0)) {
         URL.revokeObjectURL(url);
       }

@@ -1,3 +1,4 @@
+import type { Look } from "./app/tidy";
 /** Values that only the app on the phone needs. Change a value here, nowhere else. */
 export type ClientConfig = {
   camera: {
@@ -33,6 +34,14 @@ export type ClientConfig = {
     placesInRow: number;
     /** How many tiles the row of other things in the same place has. */
     othersInRow: number;
+    /** How far the first screen scrolls before the small title appears, in pixels. */
+    compactTitleAfter: number;
+    /** How a picture grows out of its card. */
+    zoom: { duration: number; easing: string };
+    /** How something goes away before the next screen shows. */
+    leave: { duration: number; easing: string };
+    /** Where something that goes away ends up. */
+    sunk: string;
   };
   /** The hint that asks a person to add the app to the home screen. */
   install: {
@@ -61,9 +70,17 @@ export type ClientConfig = {
     maxLength: number;
   };
   /** Passing the app on to a friend. */
+  onboarding: {
+    /** The meta entry that says the first-run guide was finished or skipped. */
+    doneKey: string;
+  };
+  /** How saved photos are evened out when shown. */
+  look: Look;
   share: {
     /** The words that go with the link must fit in a chat bubble: at most this many characters. */
     maxTextLength: number;
+    /** Where the web app is published: what the installed app passes on. */
+    publicUrl: string;
     /** An address ending like this belongs to a private network (a friend cannot open it). */
     unshareableHostSuffixes: readonly string[];
     /**
@@ -120,7 +137,15 @@ export const clientConfig = {
     lastServerKey: "lastServer",
     linkFields: { server: "server", code: "code" },
   },
-  ui: { toastMs: 3000, placesInRow: 3, othersInRow: 4 },
+  ui: {
+    toastMs: 3000,
+    placesInRow: 4,
+    othersInRow: 4,
+    compactTitleAfter: 64,
+    zoom: { duration: 420, easing: "cubic-bezier(0.32, 0.72, 0, 1)" },
+    leave: { duration: 260, easing: "cubic-bezier(0.4, 0, 0.6, 1)" },
+    sunk: "translateY(22%)",
+  },
   install: {
     dismissedKey: "installHintDismissedAt",
     reshowAfterMs: 14 * 24 * 60 * 60 * 1000,
@@ -148,8 +173,23 @@ export const clientConfig = {
     dockMinMacOs: "Sonoma 14",
   },
   version: { betaWord: "beta", maxLength: 40 },
+  onboarding: { doneKey: "onboardedAt" },
+  look: {
+    castRemoval: 0.6,
+    darkest: 0.01,
+    lightest: 0.985,
+    minSpread: 40,
+    gamma: 0.82,
+    saturation: 0.76,
+    black: 18,
+    white: 246,
+    warmth: [3, 1, -2],
+    luma: [0.3, 0.59, 0.11],
+    showEdge: 720,
+  },
   share: {
     maxTextLength: 120,
+    publicUrl: "https://where-did-i-put-it.pages.dev/",
     unshareableHostSuffixes: [".ts.net", ".local", ".internal", ".lan"],
     privateIpv4Ranges: [
       { first: 10, secondFrom: 0, secondTo: 255 },

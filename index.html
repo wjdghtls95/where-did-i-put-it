@@ -10,22 +10,56 @@
       http-equiv="Content-Security-Policy"
       content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' blob:; media-src 'self' blob:; connect-src 'self' https://*.ts.net:* ws://localhost:*; base-uri 'none'; form-action 'none'"
     />
-    <meta name="theme-color" content="#1f5c45" />
+    <meta name="theme-color" content="#14110f" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
     <meta name="apple-mobile-web-app-title" content="제자리" />
+    <meta name="description" content="자주 안 쓰는 물건을 어디에 뒀는지 사진과 이름으로 적어 두고 찾는 앱. 가입 없이 바로 써요." />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="제자리 - 어디 뒀는지 사진으로 적어 두기" />
+    <meta property="og:description" content="자주 안 쓰는 물건을 어디에 뒀는지 사진과 이름으로 적어 두고 찾는 앱. 가입 없이 바로 써요." />
+    <meta property="og:url" content="https://where-did-i-put-it.pages.dev/" />
+    <meta property="og:image" content="https://where-did-i-put-it.pages.dev/icons/icon-512.png" />
     <link rel="manifest" href="/manifest.webmanifest" />
     <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
     <title>제자리</title>
     <link rel="stylesheet" href="/src/client/ui/style.css" />
   </head>
   <body>
+    <!-- A blurred photo behind everything, so the glass has something to show through. -->
+    <div id="backdrop" class="backdrop" aria-hidden="true"></div>
+
+    <div id="compact-title" class="compact-title" aria-hidden="true">제자리</div>
+
     <header id="topbar" class="topbar">
-      <h1 class="logo"><svg class="mark" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="11" fill="#1f5c45" /><g fill="#f7f4ee" opacity="0.45"><rect x="8" y="8" width="11" height="11" rx="3.5" /><rect x="21" y="8" width="11" height="11" rx="3.5" /><rect x="8" y="21" width="11" height="11" rx="3.5" /></g><rect x="21" y="21" width="11" height="11" rx="3.5" fill="#f08a4b" /></svg>제자리 <span id="beta-badge" class="badge" hidden></span></h1>
+      <h1 class="logo">제자리 <span id="beta-badge" class="badge" hidden></span></h1>
       <button type="button" id="open-settings" class="round" aria-label="설정">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3" /><path d="M10.3 3h3.4l.5 2.4 1.7 1 2.3-.8 1.7 2.9-1.8 1.6v2l1.8 1.6-1.7 2.9-2.3-.8-1.7 1-.5 2.4h-3.4l-.5-2.4-1.7-1-2.3.8-1.7-2.9 1.8-1.6v-2L4.1 8.5l1.7-2.9 2.3.8 1.7-1z" /></svg>
+        <svg viewBox="0 0 256 256" aria-hidden="true"><path d="M128,82a46,46,0,1,0,46,46A46.06,46.06,0,0,0,128,82Zm0,80a34,34,0,1,1,34-34A34,34,0,0,1,128,162Zm108-54.4a6,6,0,0,0-2.92-4L202.64,86.22l-.42-.71L202.1,51.2A6,6,0,0,0,200,46.64a110.12,110.12,0,0,0-36.07-20.31,6,6,0,0,0-4.84.45L128.46,43.86h-1L96.91,26.76a6,6,0,0,0-4.86-.44A109.92,109.92,0,0,0,56,46.68a6,6,0,0,0-2.12,4.55l-.16,34.34c-.14.23-.28.47-.41.71L22.91,103.57A6,6,0,0,0,20,107.62a104.81,104.81,0,0,0,0,40.78,6,6,0,0,0,2.92,4l30.42,17.33.42.71.12,34.31A6,6,0,0,0,56,209.36a110.12,110.12,0,0,0,36.07,20.31,6,6,0,0,0,4.84-.45l30.61-17.08h1l30.56,17.1A6.09,6.09,0,0,0,162,230a5.83,5.83,0,0,0,1.93-.32,109.92,109.92,0,0,0,36-20.36,6,6,0,0,0,2.12-4.55l.16-34.34c.14-.23.28-.47.41-.71l30.42-17.29a6,6,0,0,0,2.92-4.05A104.81,104.81,0,0,0,236,107.6Zm-11.25,35.79L195.32,160.1a6.07,6.07,0,0,0-2.28,2.3c-.59,1-1.21,2.11-1.86,3.14a6,6,0,0,0-.91,3.16l-.16,33.21a98.15,98.15,0,0,1-27.52,15.53L133,200.88a6,6,0,0,0-2.93-.77h-.14c-1.24,0-2.5,0-3.74,0a6,6,0,0,0-3.07.76L93.45,217.43a98,98,0,0,1-27.56-15.49l-.12-33.17a6,6,0,0,0-.91-3.16c-.64-1-1.27-2.08-1.86-3.14a6,6,0,0,0-2.27-2.3L31.3,143.4a93,93,0,0,1,0-30.79L60.68,95.9A6.07,6.07,0,0,0,63,93.6c.59-1,1.21-2.11,1.86-3.14a6,6,0,0,0,.91-3.16l.16-33.21A98.15,98.15,0,0,1,93.41,38.56L123,55.12a5.81,5.81,0,0,0,3.07.76c1.24,0,2.5,0,3.74,0a6,6,0,0,0,3.07-.76l29.65-16.56a98,98,0,0,1,27.56,15.49l.12,33.17a6,6,0,0,0,.91,3.16c.64,1,1.27,2.08,1.86,3.14a6,6,0,0,0,2.27,2.3L224.7,112.6A93,93,0,0,1,224.73,143.39Z"/></svg>
       </button>
     </header>
+
+    <!-- 처음 한 번: where to start, then pictures of the spaces there. -->
+    <section id="onboarding" class="onboarding" aria-label="처음 안내" hidden>
+      <div class="onboarding-body">
+        <button type="button" id="onboarding-back" class="round" hidden>
+          <svg class="arrow" viewBox="0 0 256 256" aria-hidden="true"><path d="M164.24,203.76a6,6,0,1,1-8.48,8.48l-80-80a6,6,0,0,1,0-8.48l80-80a6,6,0,0,1,8.48,8.48L88.49,128Z"/></svg>
+        </button>
+        <h2 id="onboarding-title">처음 안내</h2>
+        <p id="onboarding-sub" class="onboarding-sub"></p>
+        <div id="onboarding-backdrop" class="backdrop" aria-hidden="true"></div>
+        <div id="onboarding-areas" class="areas"></div>
+        <div id="onboarding-spaces" class="spaces" hidden></div>
+        <div id="onboarding-more" class="onboarding-more" hidden>
+          <input id="onboarding-name" type="text" />
+          <button type="button" id="onboarding-add" class="secondary"></button>
+        </div>
+        <p id="onboarding-message" class="item-error" role="status"></p>
+        <div class="onboarding-actions">
+          <button type="button" id="onboarding-next"></button>
+          <button type="button" id="onboarding-skip" class="ghost"></button>
+        </div>
+      </div>
+    </section>
 
     <div id="notices">
     <!-- 설치 안내: shown only on a phone that has not added the app to its home screen yet. -->
@@ -59,7 +93,7 @@
       <!-- 첫 화면: finding comes first, it is why the app exists. -->
       <section id="view-find" class="view" aria-label="찾기">
         <div id="search-box" class="search-box">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5" /><path d="m16 16 4.5 4.5" /></svg>
+          <svg viewBox="0 0 256 256" aria-hidden="true"><path d="M228.24,219.76l-51.38-51.38a86.15,86.15,0,1,0-8.48,8.48l51.38,51.38a6,6,0,0,0,8.48-8.48ZM38,112a74,74,0,1,1,74,74A74.09,74.09,0,0,1,38,112Z"/></svg>
           <input
             id="query"
             type="search"
@@ -68,21 +102,21 @@
             enterkeyhint="search"
           />
           <button type="button" id="query-clear" class="clear" aria-label="검색어 지우기" hidden>
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg>
+            <svg viewBox="0 0 256 256" aria-hidden="true"><path d="M204.24,195.76a6,6,0,1,1-8.48,8.48L128,136.49,60.24,204.24a6,6,0,0,1-8.48-8.48L119.51,128,51.76,60.24a6,6,0,0,1,8.48-8.48L128,119.51l67.76-67.75a6,6,0,0,1,8.48,8.48L136.49,128Z"/></svg>
           </button>
         </div>
 
         <!-- 처음: shown while nothing is saved. -->
         <div id="empty-home" class="empty-home" hidden>
-          <svg class="mark art" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="11" fill="#1f5c45" /><g fill="#f7f4ee" opacity="0.45"><rect x="8" y="8" width="11" height="11" rx="3.5" /><rect x="21" y="8" width="11" height="11" rx="3.5" /><rect x="8" y="21" width="11" height="11" rx="3.5" /></g><rect x="21" y="21" width="11" height="11" rx="3.5" fill="#f08a4b" /></svg>
           <h2>아직 둔 것이 없어요</h2>
           <p>물건과 둔 곳을 한 번 적어 두면<br />나중에 이름으로 찾을 수 있어요.</p>
-          <button type="button" id="first-add" class="primary"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z" /><circle cx="12" cy="13" r="3.5" /></svg>첫 물건 넣기</button>
+          <button type="button" id="first-add" class="primary"><svg class="icon" viewBox="0 0 256 256" aria-hidden="true"><path d="M208,58H179.21L165,36.67A6,6,0,0,0,160,34H96a6,6,0,0,0-5,2.67L76.78,58H48A22,22,0,0,0,26,80V192a22,22,0,0,0,22,22H208a22,22,0,0,0,22-22V80A22,22,0,0,0,208,58Zm10,134a10,10,0,0,1-10,10H48a10,10,0,0,1-10-10V80A10,10,0,0,1,48,70H80a6,6,0,0,0,5-2.67L99.21,46h57.57L171,67.33A6,6,0,0,0,176,70h32a10,10,0,0,1,10,10ZM128,90a42,42,0,1,0,42,42A42,42,0,0,0,128,90Zm0,72a30,30,0,1,1,30-30A30,30,0,0,1,128,162Z"/></svg>첫 물건 넣기</button>
           <button type="button" id="first-restore" class="ghost">백업 파일 불러오기</button>
           <small>기록은 이 기기에 저장돼요.</small>
         </div>
 
         <div id="browse" hidden>
+          <p id="home-meta" class="home-meta"></p>
           <div class="section-head">
             <h2 class="section">장소</h2>
             <button type="button" id="all-places" class="ghost" hidden>전체</button>
@@ -96,17 +130,21 @@
 
         <p id="results-message" class="empty" role="status"></p>
         <ul id="results" class="rows"></ul>
-        <button type="button" id="open-add" class="fab" hidden>
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg><span>넣기</span>
-        </button>
+        <nav id="dock" class="dock" aria-label="바로 가기" hidden>
+          <button type="button" id="dock-places"><svg class="icon" viewBox="0 0 256 256" aria-hidden="true"><path d="M104,42H56A14,14,0,0,0,42,56v48a14,14,0,0,0,14,14h48a14,14,0,0,0,14-14V56A14,14,0,0,0,104,42Zm2,62a2,2,0,0,1-2,2H56a2,2,0,0,1-2-2V56a2,2,0,0,1,2-2h48a2,2,0,0,1,2,2Zm94-62H152a14,14,0,0,0-14,14v48a14,14,0,0,0,14,14h48a14,14,0,0,0,14-14V56A14,14,0,0,0,200,42Zm2,62a2,2,0,0,1-2,2H152a2,2,0,0,1-2-2V56a2,2,0,0,1,2-2h48a2,2,0,0,1,2,2Zm-98,34H56a14,14,0,0,0-14,14v48a14,14,0,0,0,14,14h48a14,14,0,0,0,14-14V152A14,14,0,0,0,104,138Zm2,62a2,2,0,0,1-2,2H56a2,2,0,0,1-2-2V152a2,2,0,0,1,2-2h48a2,2,0,0,1,2,2Zm94-62H152a14,14,0,0,0-14,14v48a14,14,0,0,0,14,14h48a14,14,0,0,0,14-14V152A14,14,0,0,0,200,138Zm2,62a2,2,0,0,1-2,2H152a2,2,0,0,1-2-2V152a2,2,0,0,1,2-2h48a2,2,0,0,1,2,2Z"/></svg>장소</button>
+          <button type="button" id="open-add" class="fab" aria-label="넣기">
+            <svg viewBox="0 0 256 256" aria-hidden="true"><path d="M222,128a6,6,0,0,1-6,6H134v82a6,6,0,0,1-12,0V134H40a6,6,0,0,1,0-12h82V40a6,6,0,0,1,12,0v82h82A6,6,0,0,1,222,128Z"/></svg>
+          </button>
+          <button type="button" id="dock-search"><svg class="icon" viewBox="0 0 256 256" aria-hidden="true"><path d="M228.24,219.76l-51.38-51.38a86.15,86.15,0,1,0-8.48,8.48l51.38,51.38a6,6,0,0,0,8.48-8.48ZM38,112a74,74,0,1,1,74,74A74.09,74.09,0,0,1,38,112Z"/></svg>찾기</button>
+        </nav>
       </section>
 
       <!-- 넣기 -->
       <section id="view-add" class="view" aria-label="넣기" hidden>
         <div class="screen-head">
           <button type="button" id="add-back" class="round back" aria-label="뒤로">
-            <svg class="arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="m14.5 5-7 7 7 7" /></svg>
-            <svg class="cross" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg>
+            <svg class="arrow" viewBox="0 0 256 256" aria-hidden="true"><path d="M164.24,203.76a6,6,0,1,1-8.48,8.48l-80-80a6,6,0,0,1,0-8.48l80-80a6,6,0,0,1,8.48,8.48L88.49,128Z"/></svg>
+            <svg class="cross" viewBox="0 0 256 256" aria-hidden="true"><path d="M204.24,195.76a6,6,0,1,1-8.48,8.48L128,136.49,60.24,204.24a6,6,0,0,1-8.48-8.48L119.51,128,51.76,60.24a6,6,0,0,1,8.48-8.48L128,119.51l67.76-67.75a6,6,0,0,1,8.48,8.48L136.49,128Z"/></svg>
           </button>
           <h2 id="add-title">어디에 뒀나요</h2>
         </div>
@@ -122,13 +160,14 @@
             type="text"
             class="big-field"
             aria-label="장소 이름"
-            placeholder="장소 이름 (예: 책상 서랍)"
+            placeholder="장소 이름"
             list="place-list"
             spellcheck="true"
             autocorrect="on"
             autocapitalize="off"
           />
           <datalist id="place-list"></datalist>
+          <div id="place-chips" class="chips"></div>
             <fieldset id="place-photo-field" class="card">
               <legend class="visually-hidden">장소 사진</legend>
               <strong class="card-title">장소 사진 <span class="optional">(없어도 돼요)</span></strong>
@@ -174,16 +213,17 @@
             type="text"
             class="big-field"
             aria-label="물건 이름"
-            placeholder="물건 이름 (예: 여권)"
+            placeholder="물건 이름"
             spellcheck="true"
             autocorrect="on"
             autocapitalize="off"
           />
+          <div id="item-chips" class="chips"></div>
             <fieldset id="item-photo-field" class="thing-photo">
               <legend class="visually-hidden">물건 사진</legend>
               <div class="thing-actions">
                 <button type="button" id="item-photo-camera" class="dashed">
-                  <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z" /><circle cx="12" cy="13" r="3.5" /></svg>물건 사진도 남기기 (선택)
+                  <svg class="icon" viewBox="0 0 256 256" aria-hidden="true"><path d="M208,58H179.21L165,36.67A6,6,0,0,0,160,34H96a6,6,0,0,0-5,2.67L76.78,58H48A22,22,0,0,0,26,80V192a22,22,0,0,0,22,22H208a22,22,0,0,0,22-22V80A22,22,0,0,0,208,58Zm10,134a10,10,0,0,1-10,10H48a10,10,0,0,1-10-10V80A10,10,0,0,1,48,70H80a6,6,0,0,0,5-2.67L99.21,46h57.57L171,67.33A6,6,0,0,0,176,70h32a10,10,0,0,1,10,10ZM128,90a42,42,0,1,0,42,42A42,42,0,0,0,128,90Zm0,72a30,30,0,1,1,30-30A30,30,0,0,1,128,162Z"/></svg>물건 사진도 남기기 (선택)
                 </button>
                 <label class="from-album">
                   앨범에서 고르기
@@ -216,13 +256,13 @@
       <section id="view-settings" class="view" aria-label="설정" hidden>
         <div class="screen-head">
           <button type="button" class="round back" aria-label="뒤로">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14.5 5-7 7 7 7" /></svg>
+            <svg viewBox="0 0 256 256" aria-hidden="true"><path d="M164.24,203.76a6,6,0,1,1-8.48,8.48l-80-80a6,6,0,0,1,0-8.48l80-80a6,6,0,0,1,8.48,8.48L88.49,128Z"/></svg>
           </button>
           <h2>설정</h2>
         </div>
         <div class="card backup-card">
           <h2 id="backup-last">백업</h2>
-          <p class="hint">
+          <p id="backup-hint" class="hint">
             폰을 바꾸거나 브라우저 데이터가 지워지면 백업 파일로만 되살릴 수 있어요.
           </p>
           <button type="button" id="backup-export" class="primary">지금 백업하기</button>
@@ -233,11 +273,11 @@
           <p id="backup-status" class="hint" role="status"></p>
         </div>
         <div class="group">
-          <button type="button" id="backup-import" class="row-button">백업 불러오기<svg class="icon chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m9.5 5 7 7-7 7" /></svg></button>
+          <button type="button" id="backup-import" class="row-button">백업 불러오기<svg class="icon chevron" viewBox="0 0 256 256" aria-hidden="true"><path d="M180.24,132.24l-80,80a6,6,0,0,1-8.48-8.48L167.51,128,91.76,52.24a6,6,0,0,1,8.48-8.48l80,80A6,6,0,0,1,180.24,132.24Z"/></svg></button>
           <input type="file" id="backup-file" accept="application/json,.json" hidden />
-          <button type="button" id="show-install" class="row-button" hidden>홈 화면에 추가하기<svg class="icon chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m9.5 5 7 7-7 7" /></svg></button>
+          <button type="button" id="show-install" class="row-button" hidden>홈 화면에 추가하기<svg class="icon chevron" viewBox="0 0 256 256" aria-hidden="true"><path d="M180.24,132.24l-80,80a6,6,0,0,1-8.48-8.48L167.51,128,91.76,52.24a6,6,0,0,1,8.48-8.48l80,80A6,6,0,0,1,180.24,132.24Z"/></svg></button>
           <div id="share-app-card">
-            <button type="button" id="share-app-button" class="row-button">친구에게 알려주기<svg class="icon chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m9.5 5 7 7-7 7" /></svg></button>
+            <button type="button" id="share-app-button" class="row-button">친구에게 알려주기<svg class="icon chevron" viewBox="0 0 256 256" aria-hidden="true"><path d="M180.24,132.24l-80,80a6,6,0,0,1-8.48-8.48L167.51,128,91.76,52.24a6,6,0,0,1,8.48-8.48l80,80A6,6,0,0,1,180.24,132.24Z"/></svg></button>
             <input
               type="text"
               id="share-app-link"
@@ -318,11 +358,11 @@
 
     <!-- 버튼 옆의 작은 그림: ui/icons.ts 가 가져다 쓴다. -->
     <svg class="sprite" aria-hidden="true">
-      <symbol id="icon-pin" viewBox="0 0 24 24"><path d="M12 21s6.5-5.6 6.5-11a6.5 6.5 0 1 0-13 0c0 5.4 6.5 11 6.5 11z" /><circle cx="12" cy="10" r="2.2" /></symbol>
-      <symbol id="icon-move" viewBox="0 0 24 24"><path d="M4 8h13M13 4l4 4-4 4M20 16H7M11 12l-4 4 4 4" /></symbol>
-      <symbol id="icon-trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6.5 7l1 13h9l1-13M10 11v5M14 11v5" /></symbol>
-      <symbol id="icon-camera" viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z" /><circle cx="12" cy="13" r="3.5" /></symbol>
-      <symbol id="icon-next" viewBox="0 0 24 24"><path d="m9.5 5 7 7-7 7" /></symbol>
+      <symbol id="icon-pin" viewBox="0 0 256 256"><path d="M128,66a38,38,0,1,0,38,38A38,38,0,0,0,128,66Zm0,64a26,26,0,1,1,26-26A26,26,0,0,1,128,130Zm0-112a86.1,86.1,0,0,0-86,86c0,30.91,14.34,63.74,41.47,94.94a252.32,252.32,0,0,0,41.09,38,6,6,0,0,0,6.88,0,252.32,252.32,0,0,0,41.09-38c27.13-31.2,41.47-64,41.47-94.94A86.1,86.1,0,0,0,128,18Zm0,206.51C113,212.93,54,163.62,54,104a74,74,0,0,1,148,0C202,163.62,143,212.93,128,224.51Z"/></symbol>
+      <symbol id="icon-move" viewBox="0 0 256 256"><path d="M212.24,171.76a6,6,0,0,1,0,8.48l-32,32a6,6,0,0,1-8.48-8.48L193.51,182H48a6,6,0,0,1,0-12H193.51l-21.75-21.76a6,6,0,0,1,8.48-8.48ZM75.76,116.24a6,6,0,0,0,8.48-8.48L62.49,86H208a6,6,0,0,0,0-12H62.49L84.24,52.24a6,6,0,0,0-8.48-8.48l-32,32a6,6,0,0,0,0,8.48Z"/></symbol>
+      <symbol id="icon-trash" viewBox="0 0 256 256"><path d="M216,50H174V40a22,22,0,0,0-22-22H104A22,22,0,0,0,82,40V50H40a6,6,0,0,0,0,12H50V208a14,14,0,0,0,14,14H192a14,14,0,0,0,14-14V62h10a6,6,0,0,0,0-12ZM94,40a10,10,0,0,1,10-10h48a10,10,0,0,1,10,10V50H94ZM194,208a2,2,0,0,1-2,2H64a2,2,0,0,1-2-2V62H194ZM110,104v64a6,6,0,0,1-12,0V104a6,6,0,0,1,12,0Zm48,0v64a6,6,0,0,1-12,0V104a6,6,0,0,1,12,0Z"/></symbol>
+      <symbol id="icon-camera" viewBox="0 0 256 256"><path d="M208,58H179.21L165,36.67A6,6,0,0,0,160,34H96a6,6,0,0,0-5,2.67L76.78,58H48A22,22,0,0,0,26,80V192a22,22,0,0,0,22,22H208a22,22,0,0,0,22-22V80A22,22,0,0,0,208,58Zm10,134a10,10,0,0,1-10,10H48a10,10,0,0,1-10-10V80A10,10,0,0,1,48,70H80a6,6,0,0,0,5-2.67L99.21,46h57.57L171,67.33A6,6,0,0,0,176,70h32a10,10,0,0,1,10,10ZM128,90a42,42,0,1,0,42,42A42,42,0,0,0,128,90Zm0,72a30,30,0,1,1,30-30A30,30,0,0,1,128,162Z"/></symbol>
+      <symbol id="icon-next" viewBox="0 0 256 256"><path d="M180.24,132.24l-80,80a6,6,0,0,1-8.48-8.48L167.51,128,91.76,52.24a6,6,0,0,1,8.48-8.48l80,80A6,6,0,0,1,180.24,132.24Z"/></symbol>
     </svg>
 
     <script type="module" src="/src/client/ui/main.ts"></script>

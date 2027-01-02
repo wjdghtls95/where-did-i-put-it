@@ -1,5 +1,6 @@
 import { existsSync, readFileSync } from "node:fs";
 import { describe, expect, test } from "vitest";
+import { clientConfig } from "../../src/client/config";
 
 const root = (path: string) => new URL(`../../${path}`, import.meta.url);
 const text = (path: string) => readFileSync(root(path), "utf8");
@@ -182,7 +183,14 @@ describe("security of the install files", () => {
   });
 
   test("no external web address appears in the page or the manifest", () => {
-    const page = text("index.html").replace(csp(), "");
+    // The link preview has to name this app's own published address in full. Only those two tags
+    // may, and only with that address; nothing on the page loads from them.
+    const own = clientConfig.share.publicUrl.replaceAll(".", "\\.");
+    const preview = new RegExp(
+      `<meta\\s+property="og:(url|image)"\\s+content="${own}[^"]*"\\s*/>`,
+      "g",
+    );
+    const page = text("index.html").replace(csp(), "").replace(preview, "");
     expect(page).not.toMatch(/https?:\/\//);
     expect(text("public/manifest.webmanifest")).not.toMatch(/https?:\/\//);
   });

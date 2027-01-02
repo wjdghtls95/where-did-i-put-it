@@ -1,22 +1,31 @@
 import { samePlaceName } from "../../shared/domain/places";
 import { type AddStep, type ChosenPlace, stepToShow } from "../app/addFlow";
 import { placeChoices, type Screen } from "../app/browse";
+import { isNativeApp } from "../app/nativeApp";
 import { requestPersistence } from "../app/persistence";
+import { unused } from "../app/suggestions";
 import type { App } from "../app/usecases";
 import { toStorageError } from "../storage/errors";
 import type { Repository } from "../storage/repository";
+import { showChips } from "./chips";
 import { createDrawing, type Drawing } from "./covers";
 import { el } from "./dom";
+import { haptics } from "./haptics";
 import { icon } from "./icons";
 import {
   addTexts,
+  appPersistenceMessage,
   browseTexts,
   errorMessage,
+  nextLabel,
   persistenceMessage,
   placeNeedsPhotoHint,
   savedMessage,
+  saveLabel,
   storageMessage,
+  suggestedNames,
 } from "./messages";
+import { sinkAway } from "./motion";
 import { setupPhotoField } from "./photoField";
 import { canSave } from "./viewModel";
 
@@ -45,6 +54,7 @@ export function setupAddForm(
   nav: AddNavigation,
   onSaved: () => Promise<void>,
 ): AddForm {
+  const view = el<HTMLElement>("view-add");
   const title = el<HTMLElement>("add-title");
   const whereStep = el<HTMLElement>("step-where");
   const newStep = el<HTMLFormElement>("step-new");
@@ -62,6 +72,14 @@ export function setupAddForm(
   const saveMoreButton = el<HTMLButtonElement>("save-more");
   const message = el<HTMLParagraphElement>("message");
   const persistStatus = el<HTMLParagraphElement>("persist-status");
+  const placeChips = el<HTMLElement>("place-chips");
+  showChips(el<HTMLElement>("item-chips"), nameInput, suggestedNames.things);
+
+  /** Offers the usual names that no saved place has yet. */
+  async function drawPlaceChips(): Promise<void> {
+    const saved = placeChoices(await repo.listPlaces(), []).map((p) => p.name);
+    showChips(placeChips, placeInput, unused(suggestedNames.places, saved));
+  }
 
   let chosen: ChosenPlace | undefined;
   let tileDrawing: Drawing | undefined;
@@ -73,15 +91,18 @@ export function setupAddForm(
     saveButton.disabled = !ready;
     saveMoreButton.disabled = !ready;
     nextButton.disabled = placeInput.value.trim() === "";
+    saveButton.textContent = saveLabel(ready);
+    nextButton.textContent = nextLabel(!nextButton.disabled);
   }
 
   const placeField = setupPhotoField("place-photo", updateButtons);
   const itemField = setupPhotoField("item-photo", updateButtons);
 
   async function showPersistence(): Promise<void> {
-    persistStatus.textContent = persistenceMessage(
-      await requestPersistence(navigator.storage),
-    );
+    const kept = await requestPersistence(navigator.storage);
+    persistStatus.textContent = isNativeApp(window)
+      ? appPersistenceMessage()
+      : persistenceMessage(kept);
   }
 
   function tile(
@@ -221,6 +242,7 @@ export function setupAddForm(
   }
 
   function show(asked: AddStep): void {
+    view.style.visibility = "";
     const step = stepToShow(asked, chosen);
     title.textContent = addTexts.title[step];
     // The first step closes; the later ones go back a step.
@@ -231,6 +253,9 @@ export function setupAddForm(
     whereStep.hidden = step !== "where";
     newStep.hidden = step !== "new";
     whatStep.hidden = step !== "what";
+    if (step === "new") {
+      void drawPlaceChips();
+    }
     if (step === "where") {
       void drawWhere();
     } else if (step === "what") {
@@ -302,6 +327,7 @@ export function setupAddForm(
         message.textContent = errorMessage(result.error);
         return;
       }
+      haptics.success();
       clearThing();
       // The place is saved now, with its photo.
       placeField.clear();
@@ -311,12 +337,17 @@ export function setupAddForm(
       if (again) {
         message.textContent = note;
         void drawChosen();
+        await onSaved();
       } else {
         chosen = undefined;
+        // The first screen is drawn with the new thing before it comes into view.
+        await onSaved();
+        await sinkAway(view);
+        // Leaving takes a moment more; it must not flash back meanwhile.
+        view.style.visibility = "hidden";
         nav.home();
         nav.notify(note);
       }
-      await onSaved();
       await showPersistence();
     } catch (err) {
       message.textContent = storageMessage(toStorageError(err).kind);

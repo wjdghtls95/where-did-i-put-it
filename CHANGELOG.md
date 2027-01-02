@@ -6,7 +6,18 @@ To make a release: update the version in `package.json` and `package-lock.json`,
 
 ## Unreleased
 
+## 0.1.0-beta.8 — a new look, ready to be shown
+
+- The iPhone advice and the settings now say plainly that a browser can remove the records when the app is not opened for a while.
+- A pasted link shows a title, a sentence about the app and its icon.
+- The first screen says what the app is for, and the back button can be seen over a bright photo.
+- The first-run guide can go back a step and no longer offers the same space twice; a screen of something without a photo no longer leaves a large empty space.
+- Taking a picture and saving it now flow from one screen to the next: the camera rises and sinks, the shutter blinks, the picture settles into place, and the first screen is ready before it shows.
+- Fixed: a button that waits for a name now says so, a photo just taken shows in the chosen place, the camera screen closes even when taking fails, and its close button can be seen.
 - Fixed: on the camera screen the live video lay over the "take" and "close" buttons, so they could not be seen.
+- A new look: a dark screen with glass panels over your photos, with one of them blurred behind. Photos are evened out for showing only (the saved photo is not changed), a bar at the bottom holds places, adding and search, and the icons are from Phosphor.
+- It moves like a phone app: screens slide in, a picture grows out of its card, a small title stays while scrolling, and the app answers a press with a light tap. Names can be tapped instead of typed.
+- The first time, the app asks where to start and offers to photograph the spaces there. It can be skipped, and it is not shown when something is already saved.
 - Your own computer: when the server refuses a request without reading all of it, it now closes in stages (reads and drops what still arrives for up to 1 second), so the refusal is no longer lost to a connection reset. The app on the phone is unchanged.
 
 ## 0.1.0-beta.7 — the backup button is named right

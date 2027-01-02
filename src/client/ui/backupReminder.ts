@@ -6,6 +6,8 @@ import { el } from "./dom";
 import { backupReminderTexts, lastBackupLine } from "./messages";
 
 export type BackupReminderDeps = {
+  /** True inside the installed app. */
+  native: boolean;
   repo: Repository;
   /** Opens the settings screen, where the backup is made. */
   goToSettings: () => void;
@@ -48,7 +50,7 @@ export function setupBackupReminder(deps: BackupReminderDeps): {
       return;
     }
 
-    const texts = backupReminderTexts(state);
+    const texts = backupReminderTexts(state, deps.native);
 
     title.textContent = texts.title;
     body.textContent = texts.body;

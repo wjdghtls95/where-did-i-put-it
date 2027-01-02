@@ -1,6 +1,6 @@
 {
   "name": "where-did-i-put-it",
-  "version": "0.1.0-beta.7",
+  "version": "0.1.0-beta.8",
   "private": true,
   "type": "module",
   "description": "Remember where you stored things: photo + name for the item, photo + name for the place.",
@@ -25,11 +25,17 @@
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.10",
+    "@capacitor/cli": "^8.7.2",
     "@types/node": "22.20.8",
     "fake-indexeddb": "6.2.9",
     "typescript": "7.0.2",
     "vite": "8.4.4",
     "vite-node": "3.2.4",
     "vitest": "3.2.7"
+  },
+  "dependencies": {
+    "@capacitor/core": "^8.7.2",
+    "@capacitor/haptics": "^8.0.3",
+    "@capacitor/ios": "^8.7.2"
   }
 }

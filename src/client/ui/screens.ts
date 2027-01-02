@@ -1,4 +1,5 @@
 import {
+  backdropPhotoId,
   homeView,
   type ItemCard,
   itemView,
@@ -12,12 +13,14 @@ import {
 } from "../app/browse";
 import { clientConfig } from "../config";
 import type { Repository } from "../storage/repository";
+import { showBackdrop } from "./backdrop";
 import { createDrawing, type Drawing } from "./covers";
-import { el } from "./dom";
+import { button, el, node } from "./dom";
 import { icon } from "./icons";
 import { createItemControls, type ItemActions } from "./itemControls";
 import { setupLightbox } from "./lightbox";
 import { browseTexts, savedOn, shortDate, texts } from "./messages";
+import { rememberCard, zoomIn } from "./zoom";
 
 /** What a screen can ask the rest of the app to do. */
 export type ScreenActions = {
@@ -39,31 +42,6 @@ export type Screens = {
   refresh(): Promise<void>;
 };
 
-function node<K extends keyof HTMLElementTagNameMap>(
-  tag: K,
-  className: string,
-  ...children: (Node | string)[]
-): HTMLElementTagNameMap[K] {
-  const made = document.createElement(tag);
-  made.className = className;
-  // Strings become text nodes, so a name is never read as markup.
-  made.append(...children);
-
-  return made;
-}
-
-function button(
-  className: string,
-  onClick: () => void,
-  ...children: (Node | string)[]
-): HTMLButtonElement {
-  const made = node("button", className, ...children);
-  made.type = "button";
-  made.addEventListener("click", onClick);
-
-  return made;
-}
-
 /** The "back" arrow of a screen that has its picture at the top. */
 function backButton(onClick: () => void): HTMLButtonElement {
   const svg = document.querySelector(".screen-head .back svg");
@@ -83,13 +61,15 @@ export function createScreens(
   const query = el<HTMLInputElement>("query");
   const emptyHome = el<HTMLElement>("empty-home");
   const browse = el<HTMLElement>("browse");
+  const homeMeta = el<HTMLElement>("home-meta");
+  const backdrop = el<HTMLElement>("backdrop");
   const places = el<HTMLUListElement>("places");
   const recentSection = el<HTMLElement>("recent-section");
   const recent = el<HTMLUListElement>("recent");
   const results = el<HTMLUListElement>("results");
   const message = el<HTMLParagraphElement>("results-message");
   const searchBox = el<HTMLElement>("search-box");
-  const addButton = el<HTMLButtonElement>("open-add");
+  const dock = el<HTMLElement>("dock");
   const clearQuery = el<HTMLButtonElement>("query-clear");
   const allPlaces = el<HTMLButtonElement>("all-places");
   const thingCount = el<HTMLElement>("count-things");
@@ -101,6 +81,8 @@ export function createScreens(
   let detailDrawing: Drawing | undefined;
   let homeTicket = 0;
   let detailTicket = 0;
+  /** The screen last drawn, so a redraw of the same one does not move in again. */
+  let drawn = "";
 
   async function read() {
     const [saved, records] = await Promise.all([
@@ -125,7 +107,10 @@ export function createScreens(
           "",
           button(
             "card-button",
-            () => nav.open({ screen: "item", id: item.id }),
+            (event) => {
+              rememberCard(event.currentTarget as Element);
+              nav.open({ screen: "item", id: item.id });
+            },
             await drawing.cover(item.coverPhotoId, item.name),
             node("strong", "", item.name),
             node("span", "sub", under(item)),
@@ -151,7 +136,10 @@ export function createScreens(
           "",
           button(
             "card-button",
-            () => nav.open({ screen: "place", id: place.id }),
+            (event) => {
+              rememberCard(event.currentTarget as Element);
+              nav.open({ screen: "place", id: place.id });
+            },
             await drawing.cover(place.photoId, place.name),
             node("strong", "", place.name),
             node("span", "sub", browseTexts.count(place.count)),
@@ -186,6 +174,8 @@ export function createScreens(
       resultRows = await itemCards(view.items, drawing);
     }
 
+    const behind = await drawing.image(backdropPhotoId(view), "");
+
     if (ticket !== homeTicket) {
       // A newer draw started while photos were loading; drop this one.
       drawing.release();
@@ -194,10 +184,13 @@ export function createScreens(
     homeDrawing?.release();
     homeDrawing = drawing;
 
+    showBackdrop(backdrop, behind);
     emptyHome.hidden = view.kind !== "empty";
     searchBox.hidden = view.kind === "empty";
-    addButton.hidden = view.kind === "empty";
+    dock.hidden = view.kind === "empty";
     browse.hidden = view.kind !== "browse";
+    const counts = savedCounts(data.places, data.records);
+    homeMeta.textContent = browseTexts.homeMeta(counts.places, counts.things);
     clearQuery.hidden = query.value === "";
     allPlaces.hidden = placeRows.length <= clientConfig.ui.placesInRow;
     recentSection.hidden = recentRows.length === 0;
@@ -229,7 +222,12 @@ export function createScreens(
     if (photo) {
       const open = button(
         "hero-photo",
-        () => lightbox.open({ src: photo.src, title: name, subtitle }),
+        () =>
+          lightbox.open({
+            src: photo.dataset.original ?? photo.src,
+            title: name,
+            subtitle,
+          }),
         photo,
       );
       open.setAttribute("aria-label", browseTexts.openPhoto(name));
@@ -269,7 +267,7 @@ export function createScreens(
         "inset",
         () =>
           lightbox.open({
-            src: own.src,
+            src: own.dataset.original ?? own.src,
             title: view.name,
             subtitle: placeName,
           }),
@@ -367,7 +365,7 @@ export function createScreens(
       ),
     );
     const put = button(
-      "fab",
+      "put-here",
       () => nav.putInto(view.name, view.id),
       `+ ${browseTexts.putHere}`,
     );
@@ -405,6 +403,7 @@ export function createScreens(
       detail.replaceChildren();
       detailDrawing?.release();
       detailDrawing = undefined;
+      drawn = "";
       return;
     }
     const drawing = createDrawing(repo);
@@ -426,7 +425,15 @@ export function createScreens(
     }
     detailDrawing?.release();
     detailDrawing = drawing;
+    const key = JSON.stringify(screen);
+    const before = drawn;
+    body.classList.toggle("entering", key !== before);
+    drawn = key;
     detail.replaceChildren(body);
+    // Growing out of the card takes the place of sliding in.
+    if (key !== before && zoomIn(body)) {
+      body.classList.replace("entering", "zooming");
+    }
   }
 
   query.addEventListener("input", () => void drawHome());
