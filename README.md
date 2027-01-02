@@ -4,6 +4,10 @@
 
 Remember where you stored things you rarely touch: a photo and a name for the item, a photo and a name for the place. Search later and see where it is. (오래 안 건드릴 물건을 사진과 이름으로, 보관한 위치를 사진과 이름으로 기록해 두고, 나중에 검색하면 위치를 보여주는 웹앱.)
 
+![First screen, places with photos, and one thing with where it is](docs/screenshots/app.png)
+
+(예시 그림으로 찍은 화면입니다. Screens taken with drawn sample pictures.)
+
 ## Use it now (beta)
 
 Open **https://where-did-i-put-it.pages.dev/** on your phone or computer. There is nothing to install or sign up for. The app is a **beta**: it works, but expect rough edges, and keep a backup file of anything you care about (Settings → Backup).

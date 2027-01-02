@@ -601,7 +601,8 @@ export function deliveredMessage(result: DeliveryResult): string {
 /** The words of the first-run guide. `spaces` are the ones offered for each kind of place. */
 export const onboardingTexts = {
   whereTitle: "어디부터\n정리할까요?",
-  whereSub: "한 곳이면 충분해요. 나중에 더할 수 있어요.",
+  whereSub:
+    "물건을 어디 뒀는지 사진으로 적어 두는 앱이에요. 한 곳부터 시작하면 돼요.",
   areas: [
     {
       name: "우리 집",
