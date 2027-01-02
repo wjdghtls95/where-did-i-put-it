@@ -68,3 +68,10 @@ describe("a screen of something without a photo", () => {
     expect(css).toMatch(/^\.hero:not\(:has\(\.hero-photo\)\) \{[^}]*height:/m);
   });
 });
+
+describe("the back button over a photo", () => {
+  // Clear glass over a bright picture made the white arrow vanish.
+  test("has a dark fill of its own", () => {
+    expect(css).toMatch(/^\.hero > \.back \{[^}]*background: #0000008c/m);
+  });
+});

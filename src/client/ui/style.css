@@ -1845,3 +1845,9 @@ fieldset img:not([hidden]),
 .hero:not(:has(.hero-photo)) .hero-title {
   bottom: 56px;
 }
+
+/* Over a photo the button brings its own shade, so a bright picture cannot hide the arrow. */
+.hero > .back {
+  background: #0000008c;
+  color: #fff;
+}
